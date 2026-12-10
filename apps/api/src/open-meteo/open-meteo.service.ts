@@ -40,6 +40,8 @@ export class OpenMeteoService {
     const params = ForecastQuerySchema.parse({
       latitude,
       longitude,
+      timezone: "auto",
+      timeformat: "unixtime",
       current: [
         "temperature_2m",
         "relative_humidity_2m",
@@ -71,7 +73,7 @@ export class OpenMeteoService {
         "sunset",
       ],
     });
-
+    console.log(params);
     const { data } = await this.forecastHttp.get("/forecast", {
       query: {
         ...params,

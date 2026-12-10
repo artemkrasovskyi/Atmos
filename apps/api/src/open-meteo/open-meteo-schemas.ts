@@ -6,6 +6,7 @@ export const ForecastQuerySchema = z.object({
 
   timezone: z.string().default("auto"),
   forecast_days: z.number().int().min(1).max(16).default(7),
+  timeformat: z.enum(["unixtime", "iso8601"]).default("unixtime"),
 
   temperature_unit: z.enum(["celsius", "fahrenheit"]).default("celsius"),
   wind_speed_unit: z.enum(["kmh", "ms", "mph", "kn"]).default("kmh"),
@@ -56,7 +57,7 @@ const WeatherValues = z.array(WeatherValue);
 
 // Current weather
 const CurrentSchema = z.object({
-  time: z.string(),
+  time: z.number(),
   interval: z.number(),
   temperature_2m: WeatherValue,
   relative_humidity_2m: WeatherValue,
@@ -72,7 +73,7 @@ const CurrentSchema = z.object({
 
 // Hourly forecast
 const HourlySchema = z.object({
-  time: z.array(z.string()),
+  time: z.array(z.number()),
   temperature_2m: WeatherValues,
   relative_humidity_2m: WeatherValues,
   precipitation_probability: WeatherValues,
@@ -83,15 +84,15 @@ const HourlySchema = z.object({
 
 // Daily forecast
 const DailySchema = z.object({
-  time: z.array(z.string()),
+  time: z.array(z.number()),
   weather_code: WeatherValues,
   temperature_2m_max: WeatherValues,
   temperature_2m_min: WeatherValues,
   precipitation_sum: WeatherValues,
   precipitation_probability_max: WeatherValues,
   wind_speed_10m_max: WeatherValues,
-  sunrise: z.array(z.string()),
-  sunset: z.array(z.string()),
+  sunrise: z.array(z.number()),
+  sunset: z.array(z.number()),
 });
 
 // Units returned by Open-Meteo

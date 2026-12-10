@@ -35,7 +35,7 @@ export class WeatherService {
       location: normalizeLocation(city),
       current: normalizeCurrent(forecast.current),
       hourly: normalizeHourly(forecast.hourly),
-      daily: normalizeDaily(forecast.daily),
+      daily: normalizeDaily(forecast.daily, forecast.timezone),
     });
   }
 }

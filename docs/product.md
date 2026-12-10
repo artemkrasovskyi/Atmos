@@ -72,7 +72,7 @@ Dark charcoal/navy, restrained light-blue accents, soft slightly 3D weather illu
 ## Initial API surface agreed for first functional slice (context only)
 
 1. `GET /api/health` — readiness/smoke health response (probe semantics refined during Foundation).
-2. `GET /api/locations/search?q=Kyiv` — Open-Meteo geocoding results, normalized.
+2. `GET /api/weather/cities?q=Kyiv` — current Atmos Backend city-search route, returning normalized Open-Meteo geocoding results. Selected for the Location Search & Selection stage on 2026-12-09 instead of adding `/api/locations/search`.
 3. `GET /api/weather?locationId=...` — overview data: current, hourly and daily forecast plus location metadata and freshness state. Exact response fields/schema and stable location identifier resolved in the feature change.
 
 All additional endpoints (auth, profile, favorites, analytics) will be specified just before implementing their capabilities. API prefix `/api` with **no version segment** and successful JSON responses without mandatory `data`/`meta` envelopes. Error responses are standardized separately.

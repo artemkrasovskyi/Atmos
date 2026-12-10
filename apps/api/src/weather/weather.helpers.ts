@@ -1,8 +1,9 @@
 import { City, ForecastResponse } from "../open-meteo/open-meteo-schemas.js";
+import { toLocalDate, toUTC } from "../global-helpers.js";
 
 export const normalizeCurrent = (current: ForecastResponse["current"]) => {
   return {
-    time: current.time,
+    time: toUTC(current.time),
     temperature: current.temperature_2m,
     apparentTemperature: current.apparent_temperature,
     weatherCode: current.weather_code,
@@ -16,7 +17,7 @@ export const normalizeCurrent = (current: ForecastResponse["current"]) => {
 
 export const normalizeHourly = (hourly: ForecastResponse["hourly"]) => {
   return hourly.time.map((time, index) => ({
-    time,
+    time: toUTC(time),
     temperature: hourly.temperature_2m[index] ?? null,
     humidity: hourly.relative_humidity_2m[index] ?? null,
     precipitationProbability: hourly.precipitation_probability[index] ?? null,
@@ -26,9 +27,12 @@ export const normalizeHourly = (hourly: ForecastResponse["hourly"]) => {
   }));
 };
 
-export const normalizeDaily = (daily: ForecastResponse["daily"]) => {
+export const normalizeDaily = (
+  daily: ForecastResponse["daily"],
+  timezone: ForecastResponse["timezone"],
+) => {
   return daily.time.map((date, index) => ({
-    date,
+    date: toLocalDate(date, timezone),
     weatherCode: daily.weather_code[index] ?? null,
     temperatureMax: daily.temperature_2m_max[index] ?? null,
     temperatureMin: daily.temperature_2m_min[index] ?? null,
@@ -36,8 +40,8 @@ export const normalizeDaily = (daily: ForecastResponse["daily"]) => {
     precipitationProbabilityMax:
       daily.precipitation_probability_max[index] ?? null,
     windSpeedMax: daily.wind_speed_10m_max[index] ?? null,
-    sunrise: daily.sunrise[index] ?? null,
-    sunset: daily.sunset[index] ?? null,
+    sunrise: toUTC(daily.sunrise[index]),
+    sunset: toUTC(daily.sunset[index]),
   }));
 };
 

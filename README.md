@@ -4,7 +4,7 @@ Weather analytics platform (pnpm + Turborepo monorepo). Current state: technical
 
 | Path | Package | Purpose |
 |---|---|---|
-| `apps/web` | `@atmos/web` | React + Vite + TanStack Router. `/` is a technical-only route that renders an "Atmos" heading; it has no product UI, weather data or provider calls. |
+| `apps/web` | `@atmos/web` | React + Vite + TanStack Router. `/` renders the guest Overview shell (collapsible sidebar, workspace, widgets region) with neutral placeholders; no weather data or provider calls. Tailwind + shadcn-style primitives, Axios client, TanStack Query provider and a Zustand sidebar preference. |
 | `apps/api` | `@atmos/api` | NestJS (ESM, compiled with `tsc`), global prefix `/api`. |
 | `packages/contracts` | `@atmos/contracts` | Shared Zod schemas. Currently `healthResponseSchema` / `HealthResponse`. Import from `@atmos/contracts` in both apps; it is built (ESM + CJS + types) before consumers by Turbo. |
 
@@ -69,3 +69,9 @@ Timestamped command results from a clean run: `openspec/changes/initialize-atmos
 | Prod images via Nginx `:8080`: `/`, `/api/health`, `/some/client/route` | 200, 200 `{"status":"ok"}`, 200 (React shell, not 404) |
 | Backend connection strings in browser assets | none found |
 | Not run | browser-based HMR visual check; manual edit-reload of API/contracts in containers |
+
+## Frontend integration notes
+
+- City search calls the existing Atmos route `GET /api/weather/cities?q=...` (validated with `locationSearchResponseSchema`); there is no `/api/locations/search` and the browser never calls Open-Meteo.
+- A chosen search result is only a transient *pending candidate* (`useLocationStore`). Committing and persisting a new active city happens after a successful weather load (Current Weather & API Integration stage).
+- Weather is loaded from `GET /api/weather/weather?id=<locationId>` (validated with `weatherResponseSchema`, response `location.id` must match). A city becomes active and is saved (`atmos.activeLocation`, v1) only after its weather succeeds. The Backend route currently returns HTTP 500 and needs a separately owned correction before real-weather acceptance.

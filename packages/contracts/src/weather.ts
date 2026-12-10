@@ -33,6 +33,7 @@ export const hourlyWeatherSchema = z.strictObject({
   humidity: measurement,
   windSpeed: measurement,
   precipitation: measurement,
+  precipitationProbability: measurement,
 });
 
 export const dailyWeatherSchema = z.strictObject({
@@ -43,6 +44,9 @@ export const dailyWeatherSchema = z.strictObject({
   temperatureMin: measurement,
   precipitationSum: measurement,
   windSpeedMax: measurement,
+  precipitationProbabilityMax: measurement,
+  sunrise: utcInstant,
+  sunset: utcInstant,
 });
 
 export const weatherResponseSchema = z.strictObject({

@@ -15,7 +15,7 @@
 ## Stack and infrastructure — Approved
 
 - pnpm workspaces + Turborepo, Docker and Docker Compose from start, cloud hosting eventually but no provider commitment (AWS candidate).
-- Frontend: React, TypeScript, Vite, TanStack Router, TanStack Query, Zustand + Persist/localStorage (only last successful city and units), Tailwind CSS, shadcn/ui, Recharts, Mapbox GL JS, Axios.
+- Frontend: React, TypeScript, Vite, TanStack Router, TanStack Query, Zustand + Persist/localStorage (last successful city, units, and sidebar collapse preference only), Tailwind CSS, shadcn/ui, Recharts, Mapbox GL JS, Axios.
 - Backend: Node.js, NestJS Modular Monolith, feature modules; PostgreSQL + Prisma direct service injection; Redis cache and sessions; isolated OpenMeteoService and CacheService; built-in NestJS Logger; `@nestjs/config` + Zod.
 - REST API under `/api` with no versioning and no obligatory `data/meta` success wrapper. Shared Zod contract package, global exception filter + standardized errors.
 - Fresh TTL: current 10m, forecast 30m, historical 24h, location lookup 7d. Extra stale retention: current 1h, forecast 6h, historical 7d, lookup 30d. Stale-if-error, one upstream attempt, no automatic retry. Manual Refresh bypasses cache, 5m Redis-based per-city cooldown plus general protection.
@@ -37,6 +37,16 @@
 - The user requested removal of mandatory checks in a real running environment from `initialize-atmos-foundation` artifacts, then approved the revised Draft v2 requirements and plan. Acceptance checks may use automated tests, clean builds and static configuration inspection instead of a running browser, direct host stack, Compose outage or production Nginx origin.
 - This revises the verification baseline only. The 2026-10-23 architecture and ownership decisions remain in force. Historical verification results are not promoted to PASS.
 - The project owner directly instructed synchronization and archiving of this change. `AGENTS.md` now allows archiving on direct owner instruction even when verification is incomplete or blocked; the archived report must retain its actual status.
+
+## Frontend Foundation architecture clarifications — Approved 2026-12-09
+
+- The project owner chose to retain TanStack Router despite React Router 7 appearing in the Frontend Foundation draft requirements.
+- The project owner approved persisting the sidebar collapse preference between page reloads, extending the previous local-storage allowance for last successful city and units. This does not authorize persisting server responses or credentials.
+
+## Location Search & Selection planning clarifications — Approved 2026-12-09
+
+- Reuse the existing normalized `GET /api/weather/cities?q=...` route for city search. Do not add `/api/locations/search` in this stage.
+- Keep the original weather-gated city commitment: choosing a search result creates a pending candidate; only a later successful weather load makes it active and eligible for last-successful-city persistence. The immediate-active/persisted-selection acceptance points in the stage draft are deferred to Current Weather & API Integration, which must verify them. This stage performs no weather request.
 
 ## Weather API staging — Approved 2026-10-27
 

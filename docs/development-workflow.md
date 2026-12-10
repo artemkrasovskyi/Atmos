@@ -34,7 +34,7 @@ If two sources appear inconsistent, flag the conflict before implementing. Do no
 - First: repository foundation (pnpm workspaces, Turborepo, Docker Compose, React/Vite, NestJS, shared contracts setup, configuration), following a change authored by the dedicated agent.
 - First functional vertical slice: search location, retrieve real weather via NestJS/Open-Meteo, and expose it through a minimal React integration. Redis weather caching is deferred to a later OpenSpec change under `WAPI-BE-DEC-001`.
 - Subsequent capabilities: Overview completion, historical analytics, authentication, favorites/preferences, and MVP validation. The dedicated agent defines actionable sequencing and dependencies when each change is prepared.
-- Only the first three initial API endpoints are presently in scope for detailed near-term design: `/api/health`, `/api/locations/search`, `/api/weather`. Other contracts should be specified only when their feature is being implemented.
+- The initial API scope covers health, city search, and weather by location ID. The Location Search & Selection stage reuses the implemented `/api/weather/cities?q=...` route rather than adding the originally planned `/api/locations/search`. Other contracts should be specified only when their feature is being implemented.
 
 ## Engineering constraints already agreed
 

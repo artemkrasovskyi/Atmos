@@ -12,7 +12,7 @@ Modular monolith on NestJS; React SPA; independent containers in a pnpm/Turborep
 |---|---|
 | Repository | pnpm workspaces + Turborepo |
 | Web | React + TypeScript + Vite + TanStack Router |
-| Data/UI state | TanStack Query + Zustand; Zustand Persist/localStorage only for successful city and units |
+| Data/UI state | TanStack Query + Zustand; Zustand Persist/localStorage for last successful city, units, and sidebar collapse preference only |
 | UI | Tailwind CSS + shadcn/ui, design from Figma |
 | Chart/map | Recharts via shadcn/ui Charts; Mapbox GL JS |
 | HTTP | Axios, withCredentials as required, centralized HTTP/error logic |
@@ -29,7 +29,7 @@ Modular monolith on NestJS; React SPA; independent containers in a pnpm/Turborep
 
 ## System request paths
 
-1. Search in the Weather API stage: React/Axios → `GET /api/locations/search` → LocationsService → OpenMeteoService geocoding API → normalized Zod-compatible REST JSON. A later caching change inserts CacheService into this path.
+1. Search in the Location Search & Selection stage: React/Axios → existing `GET /api/weather/cities?q=...` → WeatherService → OpenMeteoService geocoding API → normalized Zod-compatible REST JSON. A later caching change inserts CacheService into this path.
 2. Weather in the Weather API stage: React/TanStack Query → `GET /api/weather` → WeatherController → WeatherService → OpenMeteoService → normalized data → React. A later caching change adds cache-aside Redis behavior between WeatherService and OpenMeteoService.
 3. Forecast data is provided with current conditions for the initial slice. When caching is introduced later, maintain **distinct freshness policies** where data is independently cached. That change must resolve how composite cache entries respect separate current/forecast TTL rather than silently reducing them to a single arbitrary TTL.
 4. Auth (later): Passport/NestJS guards → Prisma user/account models → Redis session + HttpOnly session cookie. Google credentials are handled server-side.
@@ -42,13 +42,13 @@ Modular monolith on NestJS; React SPA; independent containers in a pnpm/Turborep
 - Unified API error `{ code, message, statusCode, details? }` via global NestJS exception filter; safe generic `INTERNAL_ERROR` for unexpected conditions. Zod error shape belongs in shared contracts.
 - Shared schemas must be explicit about inputs and outputs, have no runtime client-only/backend-only dependencies, and be validated at API boundaries. TypeScript's type checking does not validate HTTP JSON.
 - Generated OpenAPI is optional future enhancement; do not silently change source of truth.
-- Initial endpoints: `/api/health`, `/api/locations/search?q=...`, `/api/weather?locationId=...`. API ID and schema details are future change work, not completed contracts.
+- Initial endpoint intent: `/api/health`, city search, and weather by location ID. The current city-search route is `/api/weather/cities?q=...`; the project owner chose to reuse it on 2026-12-09 rather than add `/api/locations/search`. The weather route and any schema changes remain separate feature work.
 - Axios uses credentials where required, safe CSRF handling and normalized error transformation; Query handles server state, not Zustand.
 
 ## Client state and data loading
 
 - Zustand: globally active city (commit only after successful fetch), selected forecast day, sidebar and analytics selections.
-- Zustand Persist/localStorage: last successfully selected city and units only; no session IDs, tokens, secrets or full weather responses.
+- Zustand Persist/localStorage: last successfully selected city, units, and sidebar collapse preference only; no session IDs, tokens, secrets or full weather responses.
 - TanStack Query: keyed weather, history, favorites/account server data; `staleTime: Infinity` as a starting policy; disable focus/reconnect/interval refetch and automatic mount refetch for already cached data; explicitly load new/missing query keys on intended navigation/actions. Control concurrency so stale city responses cannot overwrite newly selected city.
 - Default city Kyiv if none successfully persisted. Recenter map when opening Overview. Unit conversion on frontend from canonical backend units.
 - Initial sign-in and account settings are modals, not standalone pages.
