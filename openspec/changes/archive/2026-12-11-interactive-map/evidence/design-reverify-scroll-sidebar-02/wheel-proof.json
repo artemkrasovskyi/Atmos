@@ -1,0 +1,344 @@
+{
+  "desktop": {
+    "before": [
+      {
+        "tag": "HTML",
+        "id": "",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "visible"
+      },
+      {
+        "tag": "BODY",
+        "id": "",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "auto"
+      },
+      {
+        "tag": "DIV",
+        "id": "root",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "visible"
+      },
+      {
+        "tag": "NAV",
+        "id": "",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "visible"
+      },
+      {
+        "tag": "MAIN",
+        "id": "",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "hidden"
+      },
+      {
+        "tag": "ASIDE",
+        "id": "",
+        "y": 84,
+        "height": 900,
+        "full": 1636,
+        "scroll": 0,
+        "oy": "auto"
+      }
+    ],
+    "widgets": [
+      {
+        "tag": "HTML",
+        "id": "",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "visible"
+      },
+      {
+        "tag": "BODY",
+        "id": "",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "auto"
+      },
+      {
+        "tag": "DIV",
+        "id": "root",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "visible"
+      },
+      {
+        "tag": "NAV",
+        "id": "",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "visible"
+      },
+      {
+        "tag": "MAIN",
+        "id": "",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "hidden"
+      },
+      {
+        "tag": "ASIDE",
+        "id": "",
+        "y": 84,
+        "height": 900,
+        "full": 1636,
+        "scroll": 736,
+        "oy": "auto"
+      }
+    ],
+    "chained": [
+      {
+        "tag": "HTML",
+        "id": "",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "visible"
+      },
+      {
+        "tag": "BODY",
+        "id": "",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "auto"
+      },
+      {
+        "tag": "DIV",
+        "id": "root",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "visible"
+      },
+      {
+        "tag": "NAV",
+        "id": "",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "visible"
+      },
+      {
+        "tag": "MAIN",
+        "id": "",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "hidden"
+      },
+      {
+        "tag": "ASIDE",
+        "id": "",
+        "y": 84,
+        "height": 900,
+        "full": 1636,
+        "scroll": 736,
+        "oy": "auto"
+      }
+    ],
+    "mapTarget": "<canvas class=\"mapboxgl-canvas\" tabindex=\"0\" aria-label=\"Map\" role=\"region\" width=\"830\" height=\"548\" style=\"width: 830px; height: 548px;\"></canvas>",
+    "wheelOnMap": [
+      {
+        "tag": "HTML",
+        "id": "",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "visible"
+      },
+      {
+        "tag": "BODY",
+        "id": "",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "auto"
+      },
+      {
+        "tag": "DIV",
+        "id": "root",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "visible"
+      },
+      {
+        "tag": "NAV",
+        "id": "",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "visible"
+      },
+      {
+        "tag": "MAIN",
+        "id": "",
+        "y": 0,
+        "height": 1000,
+        "full": 1000,
+        "scroll": 0,
+        "oy": "hidden"
+      },
+      {
+        "tag": "ASIDE",
+        "id": "",
+        "y": 84,
+        "height": 900,
+        "full": 1636,
+        "scroll": 736,
+        "oy": "auto"
+      }
+    ]
+  },
+  "tablet": {
+    "before": [
+      {
+        "tag": "HTML",
+        "id": "",
+        "y": 0,
+        "height": 1180,
+        "full": 2445,
+        "scroll": 0,
+        "oy": "visible"
+      },
+      {
+        "tag": "BODY",
+        "id": "",
+        "y": 0,
+        "height": 1180,
+        "full": 2445,
+        "scroll": 0,
+        "oy": "auto"
+      },
+      {
+        "tag": "DIV",
+        "id": "root",
+        "y": 0,
+        "height": 1180,
+        "full": 2445,
+        "scroll": 0,
+        "oy": "visible"
+      },
+      {
+        "tag": "NAV",
+        "id": "",
+        "y": 0,
+        "height": 1180,
+        "full": 1180,
+        "scroll": 0,
+        "oy": "visible"
+      },
+      {
+        "tag": "MAIN",
+        "id": "",
+        "y": 0,
+        "height": 1180,
+        "full": 2445,
+        "scroll": 0,
+        "oy": "visible"
+      },
+      {
+        "tag": "ASIDE",
+        "id": "",
+        "y": 793,
+        "height": 1636,
+        "full": 1636,
+        "scroll": 0,
+        "oy": "visible"
+      }
+    ],
+    "widgetTarget": "<div class=\"rounded-panel border border-border bg-surface p-4 flex flex-col gap-4\" role=\"group\" aria-label=\"Current weather in Kyiv\"><div class=\"flex items-star",
+    "wheelOnWidget": [
+      {
+        "tag": "HTML",
+        "id": "",
+        "y": -1000,
+        "height": 1180,
+        "full": 2445,
+        "scroll": 1000,
+        "oy": "visible"
+      },
+      {
+        "tag": "BODY",
+        "id": "",
+        "y": -1000,
+        "height": 1180,
+        "full": 2445,
+        "scroll": 0,
+        "oy": "auto"
+      },
+      {
+        "tag": "DIV",
+        "id": "root",
+        "y": -1000,
+        "height": 1180,
+        "full": 2445,
+        "scroll": 0,
+        "oy": "visible"
+      },
+      {
+        "tag": "NAV",
+        "id": "",
+        "y": -1000,
+        "height": 1180,
+        "full": 1180,
+        "scroll": 0,
+        "oy": "visible"
+      },
+      {
+        "tag": "MAIN",
+        "id": "",
+        "y": -1000,
+        "height": 1180,
+        "full": 2445,
+        "scroll": 0,
+        "oy": "visible"
+      },
+      {
+        "tag": "ASIDE",
+        "id": "",
+        "y": -207,
+        "height": 1636,
+        "full": 1636,
+        "scroll": 0,
+        "oy": "visible"
+      }
+    ]
+  }
+}

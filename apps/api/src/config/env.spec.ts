@@ -5,6 +5,8 @@ const valid = {
   PORT: "3000",
   DATABASE_URL: "postgresql://u:secretpw@localhost:5432/atmos",
   REDIS_URL: "redis://localhost:6379",
+  OPEN_METEO_FORECAST_URL: "https://api.open-meteo.com/v1",
+  OPEN_METEO_GEOCODING_URL: "https://geocoding-api.open-meteo.com/v1",
 };
 
 describe("validateEnv", () => {

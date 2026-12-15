@@ -1,0 +1,190 @@
+{
+  "desktop": {
+    "initial": {
+      "header": {
+        "x": 256,
+        "y": 16,
+        "width": 832,
+        "height": 52
+      },
+      "headerText": "Overview\n\nActive location: Kyiv, Ukraine (ID 703448)",
+      "title": {
+        "x": 256,
+        "y": 16,
+        "width": 275.578125,
+        "height": 28
+      },
+      "titleFont": "20px",
+      "search": {
+        "x": 768,
+        "y": 16,
+        "width": 320,
+        "height": 36
+      },
+      "widgets": {
+        "x": 1104,
+        "y": 84,
+        "width": 320,
+        "height": 900
+      },
+      "current": {
+        "x": 1104,
+        "y": 84,
+        "width": 320,
+        "height": 366
+      },
+      "hourly": {
+        "x": 1104,
+        "y": 462,
+        "width": 320,
+        "height": 578
+      },
+      "dayInSidebar": false,
+      "tempFont": "52px",
+      "rootScroll": 0,
+      "rootWidth": 1440,
+      "asideScroll": 0,
+      "asideFullHeight": 956
+    },
+    "afterScroll": {
+      "header": {
+        "x": 256,
+        "y": 16,
+        "width": 832,
+        "height": 52
+      },
+      "headerText": "Overview\n\nActive location: Kyiv, Ukraine (ID 703448)",
+      "title": {
+        "x": 256,
+        "y": 16,
+        "width": 275.578125,
+        "height": 28
+      },
+      "titleFont": "20px",
+      "search": {
+        "x": 768,
+        "y": 16,
+        "width": 320,
+        "height": 36
+      },
+      "widgets": {
+        "x": 1104,
+        "y": 84,
+        "width": 320,
+        "height": 900
+      },
+      "current": {
+        "x": 1104,
+        "y": 28,
+        "width": 320,
+        "height": 366
+      },
+      "hourly": {
+        "x": 1104,
+        "y": 406,
+        "width": 320,
+        "height": 578
+      },
+      "dayInSidebar": false,
+      "tempFont": "52px",
+      "rootScroll": 0,
+      "rootWidth": 1440,
+      "asideScroll": 56,
+      "asideFullHeight": 956
+    },
+    "collapsed": {
+      "header": {
+        "x": 96,
+        "y": 16,
+        "width": 992,
+        "height": 52
+      },
+      "headerText": "Overview\n\nActive location: Kyiv, Ukraine (ID 703448)\n\n1 city found",
+      "title": {
+        "x": 96,
+        "y": 16,
+        "width": 275.578125,
+        "height": 28
+      },
+      "titleFont": "20px",
+      "search": {
+        "x": 768,
+        "y": 16,
+        "width": 320,
+        "height": 36
+      },
+      "widgets": {
+        "x": 1104,
+        "y": 84,
+        "width": 320,
+        "height": 900
+      },
+      "current": {
+        "x": 1104,
+        "y": 84,
+        "width": 320,
+        "height": 366
+      },
+      "hourly": {
+        "x": 1104,
+        "y": 462,
+        "width": 320,
+        "height": 578
+      },
+      "dayInSidebar": false,
+      "tempFont": "52px",
+      "rootScroll": 0,
+      "rootWidth": 1440,
+      "asideScroll": 0,
+      "asideFullHeight": 956
+    }
+  },
+  "mobile": {
+    "initial": {
+      "header": {
+        "x": 16,
+        "y": 73,
+        "width": 358,
+        "height": 96
+      },
+      "headerText": "Overview\n\nActive location: Kyiv, Ukraine (ID 703448)",
+      "title": {
+        "x": 16,
+        "y": 73,
+        "width": 275.578125,
+        "height": 28
+      },
+      "titleFont": "20px",
+      "search": {
+        "x": 16,
+        "y": 133,
+        "width": 358,
+        "height": 36
+      },
+      "widgets": {
+        "x": 16,
+        "y": 1741.1875,
+        "width": 358,
+        "height": 956
+      },
+      "current": {
+        "x": 16,
+        "y": 1741.1875,
+        "width": 358,
+        "height": 366
+      },
+      "hourly": {
+        "x": 16,
+        "y": 2119.1875,
+        "width": 358,
+        "height": 578
+      },
+      "dayInSidebar": false,
+      "tempFont": "52px",
+      "rootScroll": 0,
+      "rootWidth": 390,
+      "asideScroll": 0,
+      "asideFullHeight": 956
+    }
+  }
+}

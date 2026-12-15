@@ -1,0 +1,1097 @@
+{
+  "desktop": {
+    "markerReady": true,
+    "initial": {
+      "daily": {
+        "x": 256,
+        "y": 642,
+        "w": 832,
+        "h": 320,
+        "bottom": 962,
+        "right": 1088
+      },
+      "map": {
+        "x": 256,
+        "y": 76,
+        "w": 832,
+        "h": 550,
+        "bottom": 626,
+        "right": 1088
+      },
+      "inAside": false,
+      "groups": 1,
+      "root": {
+        "top": 0,
+        "full": 1000,
+        "h": 1000
+      },
+      "rootWidth": 1440,
+      "center": {
+        "top": 0,
+        "full": 908,
+        "h": 908
+      },
+      "aside": {
+        "top": 0,
+        "full": 908,
+        "h": 908
+      },
+      "cards": [
+        {
+          "label": "Select Fri 11 Dec (today)",
+          "selected": "true",
+          "x": 277,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 383,
+          "high": null,
+          "low": {
+            "x": 303.21875,
+            "y": 871,
+            "w": 53.5625,
+            "h": 16,
+            "bottom": 887,
+            "right": 356.78125
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Sat 12 Dec",
+          "selected": "false",
+          "x": 391,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 497,
+          "high": null,
+          "low": {
+            "x": 417.21875,
+            "y": 871,
+            "w": 53.5625,
+            "h": 16,
+            "bottom": 887,
+            "right": 470.78125
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Sun 13 Dec",
+          "selected": "false",
+          "x": 505,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 611,
+          "high": null,
+          "low": {
+            "x": 531.3125,
+            "y": 871,
+            "w": 53.375,
+            "h": 16,
+            "bottom": 887,
+            "right": 584.6875
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Mon 14 Dec",
+          "selected": "false",
+          "x": 619,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 725,
+          "high": null,
+          "low": {
+            "x": 645.1875,
+            "y": 871,
+            "w": 53.609375,
+            "h": 16,
+            "bottom": 887,
+            "right": 698.796875
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Tue 15 Dec",
+          "selected": "false",
+          "x": 733,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 839,
+          "high": null,
+          "low": {
+            "x": 759.1875,
+            "y": 871,
+            "w": 53.609375,
+            "h": 16,
+            "bottom": 887,
+            "right": 812.796875
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Wed 16 Dec",
+          "selected": "false",
+          "x": 847,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 953,
+          "high": null,
+          "low": {
+            "x": 873.1875,
+            "y": 871,
+            "w": 53.625,
+            "h": 16,
+            "bottom": 887,
+            "right": 926.8125
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Thu 17 Dec",
+          "selected": "false",
+          "x": 961,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 1067,
+          "high": null,
+          "low": {
+            "x": 987.25,
+            "y": 871,
+            "w": 53.484375,
+            "h": 16,
+            "bottom": 887,
+            "right": 1040.734375
+          },
+          "clipped": false
+        }
+      ]
+    },
+    "collapsed": {
+      "daily": {
+        "x": 96,
+        "y": 642,
+        "w": 992,
+        "h": 320,
+        "bottom": 962,
+        "right": 1088
+      },
+      "map": {
+        "x": 96,
+        "y": 76,
+        "w": 992,
+        "h": 550,
+        "bottom": 626,
+        "right": 1088
+      },
+      "inAside": false,
+      "groups": 1,
+      "root": {
+        "top": 0,
+        "full": 1000,
+        "h": 1000
+      },
+      "rootWidth": 1440,
+      "center": {
+        "top": 0,
+        "full": 908,
+        "h": 908
+      },
+      "aside": {
+        "top": 0,
+        "full": 908,
+        "h": 908
+      },
+      "cards": [
+        {
+          "label": "Select Fri 11 Dec (today)",
+          "selected": "true",
+          "x": 117,
+          "y": 699,
+          "w": 128.84375,
+          "h": 242,
+          "bottom": 941,
+          "right": 245.84375,
+          "high": null,
+          "low": {
+            "x": 154.640625,
+            "y": 871,
+            "w": 53.5625,
+            "h": 16,
+            "bottom": 887,
+            "right": 208.203125
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Sat 12 Dec",
+          "selected": "false",
+          "x": 253.84375,
+          "y": 699,
+          "w": 128.859375,
+          "h": 242,
+          "bottom": 941,
+          "right": 382.703125,
+          "high": null,
+          "low": {
+            "x": 291.484375,
+            "y": 871,
+            "w": 53.5625,
+            "h": 16,
+            "bottom": 887,
+            "right": 345.046875
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Sun 13 Dec",
+          "selected": "false",
+          "x": 390.703125,
+          "y": 699,
+          "w": 128.859375,
+          "h": 242,
+          "bottom": 941,
+          "right": 519.5625,
+          "high": null,
+          "low": {
+            "x": 428.4375,
+            "y": 871,
+            "w": 53.375,
+            "h": 16,
+            "bottom": 887,
+            "right": 481.8125
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Mon 14 Dec",
+          "selected": "false",
+          "x": 527.5625,
+          "y": 699,
+          "w": 128.859375,
+          "h": 242,
+          "bottom": 941,
+          "right": 656.421875,
+          "high": null,
+          "low": {
+            "x": 565.1875,
+            "y": 871,
+            "w": 53.609375,
+            "h": 16,
+            "bottom": 887,
+            "right": 618.796875
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Tue 15 Dec",
+          "selected": "false",
+          "x": 664.421875,
+          "y": 699,
+          "w": 128.859375,
+          "h": 242,
+          "bottom": 941,
+          "right": 793.28125,
+          "high": null,
+          "low": {
+            "x": 702.046875,
+            "y": 871,
+            "w": 53.609375,
+            "h": 16,
+            "bottom": 887,
+            "right": 755.65625
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Wed 16 Dec",
+          "selected": "false",
+          "x": 801.28125,
+          "y": 699,
+          "w": 128.859375,
+          "h": 242,
+          "bottom": 941,
+          "right": 930.140625,
+          "high": null,
+          "low": {
+            "x": 838.890625,
+            "y": 871,
+            "w": 53.625,
+            "h": 16,
+            "bottom": 887,
+            "right": 892.515625
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Thu 17 Dec",
+          "selected": "false",
+          "x": 938.140625,
+          "y": 699,
+          "w": 128.859375,
+          "h": 242,
+          "bottom": 941,
+          "right": 1067,
+          "high": null,
+          "low": {
+            "x": 975.828125,
+            "y": 871,
+            "w": 53.484375,
+            "h": 16,
+            "bottom": 887,
+            "right": 1029.3125
+          },
+          "clipped": false
+        }
+      ]
+    },
+    "centerWheel": {
+      "daily": {
+        "x": 256,
+        "y": 642,
+        "w": 832,
+        "h": 320,
+        "bottom": 962,
+        "right": 1088
+      },
+      "map": {
+        "x": 256,
+        "y": 76,
+        "w": 832,
+        "h": 550,
+        "bottom": 626,
+        "right": 1088
+      },
+      "inAside": false,
+      "groups": 1,
+      "root": {
+        "top": 0,
+        "full": 1000,
+        "h": 1000
+      },
+      "rootWidth": 1440,
+      "center": {
+        "top": 0,
+        "full": 908,
+        "h": 908
+      },
+      "aside": {
+        "top": 0,
+        "full": 908,
+        "h": 908
+      },
+      "cards": [
+        {
+          "label": "Select Fri 11 Dec (today)",
+          "selected": "true",
+          "x": 277,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 383,
+          "high": null,
+          "low": {
+            "x": 303.21875,
+            "y": 871,
+            "w": 53.5625,
+            "h": 16,
+            "bottom": 887,
+            "right": 356.78125
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Sat 12 Dec",
+          "selected": "false",
+          "x": 391,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 497,
+          "high": null,
+          "low": {
+            "x": 417.21875,
+            "y": 871,
+            "w": 53.5625,
+            "h": 16,
+            "bottom": 887,
+            "right": 470.78125
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Sun 13 Dec",
+          "selected": "false",
+          "x": 505,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 611,
+          "high": null,
+          "low": {
+            "x": 531.3125,
+            "y": 871,
+            "w": 53.375,
+            "h": 16,
+            "bottom": 887,
+            "right": 584.6875
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Mon 14 Dec",
+          "selected": "false",
+          "x": 619,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 725,
+          "high": null,
+          "low": {
+            "x": 645.1875,
+            "y": 871,
+            "w": 53.609375,
+            "h": 16,
+            "bottom": 887,
+            "right": 698.796875
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Tue 15 Dec",
+          "selected": "false",
+          "x": 733,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 839,
+          "high": null,
+          "low": {
+            "x": 759.1875,
+            "y": 871,
+            "w": 53.609375,
+            "h": 16,
+            "bottom": 887,
+            "right": 812.796875
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Wed 16 Dec",
+          "selected": "false",
+          "x": 847,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 953,
+          "high": null,
+          "low": {
+            "x": 873.1875,
+            "y": 871,
+            "w": 53.625,
+            "h": 16,
+            "bottom": 887,
+            "right": 926.8125
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Thu 17 Dec",
+          "selected": "false",
+          "x": 961,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 1067,
+          "high": null,
+          "low": {
+            "x": 987.25,
+            "y": 871,
+            "w": 53.484375,
+            "h": 16,
+            "bottom": 887,
+            "right": 1040.734375
+          },
+          "clipped": false
+        }
+      ]
+    },
+    "asideWheel": {
+      "daily": {
+        "x": 256,
+        "y": 642,
+        "w": 832,
+        "h": 320,
+        "bottom": 962,
+        "right": 1088
+      },
+      "map": {
+        "x": 256,
+        "y": 76,
+        "w": 832,
+        "h": 550,
+        "bottom": 626,
+        "right": 1088
+      },
+      "inAside": false,
+      "groups": 1,
+      "root": {
+        "top": 0,
+        "full": 1000,
+        "h": 1000
+      },
+      "rootWidth": 1440,
+      "center": {
+        "top": 0,
+        "full": 908,
+        "h": 908
+      },
+      "aside": {
+        "top": 0,
+        "full": 908,
+        "h": 908
+      },
+      "cards": [
+        {
+          "label": "Select Fri 11 Dec (today)",
+          "selected": "true",
+          "x": 277,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 383,
+          "high": null,
+          "low": {
+            "x": 303.21875,
+            "y": 871,
+            "w": 53.5625,
+            "h": 16,
+            "bottom": 887,
+            "right": 356.78125
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Sat 12 Dec",
+          "selected": "false",
+          "x": 391,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 497,
+          "high": null,
+          "low": {
+            "x": 417.21875,
+            "y": 871,
+            "w": 53.5625,
+            "h": 16,
+            "bottom": 887,
+            "right": 470.78125
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Sun 13 Dec",
+          "selected": "false",
+          "x": 505,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 611,
+          "high": null,
+          "low": {
+            "x": 531.3125,
+            "y": 871,
+            "w": 53.375,
+            "h": 16,
+            "bottom": 887,
+            "right": 584.6875
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Mon 14 Dec",
+          "selected": "false",
+          "x": 619,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 725,
+          "high": null,
+          "low": {
+            "x": 645.1875,
+            "y": 871,
+            "w": 53.609375,
+            "h": 16,
+            "bottom": 887,
+            "right": 698.796875
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Tue 15 Dec",
+          "selected": "false",
+          "x": 733,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 839,
+          "high": null,
+          "low": {
+            "x": 759.1875,
+            "y": 871,
+            "w": 53.609375,
+            "h": 16,
+            "bottom": 887,
+            "right": 812.796875
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Wed 16 Dec",
+          "selected": "false",
+          "x": 847,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 953,
+          "high": null,
+          "low": {
+            "x": 873.1875,
+            "y": 871,
+            "w": 53.625,
+            "h": 16,
+            "bottom": 887,
+            "right": 926.8125
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Thu 17 Dec",
+          "selected": "false",
+          "x": 961,
+          "y": 699,
+          "w": 106,
+          "h": 242,
+          "bottom": 941,
+          "right": 1067,
+          "high": null,
+          "low": {
+            "x": 987.25,
+            "y": 871,
+            "w": 53.484375,
+            "h": 16,
+            "bottom": 887,
+            "right": 1040.734375
+          },
+          "clipped": false
+        }
+      ]
+    },
+    "afterSelection": {
+      "selected": "true",
+      "hourly": "Hourly Forecast",
+      "calls": 1,
+      "scroll": 0
+    }
+  },
+  "tablet": {
+    "markerReady": true,
+    "initial": {
+      "daily": {
+        "x": 256,
+        "y": 741,
+        "w": 548,
+        "h": 570,
+        "bottom": 1311,
+        "right": 804
+      },
+      "map": {
+        "x": 256,
+        "y": 76,
+        "w": 548,
+        "h": 649,
+        "bottom": 725,
+        "right": 804
+      },
+      "inAside": false,
+      "groups": 1,
+      "root": {
+        "top": 0,
+        "full": 2221,
+        "h": 1180
+      },
+      "rootWidth": 820,
+      "center": {
+        "top": 0,
+        "full": 1235,
+        "h": 1235
+      },
+      "aside": {
+        "top": 0,
+        "full": 878,
+        "h": 878
+      },
+      "cards": [
+        {
+          "label": "Select Fri 11 Dec (today)",
+          "selected": "true",
+          "x": 277,
+          "y": 798,
+          "w": 120.5,
+          "h": 242,
+          "bottom": 1040,
+          "right": 397.5,
+          "high": null,
+          "low": {
+            "x": 310.46875,
+            "y": 970,
+            "w": 53.5625,
+            "h": 16,
+            "bottom": 986,
+            "right": 364.03125
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Sat 12 Dec",
+          "selected": "false",
+          "x": 405.5,
+          "y": 798,
+          "w": 120.5,
+          "h": 242,
+          "bottom": 1040,
+          "right": 526,
+          "high": null,
+          "low": {
+            "x": 438.96875,
+            "y": 970,
+            "w": 53.5625,
+            "h": 16,
+            "bottom": 986,
+            "right": 492.53125
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Sun 13 Dec",
+          "selected": "false",
+          "x": 534,
+          "y": 798,
+          "w": 120.5,
+          "h": 242,
+          "bottom": 1040,
+          "right": 654.5,
+          "high": null,
+          "low": {
+            "x": 567.5625,
+            "y": 970,
+            "w": 53.375,
+            "h": 16,
+            "bottom": 986,
+            "right": 620.9375
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Mon 14 Dec",
+          "selected": "false",
+          "x": 662.5,
+          "y": 798,
+          "w": 120.5,
+          "h": 242,
+          "bottom": 1040,
+          "right": 783,
+          "high": null,
+          "low": {
+            "x": 695.9375,
+            "y": 970,
+            "w": 53.609375,
+            "h": 16,
+            "bottom": 986,
+            "right": 749.546875
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Tue 15 Dec",
+          "selected": "false",
+          "x": 277,
+          "y": 1048,
+          "w": 120.5,
+          "h": 242,
+          "bottom": 1290,
+          "right": 397.5,
+          "high": null,
+          "low": {
+            "x": 310.4375,
+            "y": 1220,
+            "w": 53.609375,
+            "h": 16,
+            "bottom": 1236,
+            "right": 364.046875
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Wed 16 Dec",
+          "selected": "false",
+          "x": 405.5,
+          "y": 1048,
+          "w": 120.5,
+          "h": 242,
+          "bottom": 1290,
+          "right": 526,
+          "high": null,
+          "low": {
+            "x": 438.9375,
+            "y": 1220,
+            "w": 53.625,
+            "h": 16,
+            "bottom": 1236,
+            "right": 492.5625
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Thu 17 Dec",
+          "selected": "false",
+          "x": 534,
+          "y": 1048,
+          "w": 120.5,
+          "h": 242,
+          "bottom": 1290,
+          "right": 654.5,
+          "high": null,
+          "low": {
+            "x": 567.5,
+            "y": 1220,
+            "w": 53.484375,
+            "h": 16,
+            "bottom": 1236,
+            "right": 620.984375
+          },
+          "clipped": false
+        }
+      ]
+    },
+    "afterSelection": {
+      "selected": "true",
+      "hourly": "Hourly Forecast",
+      "calls": 1,
+      "scroll": 0
+    }
+  },
+  "mobile": {
+    "markerReady": true,
+    "initial": {
+      "daily": {
+        "x": 16,
+        "y": 657.1875,
+        "w": 358,
+        "h": 1070,
+        "bottom": 1727.1875,
+        "right": 374
+      },
+      "map": {
+        "x": 16,
+        "y": 177,
+        "w": 358,
+        "h": 464.1875,
+        "bottom": 641.1875,
+        "right": 374
+      },
+      "inAside": false,
+      "groups": 1,
+      "root": {
+        "top": 0,
+        "full": 2637,
+        "h": 844
+      },
+      "rootWidth": 390,
+      "center": {
+        "top": 0,
+        "full": 1550,
+        "h": 1550
+      },
+      "aside": {
+        "top": 0,
+        "full": 878,
+        "h": 878
+      },
+      "cards": [
+        {
+          "label": "Select Fri 11 Dec (today)",
+          "selected": "true",
+          "x": 37,
+          "y": 714.1875,
+          "w": 154,
+          "h": 242,
+          "bottom": 956.1875,
+          "right": 191,
+          "high": null,
+          "low": {
+            "x": 87.21875,
+            "y": 886.1875,
+            "w": 53.5625,
+            "h": 16,
+            "bottom": 902.1875,
+            "right": 140.78125
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Sat 12 Dec",
+          "selected": "false",
+          "x": 199,
+          "y": 714.1875,
+          "w": 154,
+          "h": 242,
+          "bottom": 956.1875,
+          "right": 353,
+          "high": null,
+          "low": {
+            "x": 249.21875,
+            "y": 886.1875,
+            "w": 53.5625,
+            "h": 16,
+            "bottom": 902.1875,
+            "right": 302.78125
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Sun 13 Dec",
+          "selected": "false",
+          "x": 37,
+          "y": 964.1875,
+          "w": 154,
+          "h": 242,
+          "bottom": 1206.1875,
+          "right": 191,
+          "high": null,
+          "low": {
+            "x": 87.3125,
+            "y": 1136.1875,
+            "w": 53.375,
+            "h": 16,
+            "bottom": 1152.1875,
+            "right": 140.6875
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Mon 14 Dec",
+          "selected": "false",
+          "x": 199,
+          "y": 964.1875,
+          "w": 154,
+          "h": 242,
+          "bottom": 1206.1875,
+          "right": 353,
+          "high": null,
+          "low": {
+            "x": 249.1875,
+            "y": 1136.1875,
+            "w": 53.609375,
+            "h": 16,
+            "bottom": 1152.1875,
+            "right": 302.796875
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Tue 15 Dec",
+          "selected": "false",
+          "x": 37,
+          "y": 1214.1875,
+          "w": 154,
+          "h": 242,
+          "bottom": 1456.1875,
+          "right": 191,
+          "high": null,
+          "low": {
+            "x": 87.1875,
+            "y": 1386.1875,
+            "w": 53.609375,
+            "h": 16,
+            "bottom": 1402.1875,
+            "right": 140.796875
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Wed 16 Dec",
+          "selected": "false",
+          "x": 199,
+          "y": 1214.1875,
+          "w": 154,
+          "h": 242,
+          "bottom": 1456.1875,
+          "right": 353,
+          "high": null,
+          "low": {
+            "x": 249.1875,
+            "y": 1386.1875,
+            "w": 53.625,
+            "h": 16,
+            "bottom": 1402.1875,
+            "right": 302.8125
+          },
+          "clipped": false
+        },
+        {
+          "label": "Select Thu 17 Dec",
+          "selected": "false",
+          "x": 37,
+          "y": 1464.1875,
+          "w": 154,
+          "h": 242,
+          "bottom": 1706.1875,
+          "right": 191,
+          "high": null,
+          "low": {
+            "x": 87.25,
+            "y": 1636.1875,
+            "w": 53.484375,
+            "h": 16,
+            "bottom": 1652.1875,
+            "right": 140.734375
+          },
+          "clipped": false
+        }
+      ]
+    },
+    "afterSelection": {
+      "selected": "true",
+      "hourly": "Hourly Forecast",
+      "calls": 1,
+      "scroll": 112
+    }
+  }
+}

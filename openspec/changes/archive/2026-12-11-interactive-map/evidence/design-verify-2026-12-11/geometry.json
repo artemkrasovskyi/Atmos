@@ -1,0 +1,158 @@
+{
+  "desktop": {
+    "mapReady": true,
+    "viewport": [
+      1440,
+      1000
+    ],
+    "nav": {
+      "x": 0,
+      "y": 0,
+      "width": 240,
+      "height": 1000
+    },
+    "map": {
+      "x": 256,
+      "y": 182,
+      "width": 848,
+      "height": 802
+    },
+    "widgets": {
+      "x": 1120,
+      "y": 0,
+      "width": 320,
+      "height": 1000
+    },
+    "search": {
+      "x": 256,
+      "y": 60,
+      "width": 448,
+      "height": 36
+    },
+    "scroll": {
+      "rootWidth": 1440,
+      "viewport": 1440,
+      "mainHeight": 1000,
+      "mainScroll": 1000,
+      "widgetHeight": 1000,
+      "widgetScroll": 1632
+    }
+  },
+  "collapsed": {
+    "mapReady": true,
+    "viewport": [
+      1440,
+      1000
+    ],
+    "nav": {
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 1000
+    },
+    "map": {
+      "x": 80,
+      "y": 182,
+      "width": 1024,
+      "height": 802
+    },
+    "widgets": {
+      "x": 1120,
+      "y": 0,
+      "width": 320,
+      "height": 1000
+    },
+    "search": {
+      "x": 80,
+      "y": 60,
+      "width": 448,
+      "height": 36
+    },
+    "scroll": {
+      "rootWidth": 1440,
+      "viewport": 1440,
+      "mainHeight": 1000,
+      "mainScroll": 1000,
+      "widgetHeight": 1000,
+      "widgetScroll": 1632
+    }
+  },
+  "tablet": {
+    "mapReady": true,
+    "viewport": [
+      820,
+      1180
+    ],
+    "nav": {
+      "x": 0,
+      "y": 0,
+      "width": 240,
+      "height": 1180
+    },
+    "map": {
+      "x": 256,
+      "y": 182,
+      "width": 548,
+      "height": 352
+    },
+    "widgets": {
+      "x": 240,
+      "y": 550,
+      "width": 580,
+      "height": 1633
+    },
+    "search": {
+      "x": 256,
+      "y": 60,
+      "width": 448,
+      "height": 36
+    },
+    "scroll": {
+      "rootWidth": 820,
+      "viewport": 820,
+      "mainHeight": 550,
+      "mainScroll": 550,
+      "widgetHeight": 1632,
+      "widgetScroll": 1632
+    }
+  },
+  "mobile": {
+    "mapReady": true,
+    "viewport": [
+      390,
+      844
+    ],
+    "nav": {
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 57
+    },
+    "map": {
+      "x": 16,
+      "y": 239,
+      "width": 358,
+      "height": 352
+    },
+    "widgets": {
+      "x": 0,
+      "y": 607,
+      "width": 390,
+      "height": 1633
+    },
+    "search": {
+      "x": 16,
+      "y": 117,
+      "width": 358,
+      "height": 36
+    },
+    "scroll": {
+      "rootWidth": 390,
+      "viewport": 390,
+      "mainHeight": 550,
+      "mainScroll": 550,
+      "widgetHeight": 1632,
+      "widgetScroll": 1632
+    }
+  }
+}

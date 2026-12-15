@@ -1,0 +1,104 @@
+{
+  "desktop": {
+    "map": {
+      "width": 832,
+      "height": 550
+    },
+    "controls": [
+      {
+        "label": "Kyiv marker, show details",
+        "x": 406,
+        "y": 265,
+        "width": 20,
+        "height": 20,
+        "disabled": false
+      },
+      {
+        "label": "Toggle attribution",
+        "x": -256,
+        "y": -84,
+        "width": 0,
+        "height": 0,
+        "disabled": false
+      },
+      {
+        "label": "Zoom in",
+        "x": 778,
+        "y": 18,
+        "width": 36,
+        "height": 36,
+        "disabled": false
+      },
+      {
+        "label": "Zoom out",
+        "x": 778,
+        "y": 58,
+        "width": 36,
+        "height": 36,
+        "disabled": false
+      },
+      {
+        "label": "Recenter on city",
+        "x": 778,
+        "y": 98,
+        "width": 36,
+        "height": 36,
+        "disabled": false
+      }
+    ],
+    "text": "© Mapbox © OpenStreetMap Improve this map",
+    "canvas": true,
+    "controlsActivated": true
+  },
+  "mobile": {
+    "map": {
+      "width": 358,
+      "height": 464.1875
+    },
+    "controls": [
+      {
+        "label": "Kyiv marker, show details",
+        "x": 169,
+        "y": 222,
+        "width": 20,
+        "height": 20,
+        "disabled": false
+      },
+      {
+        "label": "Toggle attribution",
+        "x": 323,
+        "y": 429.1875,
+        "width": 24,
+        "height": 24,
+        "disabled": false
+      },
+      {
+        "label": "Zoom in",
+        "x": 304,
+        "y": 18,
+        "width": 36,
+        "height": 36,
+        "disabled": false
+      },
+      {
+        "label": "Zoom out",
+        "x": 304,
+        "y": 58,
+        "width": 36,
+        "height": 36,
+        "disabled": false
+      },
+      {
+        "label": "Recenter on city",
+        "x": 304,
+        "y": 98,
+        "width": 36,
+        "height": 36,
+        "disabled": false
+      }
+    ],
+    "text": "",
+    "canvas": true,
+    "controlsActivated": true
+  }
+}

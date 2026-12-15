@@ -1,0 +1,635 @@
+{
+  "config": {
+    "configFile": "/Users/artemkrasovskyi/Workspace/Atmos/apps/web/playwright.config.ts",
+    "rootDir": "/Users/artemkrasovskyi/Workspace/Atmos/apps/web/e2e",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/artemkrasovskyi/Workspace/Atmos/apps/web/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/Users/artemkrasovskyi/Workspace/Atmos/apps/web/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "overview.spec.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "e2e/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.1",
+    "workers": 1,
+    "webServer": {
+      "command": "pnpm exec vite preview --port 4173 --strictPort",
+      "url": "http://localhost:4173",
+      "reuseExistingServer": true
+    }
+  },
+  "suites": [
+    {
+      "title": "overview.spec.ts",
+      "file": "overview.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "main journey (WOV-REQ-001, 003, 005, 008)",
+          "file": "overview.spec.ts",
+          "line": 100,
+          "column": 6,
+          "specs": [
+            {
+              "title": "default Kyiv, search, select, reload, one shared refresh",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4803,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-14T12:46:17.348Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6e2f4ad74dab265ac116-5c425568dc30b779a093",
+              "file": "overview.spec.ts",
+              "line": 101,
+              "column": 3
+            },
+            {
+              "title": "manual refresh updates every widget from the same new payload",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1261,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-14T12:46:22.535Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6e2f4ad74dab265ac116-cfb8b7e3cdc1b95fcedc",
+              "file": "overview.spec.ts",
+              "line": 131,
+              "column": 3
+            },
+            {
+              "title": "selecting a forecast date does not request weather or change current readings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 681,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-14T12:46:23.803Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6e2f4ad74dab265ac116-96557c2a4d37566c426d",
+              "file": "overview.spec.ts",
+              "line": 148,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "failures and recovery (WOV-REQ-001, 006, 008)",
+          "file": "overview.spec.ts",
+          "line": 157,
+          "column": 6,
+          "specs": [
+            {
+              "title": "corrupt persistence opens the default and never requests the invalid id",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 164,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-14T12:46:24.489Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6e2f4ad74dab265ac116-03de02ddfb5bfc9afc86",
+              "file": "overview.spec.ts",
+              "line": 158,
+              "column": 3
+            },
+            {
+              "title": "backend weather failure shows a safe error with retry and recovers",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 653,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-14T12:46:24.659Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6e2f4ad74dab265ac116-282363ddac84282987be",
+              "file": "overview.spec.ts",
+              "line": 169,
+              "column": 3
+            },
+            {
+              "title": "a failed switch keeps the confirmed city; rate limiting is reported",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 690,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-14T12:46:25.316Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6e2f4ad74dab265ac116-8c38dae5158e0c57666a",
+              "file": "overview.spec.ts",
+              "line": 186,
+              "column": 3
+            },
+            {
+              "title": "empty search and failing search are distinct states",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1104,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-14T12:46:26.013Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6e2f4ad74dab265ac116-7f0154414d972eb8ef62",
+              "file": "overview.spec.ts",
+              "line": 201,
+              "column": 3
+            },
+            {
+              "title": "Mapbox failure stays local: weather and search keep working",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 272,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-14T12:46:27.125Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6e2f4ad74dab265ac116-521937a8973df8268984",
+              "file": "overview.spec.ts",
+              "line": 219,
+              "column": 3
+            },
+            {
+              "title": "unknown route renders the fallback page",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 107,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-14T12:46:27.401Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6e2f4ad74dab265ac116-868cab686f057b77d1f2",
+              "file": "overview.spec.ts",
+              "line": 229,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "layout release checks (WOV-REQ-004, 007)",
+          "file": "overview.spec.ts",
+          "line": 236,
+          "column": 6,
+          "specs": [
+            {
+              "title": "seven daily cards in one row, no clipping or page overflow",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 261,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-14T12:46:27.512Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6e2f4ad74dab265ac116-be89f1edfdfdf45b27e2",
+              "file": "overview.spec.ts",
+              "line": 237,
+              "column": 3
+            },
+            {
+              "title": "hourly temperature chart is present (FW-FE-REQ-003)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "fail",
+                      "description": "Hourly widget follows Figma 51:338, which has no chart; spec conflict awaits owner decision",
+                      "location": {
+                        "file": "/Users/artemkrasovskyi/Workspace/Atmos/apps/web/e2e/overview.spec.ts",
+                        "line": 264,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "failed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 5142,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('complementary', { name: 'Widgets' }).locator('.recharts-wrapper')\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('complementary', { name: 'Widgets' }).locator('.recharts-wrapper')\u001b[22m\n\u001b[2m    8 × locator resolved to 0 elements\u001b[22m\n\u001b[2m      - unexpected value \"0\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('complementary', { name: 'Widgets' }).locator('.recharts-wrapper')\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('complementary', { name: 'Widgets' }).locator('.recharts-wrapper')\u001b[22m\n\u001b[2m    8 × locator resolved to 0 elements\u001b[22m\n\u001b[2m      - unexpected value \"0\"\u001b[22m\n\n    at /Users/artemkrasovskyi/Workspace/Atmos/apps/web/e2e/overview.spec.ts:267:62",
+                        "location": {
+                          "file": "/Users/artemkrasovskyi/Workspace/Atmos/apps/web/e2e/overview.spec.ts",
+                          "column": 62,
+                          "line": 267
+                        },
+                        "snippet": "  265 |     await mockApi(page);\n  266 |     await page.goto(\"/\");\n> 267 |     await expect(widgets(page).locator(\".recharts-wrapper\")).toHaveCount(1);\n      |                                                              ^\n  268 |   });\n  269 |\n  270 |   test(\"missing precipitation labels stay inside their cards\", async ({ page }) => {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/artemkrasovskyi/Workspace/Atmos/apps/web/e2e/overview.spec.ts",
+                            "column": 62,
+                            "line": 267
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('complementary', { name: 'Widgets' }).locator('.recharts-wrapper')\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('complementary', { name: 'Widgets' }).locator('.recharts-wrapper')\u001b[22m\n\u001b[2m    8 × locator resolved to 0 elements\u001b[22m\n\u001b[2m      - unexpected value \"0\"\u001b[22m\n\n\n  265 |     await mockApi(page);\n  266 |     await page.goto(\"/\");\n> 267 |     await expect(widgets(page).locator(\".recharts-wrapper\")).toHaveCount(1);\n      |                                                              ^\n  268 |   });\n  269 |\n  270 |   test(\"missing precipitation labels stay inside their cards\", async ({ page }) => {\n    at /Users/artemkrasovskyi/Workspace/Atmos/apps/web/e2e/overview.spec.ts:267:62"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-14T12:46:27.777Z",
+                      "annotations": [
+                        {
+                          "type": "fail",
+                          "description": "Hourly widget follows Figma 51:338, which has no chart; spec conflict awaits owner decision",
+                          "location": {
+                            "file": "/Users/artemkrasovskyi/Workspace/Atmos/apps/web/e2e/overview.spec.ts",
+                            "line": 264,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/artemkrasovskyi/Workspace/Atmos/apps/web/test-results/overview-layout-release-ch-33e5d-t-is-present-FW-FE-REQ-003-/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/artemkrasovskyi/Workspace/Atmos/apps/web/e2e/overview.spec.ts",
+                        "column": 62,
+                        "line": 267
+                      }
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6e2f4ad74dab265ac116-719fd8a07e2070b8d266",
+              "file": "overview.spec.ts",
+              "line": 263,
+              "column": 3
+            },
+            {
+              "title": "missing precipitation labels stay inside their cards",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 274,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-14T12:46:32.926Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6e2f4ad74dab265ac116-0300f29efbf55afc5e73",
+              "file": "overview.spec.ts",
+              "line": 270,
+              "column": 3
+            },
+            {
+              "title": "widget order and independent desktop scrolling",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2362,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-14T12:46:33.205Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6e2f4ad74dab265ac116-400753b1478160b98599",
+              "file": "overview.spec.ts",
+              "line": 292,
+              "column": 3
+            },
+            {
+              "title": "narrow viewports keep everything reachable without horizontal overflow",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 379,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-14T12:46:35.571Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6e2f4ad74dab265ac116-20a86b9737534fe24638",
+              "file": "overview.spec.ts",
+              "line": 304,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-14T12:46:16.243Z",
+    "duration": 19757.218,
+    "expected": 14,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

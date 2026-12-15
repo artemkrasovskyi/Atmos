@@ -1,0 +1,518 @@
+{
+  "desktop": {
+    "initial": [
+      {
+        "title": "Select Fri 11 Dec (today)",
+        "selected": "true",
+        "card": 707,
+        "icon": 795,
+        "high": "0°C",
+        "highY": 841,
+        "low": "Low -4°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Sat 12 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "0°C",
+        "highY": 841,
+        "low": "Low -4°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Sun 13 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-1°C",
+        "highY": 841,
+        "low": "Low -5°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Mon 14 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-2°C",
+        "highY": 841,
+        "low": "Low -6°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Tue 15 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-2°C",
+        "highY": 841,
+        "low": "Low -6°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Wed 16 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-3°C",
+        "highY": 841,
+        "low": "Low -8°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Thu 17 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "1°C",
+        "highY": 841,
+        "low": "Low -3°C",
+        "lowY": 879
+      }
+    ],
+    "collapsed": [
+      {
+        "title": "Select Fri 11 Dec (today)",
+        "selected": "true",
+        "card": 707,
+        "icon": 795,
+        "high": "0°C",
+        "highY": 841,
+        "low": "Low -4°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Sat 12 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "0°C",
+        "highY": 841,
+        "low": "Low -4°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Sun 13 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-1°C",
+        "highY": 841,
+        "low": "Low -5°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Mon 14 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-2°C",
+        "highY": 841,
+        "low": "Low -6°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Tue 15 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-2°C",
+        "highY": 841,
+        "low": "Low -6°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Wed 16 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-3°C",
+        "highY": 841,
+        "low": "Low -8°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Thu 17 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "1°C",
+        "highY": 841,
+        "low": "Low -3°C",
+        "lowY": 879
+      }
+    ],
+    "after": [
+      {
+        "title": "Select Fri 11 Dec (today)",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "0°C",
+        "highY": 841,
+        "low": "Low -4°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Sat 12 Dec",
+        "selected": "true",
+        "card": 707,
+        "icon": 795,
+        "high": "0°C",
+        "highY": 841,
+        "low": "Low -4°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Sun 13 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-1°C",
+        "highY": 841,
+        "low": "Low -5°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Mon 14 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-2°C",
+        "highY": 841,
+        "low": "Low -6°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Tue 15 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-2°C",
+        "highY": 841,
+        "low": "Low -6°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Wed 16 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-3°C",
+        "highY": 841,
+        "low": "Low -8°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Thu 17 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "1°C",
+        "highY": 841,
+        "low": "Low -3°C",
+        "lowY": 879
+      }
+    ],
+    "hourly": "Hourly Forecast · Sat 12 Dec",
+    "requests": 1
+  },
+  "desktop-missing": {
+    "initial": [
+      {
+        "title": "Select Fri 11 Dec (today)",
+        "selected": "true",
+        "card": 707,
+        "icon": 795,
+        "high": "High unavailable",
+        "highY": 841,
+        "low": "Low -4°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Sat 12 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "0°C",
+        "highY": 841,
+        "low": "Low -4°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Sun 13 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-1°C",
+        "highY": 841,
+        "low": "Low -5°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Mon 14 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-2°C",
+        "highY": 841,
+        "low": "Low -6°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Tue 15 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-2°C",
+        "highY": 841,
+        "low": "Low -6°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Wed 16 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-3°C",
+        "highY": 841,
+        "low": "Low -8°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Thu 17 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "1°C",
+        "highY": 841,
+        "low": "Low -3°C",
+        "lowY": 879
+      }
+    ],
+    "after": [
+      {
+        "title": "Select Fri 11 Dec (today)",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "High unavailable",
+        "highY": 841,
+        "low": "Low -4°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Sat 12 Dec",
+        "selected": "true",
+        "card": 707,
+        "icon": 795,
+        "high": "0°C",
+        "highY": 841,
+        "low": "Low -4°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Sun 13 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-1°C",
+        "highY": 841,
+        "low": "Low -5°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Mon 14 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-2°C",
+        "highY": 841,
+        "low": "Low -6°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Tue 15 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-2°C",
+        "highY": 841,
+        "low": "Low -6°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Wed 16 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "-3°C",
+        "highY": 841,
+        "low": "Low -8°C",
+        "lowY": 879
+      },
+      {
+        "title": "Select Thu 17 Dec",
+        "selected": "false",
+        "card": 707,
+        "icon": 795,
+        "high": "1°C",
+        "highY": 841,
+        "low": "Low -3°C",
+        "lowY": 879
+      }
+    ],
+    "hourly": "Hourly Forecast · Sat 12 Dec",
+    "requests": 1
+  },
+  "mobile": {
+    "initial": [
+      {
+        "title": "Select Fri 11 Dec (today)",
+        "selected": "true",
+        "card": 722.1875,
+        "icon": 810.1875,
+        "high": "0°C",
+        "highY": 856.1875,
+        "low": "Low -4°C",
+        "lowY": 894.1875
+      },
+      {
+        "title": "Select Sat 12 Dec",
+        "selected": "false",
+        "card": 722.1875,
+        "icon": 810.1875,
+        "high": "0°C",
+        "highY": 856.1875,
+        "low": "Low -4°C",
+        "lowY": 894.1875
+      },
+      {
+        "title": "Select Sun 13 Dec",
+        "selected": "false",
+        "card": 969.6875,
+        "icon": 1057.6875,
+        "high": "-1°C",
+        "highY": 1103.6875,
+        "low": "Low -5°C",
+        "lowY": 1141.6875
+      },
+      {
+        "title": "Select Mon 14 Dec",
+        "selected": "false",
+        "card": 969.6875,
+        "icon": 1057.6875,
+        "high": "-2°C",
+        "highY": 1103.6875,
+        "low": "Low -6°C",
+        "lowY": 1141.6875
+      },
+      {
+        "title": "Select Tue 15 Dec",
+        "selected": "false",
+        "card": 1217.1875,
+        "icon": 1305.1875,
+        "high": "-2°C",
+        "highY": 1351.1875,
+        "low": "Low -6°C",
+        "lowY": 1389.1875
+      },
+      {
+        "title": "Select Wed 16 Dec",
+        "selected": "false",
+        "card": 1217.1875,
+        "icon": 1305.1875,
+        "high": "-3°C",
+        "highY": 1351.1875,
+        "low": "Low -8°C",
+        "lowY": 1389.1875
+      },
+      {
+        "title": "Select Thu 17 Dec",
+        "selected": "false",
+        "card": 1464.6875,
+        "icon": 1552.6875,
+        "high": "1°C",
+        "highY": 1598.6875,
+        "low": "Low -3°C",
+        "lowY": 1636.6875
+      }
+    ],
+    "after": [
+      {
+        "title": "Select Fri 11 Dec (today)",
+        "selected": "false",
+        "card": 604.1875,
+        "icon": 692.1875,
+        "high": "0°C",
+        "highY": 738.1875,
+        "low": "Low -4°C",
+        "lowY": 776.1875
+      },
+      {
+        "title": "Select Sat 12 Dec",
+        "selected": "true",
+        "card": 604.1875,
+        "icon": 692.1875,
+        "high": "0°C",
+        "highY": 738.1875,
+        "low": "Low -4°C",
+        "lowY": 776.1875
+      },
+      {
+        "title": "Select Sun 13 Dec",
+        "selected": "false",
+        "card": 851.6875,
+        "icon": 939.6875,
+        "high": "-1°C",
+        "highY": 985.6875,
+        "low": "Low -5°C",
+        "lowY": 1023.6875
+      },
+      {
+        "title": "Select Mon 14 Dec",
+        "selected": "false",
+        "card": 851.6875,
+        "icon": 939.6875,
+        "high": "-2°C",
+        "highY": 985.6875,
+        "low": "Low -6°C",
+        "lowY": 1023.6875
+      },
+      {
+        "title": "Select Tue 15 Dec",
+        "selected": "false",
+        "card": 1099.1875,
+        "icon": 1187.1875,
+        "high": "-2°C",
+        "highY": 1233.1875,
+        "low": "Low -6°C",
+        "lowY": 1271.1875
+      },
+      {
+        "title": "Select Wed 16 Dec",
+        "selected": "false",
+        "card": 1099.1875,
+        "icon": 1187.1875,
+        "high": "-3°C",
+        "highY": 1233.1875,
+        "low": "Low -8°C",
+        "lowY": 1271.1875
+      },
+      {
+        "title": "Select Thu 17 Dec",
+        "selected": "false",
+        "card": 1346.6875,
+        "icon": 1434.6875,
+        "high": "1°C",
+        "highY": 1480.6875,
+        "low": "Low -3°C",
+        "lowY": 1518.6875
+      }
+    ],
+    "hourly": "Hourly Forecast · Sat 12 Dec",
+    "requests": 1
+  }
+}

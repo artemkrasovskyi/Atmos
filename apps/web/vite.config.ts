@@ -13,5 +13,9 @@ export default defineConfig({
     proxy: { "/api": apiTarget },
     watch: process.env.CHOKIDAR_USEPOLLING ? { usePolling: true } : undefined,
   },
-  test: { environment: "jsdom", setupFiles: ["./src/test-setup.ts"] },
+  test: {
+    environment: "jsdom",
+    setupFiles: ["./src/test-setup.ts"],
+    exclude: ["e2e/**", "node_modules/**", "dist/**"],
+  },
 });

@@ -97,11 +97,14 @@ describe("current conditions", () => {
     expect(t.getByText("Overcast")).toBeTruthy();
     expect(t.getByText(/9 Dec, 12:00/)).toBeTruthy();
     for (const [label, value] of [
-      ["Feels like", "1°C"], ["Humidity", "81%"], ["Wind speed", "12 km/h"],
-      ["Wind direction", "SW (225°)"], ["Precipitation", "0 mm"], ["Sea-level pressure", "1012 hPa"],
+      ["Feels like", "1°C"],
+      ["Humidity", "81%"],
+      ["Precipitation", "0 mm"],
+      ["Sea-level pressure", "1012 hPa"],
     ]) {
       expect(t.getByText(label).nextElementSibling?.textContent).toBe(value);
     }
+    expect(t.queryByText("Wind speed")).toBeNull(); // moved to the Wind & Air card
     expect(card.textContent).not.toMatch(/null|undefined|NaN/);
   });
 
@@ -109,7 +112,9 @@ describe("current conditions", () => {
     useLocationStore.setState({ activeLocation: A });
     mount();
     await panel();
-    await act(async () => calls[0].resolve(mkWeather(A, { precipitation: 0, seaLevelPressure: null, weatherCode: 999 })));
+    await act(async () =>
+      calls[0].resolve(mkWeather(A, { precipitation: 0, seaLevelPressure: null, weatherCode: 999 })),
+    );
     expect((await screen.findByText("Precipitation")).nextElementSibling?.textContent).toBe("0 mm");
     expect(screen.getByText("Sea-level pressure").nextElementSibling?.textContent).toBe("Unavailable");
     expect(screen.getByText("Conditions unavailable")).toBeTruthy();
@@ -262,11 +267,19 @@ describe("forecast widgets", () => {
     await screen.findByRole("group", { name: "Hourly forecast" });
   };
 
-  it("uses one request for all widgets and orders Current -> Hourly -> Daily", async () => {
+  it("uses one request; Current and Hourly are in the widgets panel, one Daily Forecast sits below the map", async () => {
     await showA();
     expect(calls).toHaveLength(1);
-    const groups = within(await panel()).getAllByRole("group").map((g) => g.getAttribute("aria-label"));
-    expect(groups).toEqual(["Current weather in Alpha", "Hourly forecast", "7-day forecast"]);
+    const groups = within(await panel())
+      .getAllByRole("group")
+      .map((g) => g.getAttribute("aria-label"));
+    expect(groups).toEqual(["Current weather in Alpha", "Wind and air in Alpha", "Hourly forecast"]);
+    const daily = screen.getAllByRole("group", { name: "7-day forecast" });
+    expect(daily).toHaveLength(1);
+    expect(screen.getByRole("complementary", { name: "Widgets" }).contains(daily[0])).toBe(false);
+    const map = screen.getByRole("region", { name: "Map" });
+    expect(map.compareDocumentPosition(daily[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(map.parentElement).toBe(daily[0].parentElement); // same central column
   });
 
   it("selects another day without changing Current Weather or requesting data", async () => {
@@ -277,7 +290,34 @@ describe("forecast widgets", () => {
     expect(hourly().textContent).toContain("Fri 11 Dec");
     expect(screen.getByRole("button", { name: "Select Fri 11 Dec" }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("group", { name: "Current weather in Alpha" }).textContent).toContain("3°C");
+    expect(screen.getByTestId("wind-speed").textContent).toBe("12 km/h"); // date selection leaves current wind alone
     expect(calls).toHaveLength(1);
+  });
+
+  it("selects a day below the map by keyboard and updates the Hourly region in the other column", async () => {
+    await showA();
+    const card = screen.getByRole("button", { name: "Select Sat 12 Dec" });
+    card.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(card.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("group", { name: "Hourly forecast" }).textContent).toContain("Sat 12 Dec");
+    expect(screen.getByRole("group", { name: "Current weather in Alpha" }).textContent).toContain("3°C");
+    expect(calls).toHaveLength(1);
+  });
+
+  it("shows a refresh in both columns without extra requests", async () => {
+    await showA();
+    const high = () =>
+      within(screen.getByRole("group", { name: "7-day forecast" })).getAllByRole("listitem")[0].textContent;
+    expect(high()).toContain("5°C");
+    await userEvent.click(screen.getByRole("button", { name: "Refresh" }));
+    await waitFor(() => expect(calls).toHaveLength(2));
+    const next = full(A, { temperature: 8 });
+    next.daily[0] = { ...next.daily[0], temperatureMax: 9 };
+    await act(async () => calls[1].resolve(next));
+    expect(await screen.findByText("8°C")).toBeTruthy();
+    expect(high()).toContain("9°C");
+    expect(calls).toHaveLength(2);
   });
 
   it("refreshes all widgets together and keeps them when a refresh fails", async () => {

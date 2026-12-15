@@ -257,15 +257,19 @@ The current-weather area SHALL distinguish first loading, successful data, backg
 - **THEN** the displayed measurements and observation time update together, without replacing the panel with an initial-loading state.
 
 ### Requirement: FW-FE-REQ-001 — Place forecast widgets in Overview
-Overview SHALL show Hourly Forecast and 7-Day Forecast below Current Weather in its widgets panel. The panel SHALL remain usable on desktop and narrow screens, with vertical scrolling when needed and no page-wide horizontal overflow caused by forecast content.
+Overview SHALL place one 7-Day Forecast directly below the map, within the central workspace. Current Weather and Hourly Forecast SHALL remain in that order in the desktop widgets panel. Each region SHALL stay usable at narrow widths without overlap or page-wide horizontal overflow.
 
 #### Scenario: Widget stack
-- **WHEN** Overview has a validated weather response
-- **THEN** Current Weather, Hourly Forecast, and 7-Day Forecast appear in that order without covering the search or navigation.
+- **WHEN** Overview has a validated weather response at the 1440 × 1000 reference viewport with the navigation sidebar expanded or collapsed
+- **THEN** the 7-Day Forecast shares the map column and displays seven chronological cards in one row. The right panel contains Current Weather followed by Hourly Forecast.
 
 #### Scenario: Narrow viewport
-- **WHEN** the widgets area becomes narrower than its desktop width
-- **THEN** chart, dates, values, and controls fit or scroll inside their own widget without overlapping adjacent areas.
+- **WHEN** the central column is too narrow for seven readable cards in a row
+- **THEN** cards wrap in chronological order below the map, and forecast dates, values, and controls remain reachable without horizontal page overflow.
+
+#### Scenario: Independent desktop scrolling
+- **WHEN** the user scrolls the central map-and-forecast column or the right widgets panel to its boundary on desktop
+- **THEN** the other column, sidebar, and page stay in place. At narrow viewports, ordinary page scrolling reaches the map and all weather sections.
 
 ### Requirement: FW-FE-REQ-002 — Show chronological hourly forecast
 Hourly Forecast SHALL show each available upcoming hour with city-local time, temperature, weather condition, and precipitation information. The initial view SHALL start at the first available forecast instant at or after the current instant; later hours SHALL remain reachable in Backend order by a compact interaction.
@@ -283,15 +287,15 @@ Hourly Forecast SHALL show each available upcoming hour with city-local time, te
 - **THEN** the widget shows an empty state instead of presenting past hours as future.
 
 ### Requirement: FW-FE-REQ-003 — Show hourly temperature trend
-Hourly Forecast SHALL provide a responsive line chart with city-local time on the horizontal axis and °C on the vertical axis. Exact temperatures SHALL also be available without hover. Missing temperatures SHALL create real gaps, not fabricated points or connecting segments.
+Hourly Forecast SHALL present the selected day’s hourly temperatures in chronological rows with city-local time, weather condition and temperature in °C. The rows SHALL follow the approved Hourly Forecast design (Figma 51:338) with Earlier hours and Later hours controls. Exact temperatures SHALL be readable without hover. Unavailable temperatures SHALL be identified without implying a reading.
 
 #### Scenario: Signed and zero temperatures
 - **WHEN** a sequence contains negative, zero, and positive temperatures
-- **THEN** the chart places each value on a consistent numeric scale and labels the values correctly.
+- **THEN** the rows display negative, zero, and positive values with their signs and units as applicable.
 
 #### Scenario: Missing point
 - **WHEN** an hourly temperature is unavailable between two measured hours
-- **THEN** no temperature is invented and the line does not imply a measured connection across the gap.
+- **THEN** the row indicates an unavailable temperature and the adjacent hourly readings remain visible.
 
 #### Scenario: Point details
 - **WHEN** a user focuses, touches, or reads a forecast hour
@@ -305,26 +309,26 @@ Each displayed hour SHALL show precipitation probability as a percent and precip
 - **THEN** the user sees `0%` probability and an unavailable amount, not `0 mm`.
 
 ### Requirement: FW-FE-REQ-005 — Show seven local forecast dates
-7-Day Forecast SHALL list the seven validated local dates in chronological order. Each day SHALL show weekday/date, condition icon and text, minimum and maximum temperature, maximum precipitation probability, and precipitation sum when those measurements are available. The city-local current date SHALL be visually and textually identifiable.
+7-Day Forecast SHALL show seven validated city-local dates in chronological cards. Each card SHALL present the weekday and date, weather icon and accessible condition text, high and low temperatures, and separately labelled precipitation probability and amount when available. Today's date and the selected date SHALL be distinguishable by more than color.
 
 #### Scenario: Seven-day forecast
 - **WHEN** a valid response contains seven daily entries
-- **THEN** all seven dates appear in order with their available forecast measurements and today's local date is distinguished.
+- **THEN** all seven dates appear in order with available forecast measurements, the selected card has a clear visual treatment, and today's local date is identifiable even when another date is selected.
 
 #### Scenario: Invalid daily cardinality
 - **WHEN** a response contains fewer or more than seven daily entries
 - **THEN** shared-contract validation rejects the complete response and the existing weather error state is used; no partial success is claimed.
 
 ### Requirement: FW-FE-REQ-006 — Compare daily temperature ranges
-Each day with both minimum and maximum temperature SHALL show a horizontal range using one common scale derived from available days, while the numeric minimum and maximum remain readable. A range SHALL not imply values when either endpoint is unavailable.
+Day cards SHALL show the high as the primary temperature and the low as the secondary temperature in consistent positions across cards. The pair of numeric endpoints SHALL communicate each range. An unavailable endpoint SHALL be identified without implying a value.
 
 #### Scenario: Comparable signed ranges
-- **WHEN** daily ranges span negative and positive temperatures
-- **THEN** every bar uses the same scale, so its position and length reflect the actual values across days.
+- **WHEN** daily ranges span negative, zero, and positive temperatures
+- **THEN** the high and low retain their signs and units, and users can compare the consistently positioned values across days.
 
 #### Scenario: Incomplete range
 - **WHEN** a day has only one temperature endpoint
-- **THEN** that endpoint remains readable and no complete range bar is shown for that day.
+- **THEN** the available endpoint remains readable and the other is marked unavailable.
 
 ### Requirement: FW-FE-REQ-007 — Select a day within the fixed forecast
 The user SHALL be able to select a displayed date that has not passed in the city's time zone by keyboard or pointer. The initial selection SHALL be local today when available, otherwise the nearest future date. Selection SHALL show that date's available hourly details and day information without changing Current Weather or making a new forecast request.
@@ -390,12 +394,122 @@ Forecast widgets SHALL distinguish initial loading, background refresh, initial 
 - **THEN** Hourly Forecast shows its empty state and 7-Day Forecast still displays its available days.
 
 ### Requirement: FW-FE-REQ-012 — Provide accessible forecast data
-Forecast controls SHALL have accessible names, visible focus, and keyboard activation. The chart SHALL have a text equivalent for key times and temperatures; color or hover SHALL not be the sole carrier of values, selected-day state, or precipitation meaning.
+Forecast controls SHALL have accessible names, visible focus, and keyboard activation. Hourly rows SHALL expose times and temperatures as text. Forecast values, selected-day state, and precipitation meaning SHALL be accessible without relying solely on color or hover.
 
 #### Scenario: Keyboard and touch access
 - **WHEN** a user navigates by keyboard or touch without mouse hover
 - **THEN** they can select a day, reach later hours, and read the corresponding forecast values.
 
 #### Scenario: Chart alternative
-- **WHEN** a screen reader encounters the temperature chart
-- **THEN** it can reach a textual sequence or equivalent summary of the displayed hours and temperatures.
+- **WHEN** a screen reader reaches the list of available hours
+- **THEN** it can read the time and temperature for each displayed hour in chronological order.
+
+### Requirement: IM-FE-REQ-001 — Show the map in Overview
+Guest Overview SHALL display a dark interactive map in its central workspace. City search and its results SHALL remain operable above the map. The map SHALL preserve navigation and weather widget access on desktop and narrow screens.
+
+#### Scenario: Resize the workspace
+- **WHEN** the window resizes or the navigation sidebar collapses
+- **THEN** the map fills the resized container without creating horizontal page overflow or covering navigation, search, or weather widgets.
+
+#### Scenario: Use search over the map
+- **WHEN** the user opens or interacts with the city search results
+- **THEN** the results appear above the map and pointer and keyboard interactions reach the search.
+
+### Requirement: IM-FE-REQ-002 — Follow the active city
+The map SHALL derive its city from the existing active location. It SHALL center and show one marker at the city's validated coordinates on entry and after a confirmed city change. It SHALL NOT move to a pending candidate or display another city's coordinates as the active city's.
+
+#### Scenario: Initial or remembered city
+- **WHEN** Overview opens with a remembered city or Kyiv first becomes active
+- **THEN** the map starts at that city's coordinates and the standard city zoom when its coordinates are ready.
+
+#### Scenario: Rapid city changes
+- **WHEN** city A is active and later selections are confirmed in succession
+- **THEN** the map uses only the latest confirmed city and valid coordinates for its ID. Older lookups and camera animations cannot reposition it afterwards. At most one city marker is shown.
+
+#### Scenario: Pending switch or coordinate failure
+- **WHEN** city B is pending or its weather request fails
+- **THEN** city A remains the map's active context. If B is confirmed but its coordinates are loading or unavailable, the map shows the corresponding state for B without A's marker.
+
+### Requirement: IM-FE-REQ-003 — Explore and recenter the map
+The map SHALL support mouse drag, touch pan and pinch, wheel zoom, and keyboard-accessible zoom and recenter controls. Recenter SHALL restore the active city's center and standard zoom. Camera movement SHALL NOT change the active city or initiate weather requests.
+
+#### Scenario: Pan, zoom, and refresh weather
+- **WHEN** the user explores the map and refreshes weather for the same city
+- **THEN** weather stays associated with that city and the map retains the user's camera position and zoom.
+
+#### Scenario: Return to the city
+- **WHEN** the user activates the recenter control by pointer or keyboard
+- **THEN** the map returns to the active city's coordinates and standard zoom without making a weather request.
+
+#### Scenario: Reduced motion
+- **WHEN** the user has enabled reduced motion and a city change or recenter moves the camera
+- **THEN** the map reaches the intended center and zoom without an animated camera transition.
+
+### Requirement: IM-FE-REQ-004 — Identify the active marker
+The map SHALL provide a visible marker for the active city and expose its city, country, and region when available through pointer and keyboard interaction. The active location label SHALL remain available outside the map.
+
+#### Scenario: Open marker details
+- **WHEN** the user activates the marker by click, touch, or keyboard
+- **THEN** its details identify the active city and interaction leaves city selection, persistence, and weather requests unaffected.
+
+### Requirement: IM-FE-REQ-005 — Isolate map failures and retry
+Overview SHALL distinguish loading, missing map configuration, unavailable coordinates, and map failures. Recoverable failures SHALL offer a map-scoped retry. Messages SHALL omit raw SDK errors. Search and all weather widgets SHALL remain usable.
+
+#### Scenario: Missing token or unsupported browser
+- **WHEN** the public map token is absent or the browser cannot initialize the map
+- **THEN** the map area explains its unavailability and search and weather remain functional.
+
+#### Scenario: Retry map or coordinates
+- **WHEN** the map provider fails or the confirmed city's coordinates are unavailable
+- **THEN** the workspace reports the affected operation and retries it when appropriate without refreshing weather or resetting the active city.
+
+### Requirement: IM-FE-REQ-006 — Reuse the map and location data
+Overview SHALL reuse validated coordinates by active location ID and avoid weather requests to obtain them. It SHALL keep a single live map instance across rerenders and city switches, release it when Overview is left, and reset the camera to the active city's default view when Overview is reopened.
+
+#### Scenario: Reopen Overview
+- **WHEN** the user navigates away and returns after panning the map
+- **THEN** the prior instance has been released and the new map opens at the active city with its standard zoom.
+
+#### Scenario: Reuse coordinates
+- **WHEN** usable coordinates already exist for the active ID
+- **THEN** map interactions and weather refresh do not fetch them again or call Open-Meteo from the browser.
+
+### Requirement: WAA-FE-REQ-001 — Place Wind & Air in Overview
+Overview SHALL render one Wind & Air card between Current Weather and Hourly Forecast. The card SHALL group wind and air quality with a divider and fit the right panel or the stacked layout at narrow widths. It SHALL preserve independent desktop panel scrolling.
+
+#### Scenario: Widget order and compact layout
+- **WHEN** Overview displays validated weather at desktop or narrow widths
+- **THEN** Wind & Air appears beneath Current Weather and above Hourly Forecast, without clipping its values or creating horizontal page overflow.
+
+### Requirement: WAA-FE-REQ-002 — Show current wind and gusts
+Wind & Air SHALL show current wind speed and gusts in km/h. It SHALL show the direction the wind comes from as text and a compass with north marked. The speed SHALL have the strongest visual emphasis in the wind section. A compass arrow SHALL appear only when the direction is available.
+
+#### Scenario: Northwest wind
+- **WHEN** current speed is 12 km/h, direction is 315°, and gusts are 19 km/h
+- **THEN** the card shows the speed, northwest origin, corresponding compass orientation, and gust speed.
+
+#### Scenario: Zero and missing wind measurements
+- **WHEN** a wind value is zero or unavailable
+- **THEN** zero is displayed as a valid reading, an unavailable value is identified, and other valid values remain visible. A zero-degree bearing identifies north.
+
+### Requirement: WAA-FE-REQ-003 — Show city air quality on the US AQI scale
+Wind & Air SHALL show available US AQI as a number and named category. Color SHALL supplement the label. The AQI timestamp SHALL remain attributable to the air-quality reading and distinguishable from the weather timestamp. The card SHALL credit Open-Meteo and CAMS.
+
+#### Scenario: Available index
+- **WHEN** the active city has a supported AQI reading of 28
+- **THEN** the card shows US AQI 28 and the text Good.
+
+#### Scenario: Missing air quality
+- **WHEN** the AQI is missing while wind values are valid
+- **THEN** air quality is marked unavailable and wind remains visible.
+
+### Requirement: WAA-FE-REQ-004 — Share the active city's current conditions
+Wind & Air SHALL use the shared validated Weather response for the active city. The existing refresh SHALL update it with the other widgets. Date selection SHALL NOT change the card's current readings. While another city is pending, the UI SHALL keep the last confirmed city's data identified as such.
+
+#### Scenario: Refresh and date selection
+- **WHEN** the user selects a forecast date and then refreshes Weather
+- **THEN** date selection leaves current wind and AQI intact, and the successful refresh updates the shared result through one browser Weather request.
+
+#### Scenario: Failed switch or refresh
+- **WHEN** switching city or refreshing the full weather response fails
+- **THEN** previously validated data for the active city remain visible under the existing failure status, with no stale data attributed to a different city.

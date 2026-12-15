@@ -1,0 +1,76 @@
+{
+  "api": [
+    {
+      "path": "/api/weather/weather?id=703448",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "path": "/api/weather/city?id=703448",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "path": "/api/weather/cities?q=London",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "path": "/api/weather/weather?id=2643743",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "path": "/api/weather/city?id=2643743",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "path": "/api/weather/city?id=2643743",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "path": "/api/weather/weather?id=2643743",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "path": "/api/weather/weather?id=2643743",
+      "status": 500,
+      "valid": false
+    }
+  ],
+  "errors": [],
+  "directOpenMeteo": 0,
+  "mapboxOK": 59,
+  "health": 200,
+  "camera": [
+    {
+      "x": 416,
+      "y": 275,
+      "w": 832,
+      "h": 550
+    },
+    {
+      "x": 541,
+      "y": 306,
+      "w": 832,
+      "h": 550
+    },
+    {
+      "x": 541,
+      "y": 306,
+      "w": 832,
+      "h": 550
+    }
+  ],
+  "manualWeatherCalls": 1,
+  "mapControls": [
+    "London marker, show details",
+    "Zoom in",
+    "Zoom out",
+    "Recenter on city"
+  ],
+  "completed": true
+}

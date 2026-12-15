@@ -1,0 +1,13 @@
+dist
+node_modules
+coverage
+test-results
+playwright-report
+openspec
+postman
+graphify-out
+pnpm-lock.yaml
+*.json
+*.md
+*.yaml
+*.html

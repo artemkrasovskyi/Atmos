@@ -24,6 +24,7 @@ export const ForecastQuerySchema = z.object({
       "pressure_msl",
       "cloud_cover",
       "is_day",
+      "wind_gusts_10m",
     ]),
   ),
 
@@ -69,6 +70,9 @@ const CurrentSchema = z.object({
   pressure_msl: WeatherValue,
   cloud_cover: WeatherValue,
   is_day: WeatherValue,
+  // Optional: tolerate a provider response that omits gusts.
+  // Unknown on purpose: a malformed gust must only null windGust, never reject the forecast.
+  wind_gusts_10m: z.unknown().optional(),
 });
 
 // Hourly forecast
@@ -109,6 +113,7 @@ const CurrentUnitsSchema = z.object({
   pressure_msl: z.string(),
   cloud_cover: z.string(),
   is_day: z.string(),
+  wind_gusts_10m: z.string().optional(),
 });
 
 const HourlyUnitsSchema = z.object({
@@ -152,6 +157,15 @@ export const ForecastResponseSchema = z.object({
   daily_units: DailyUnitsSchema,
   daily: DailySchema,
 });
+
+// Open-Meteo Air Quality API: current overall US AQI with its own timestamp.
+export const AirQualityResponseSchema = z.object({
+  current: z.object({
+    time: z.number(),
+    us_aqi: z.number().nullable(),
+  }),
+});
+export type AirQualityResponse = z.infer<typeof AirQualityResponseSchema>;
 
 export const CitiesQuerySchema = z.object({
   name: z.string().min(1),

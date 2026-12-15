@@ -52,3 +52,29 @@ Covers: WAPI-CON-REQ-002.
 Covers: WAPI-CON-REQ-002.
 - **WHEN** a weather measurement is unavailable in source data
 - **THEN** the contract represents that absence distinctly from a valid numeric zero in both API and browser validation.
+
+### Requirement: IM-CON-REQ-001 — Validate city details with coordinates
+The shared contracts package SHALL expose a city-details schema and inferred type. The response SHALL include existing location fields and finite numeric `latitude` within −90 to 90 and `longitude` within −180 to 180. The existing location, search, and Weather response schemas SHALL retain their shapes.
+
+#### Scenario: Valid coordinates and zero
+- **WHEN** a city details response has valid location metadata and both coordinates are within bounds, including zero
+- **THEN** API and browser validation accept the same values.
+
+#### Scenario: Invalid coordinate values
+- **WHEN** a coordinate is absent, nonnumeric, nonfinite, or out of range
+- **THEN** city-details validation rejects the payload.
+
+### Requirement: WAA-CON-REQ-001 — Validate optional wind and air additions
+The shared Weather response SHALL accept optional nullable `current.windGust` as a finite nonnegative km/h value and optional nullable `airQuality` with a finite nonnegative integer `usAqi` and ISO UTC `time`. The current, hourly, and daily data already required by Weather SHALL retain their existing validation.
+
+#### Scenario: Existing and enriched payloads
+- **WHEN** the browser validates a Weather response with absent, null, or valid Wind & Air fields
+- **THEN** each payload is accepted, zero remains a valid value, and unavailable additions are distinguishable from a measurement.
+
+#### Scenario: Air-quality timestamp is distinct
+- **WHEN** a valid response contains both `current.time` and `airQuality.time` with different UTC instants
+- **THEN** validation preserves both values independently, without requiring equality or substituting the weather timestamp.
+
+#### Scenario: Reject invalid enrichment at the contract boundary
+- **WHEN** a non-null enrichment contains a negative, nonfinite, fractional AQI, or unusable timestamp
+- **THEN** contract validation rejects it.

@@ -3,7 +3,12 @@ import { AxiosError } from "axios";
 import type { Location, WeatherResponse } from "@atmos/contracts";
 
 export const mkLocation = (id: number, city: string, extra: Partial<Location> = {}): Location => ({
-  id, city, country: "Ukraine", countryCode: "UA", timeZone: "Europe/Kyiv", ...extra,
+  id,
+  city,
+  country: "Ukraine",
+  countryCode: "UA",
+  timeZone: "Europe/Kyiv",
+  ...extra,
 });
 
 export const mkWeather = (
@@ -27,7 +32,11 @@ export const mkWeather = (
   hourly: [],
   daily: Array.from({ length: 7 }, (_, i) => ({
     date: `2026-12-${String(9 + i).padStart(2, "0")}`,
-    weatherCode: 1, temperatureMax: 5, temperatureMin: 0, precipitationSum: 0, windSpeedMax: 10,
+    weatherCode: 1,
+    temperatureMax: 5,
+    temperatureMin: 0,
+    precipitationSum: 0,
+    windSpeedMax: 10,
     precipitationProbabilityMax: 20,
     sunrise: `2026-12-${String(9 + i).padStart(2, "0")}T05:30:00Z`,
     sunset: `2026-12-${String(9 + i).padStart(2, "0")}T14:00:00Z`,
@@ -69,9 +78,15 @@ export function installWeatherAdapter(client: { defaults: { adapter?: unknown } 
         resolve: ok,
         reject,
         fail: (status = 500, headers = {}) =>
-          reject(new AxiosError("fail", "ERR_BAD_RESPONSE", config, null, {
-            data: {}, status, statusText: "x", headers, config,
-          })),
+          reject(
+            new AxiosError("fail", "ERR_BAD_RESPONSE", config, null, {
+              data: {},
+              status,
+              statusText: "x",
+              headers,
+              config,
+            }),
+          ),
         network: () => reject(new AxiosError("Network Error", "ERR_NETWORK", config)),
       });
       config.signal?.addEventListener?.("abort", () => reject(new AxiosError("canceled", "ERR_CANCELED", config)));

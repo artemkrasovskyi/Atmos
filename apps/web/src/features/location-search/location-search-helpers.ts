@@ -11,7 +11,5 @@ export const dedupeById = (locations: Location[]): Location[] => {
 /** Visible option text; appends the public ID only when labels would otherwise collide. */
 export function optionLabels(results: Location[]): string[] {
   const full = results.map((l) => `${baseLabel(l)} · ${l.timeZone}`);
-  return results.map((l, i) =>
-    full.filter((f) => f === full[i]).length > 1 ? `${full[i]} · ID ${l.id}` : full[i],
-  );
+  return results.map((l, i) => (full.filter((f) => f === full[i]).length > 1 ? `${full[i]} · ID ${l.id}` : full[i]));
 }

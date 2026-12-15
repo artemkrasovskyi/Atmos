@@ -24,6 +24,14 @@ export const currentWeatherSchema = z.strictObject({
   windDirection: measurement,
   precipitation: measurement,
   seaLevelPressure: measurement,
+  // Optional until every API deployment emits it; null = unavailable, 0 = a real calm reading.
+  windGust: z.number().finite().nonnegative().nullable().optional(),
+});
+
+/** Current US AQI with the provider's own timestamp (independent of the weather observation). */
+export const airQualitySchema = z.strictObject({
+  usAqi: z.number().int().nonnegative(),
+  time: utcInstant,
 });
 
 export const hourlyWeatherSchema = z.strictObject({
@@ -53,7 +61,8 @@ export const weatherResponseSchema = z.strictObject({
   location: locationSchema,
   current: currentWeatherSchema,
   hourly: z.array(hourlyWeatherSchema),
-  daily: z.array(dailyWeatherSchema).length(7)
+  daily: z.array(dailyWeatherSchema).length(7),
+  airQuality: airQualitySchema.nullable().optional(),
 });
 
 export const ForecastQuerySchema = z.strictObject({
@@ -63,6 +72,7 @@ export const ForecastQuerySchema = z.strictObject({
 
 export type WeatherUnits = z.infer<typeof weatherUnitsSchema>;
 export type CurrentWeather = z.infer<typeof currentWeatherSchema>;
+export type AirQuality = z.infer<typeof airQualitySchema>;
 export type HourlyWeather = z.infer<typeof hourlyWeatherSchema>;
 export type DailyWeather = z.infer<typeof dailyWeatherSchema>;
 export type WeatherResponse = z.infer<typeof weatherResponseSchema>;

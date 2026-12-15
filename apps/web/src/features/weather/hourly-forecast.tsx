@@ -1,94 +1,125 @@
 import { useState } from "react";
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { WeatherResponse } from "@atmos/contracts";
 import { Button } from "../../components/ui/button";
 import { Panel } from "../../components/ui/panel";
 import { EmptyState, ErrorState } from "../../components/ui/states";
 import { describeCondition } from "./condition";
-import { formatDayLabel, hourlyForDay } from "./forecast";
+import { cityDate, formatDayLabel, hourlyForDay } from "./forecast";
+import { cn } from "../../lib/cn";
 import { formatPrecipitation, formatProbability, formatTemperature } from "./format";
 
 export const HOURS_PER_WINDOW = 6;
 
-export function HourlyForecast({ weather, date, now }: { weather: WeatherResponse; date: string | undefined; now: number }) {
+export function HourlyForecast({
+  weather,
+  date,
+  now,
+}: {
+  weather: WeatherResponse;
+  date: string | undefined;
+  now: number;
+}) {
   const rows = date === undefined ? [] : hourlyForDay(weather, date, now);
   const [start, setStart] = useState(0);
 
   return (
-    <Panel role="group" aria-label="Hourly forecast" className="flex flex-col gap-3">
-      <h2 className="text-base font-semibold">
-        Hourly Forecast {date && <span className="text-sm font-normal text-muted">· {formatDayLabel(date)}</span>}
-      </h2>
+    <Panel role="group" aria-label="Hourly forecast" className="flex flex-col gap-4">
+      <div>
+        <h2 className="text-[15px] font-bold leading-tight">Hourly Forecast</h2>
+        {date && <p className="mt-0.5 text-xs text-muted">{formatDayLabel(date)}</p>}
+      </div>
       {rows === undefined ? (
         <ErrorState title="Hourly forecast unavailable" description="This city's time zone could not be used." />
       ) : rows.length === 0 ? (
         <EmptyState title="No upcoming hours" description="No hourly forecast is available for this day." />
       ) : (
-        <HourWindow rows={rows} start={Math.min(start, Math.max(0, rows.length - HOURS_PER_WINDOW))} setStart={setStart} />
+        <HourWindow
+          rows={rows}
+          highlightFirst={date === cityDate(now, weather.location.timeZone)}
+          start={Math.min(start, Math.max(0, rows.length - HOURS_PER_WINDOW))}
+          setStart={setStart}
+        />
       )}
     </Panel>
   );
 }
 
 function HourWindow({
-  rows, start, setStart,
+  rows,
+  start,
+  setStart,
+  highlightFirst,
 }: {
   rows: NonNullable<ReturnType<typeof hourlyForDay>>;
   start: number;
   setStart: (n: number) => void;
+  highlightFirst: boolean;
 }) {
   const visible = rows.slice(start, start + HOURS_PER_WINDOW);
-  const data = visible.map((r) => ({
-    label: r.label,
-    temperature: typeof r.temperature === "number" && Number.isFinite(r.temperature) ? r.temperature : null,
-  }));
-  const summary = visible.map((r) => `${r.label} ${formatTemperature(r.temperature)}`).join(", ");
   const end = Math.min(start + HOURS_PER_WINDOW, rows.length);
+  const hasEarlier = start > 0;
+  const hasLater = end < rows.length;
 
   return (
     <>
-      <div role="img" aria-label={`Temperature by hour: ${summary}`} className="h-36 w-full min-w-0">
-        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 280, height: 144 }}>
-          <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
-            <CartesianGrid stroke="var(--color-border)" vertical={false} />
-            <XAxis dataKey="label" stroke="var(--color-muted)" fontSize={11} tickLine={false} interval="preserveStartEnd" />
-            <YAxis stroke="var(--color-muted)" fontSize={11} width={40} tickLine={false} domain={["auto", "auto"]} tickFormatter={(v: number) => `${v}°`} />
-            {/* connectNulls=false: a missing temperature leaves a true gap */}
-            <Line type="monotone" dataKey="temperature" stroke="var(--color-accent)" strokeWidth={2} dot={{ r: 3 }} connectNulls={false} isAnimationActive={false} />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-
-      <ul aria-label="Hourly values" className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
-        {visible.map((r) => {
+      <ul aria-label="Hourly values" className="m-0 flex list-none flex-col gap-3 p-0">
+        {visible.map((r, i) => {
           const { label, Icon } = describeCondition(r.weatherCode);
+          const current = highlightFirst && start === 0 && i === 0; // the upcoming hour of today, as the design highlights "now"
+          const chance = formatProbability(r.precipitationProbability);
+          const amount = formatPrecipitation(r.precipitation);
           return (
-            <li key={r.instant} className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-x-2 rounded-control bg-surface-2/50 px-2 py-1.5">
-              <time dateTime={r.time} className="text-xs text-muted">{r.label}</time>
-              <span className="flex min-w-0 items-center gap-1.5">
-                <Icon aria-hidden className="size-4 shrink-0 text-accent" />
+            <li
+              key={r.instant}
+              title={`Chance: ${chance} · Amount: ${amount}`}
+              aria-current={current ? "time" : undefined}
+              className={cn(
+                "grid h-9 grid-cols-[3rem_1px_1fr_auto] items-center gap-x-3 rounded-control border px-3",
+                current ? "border-accent/60 bg-accent/15" : "border-border bg-surface-2/50",
+              )}
+            >
+              <time dateTime={r.time} className={cn("text-xs tabular-nums", current ? "text-accent" : "text-muted")}>
+                {r.label}
+              </time>
+              <span aria-hidden className="h-5 bg-border" />
+              <span className="flex min-w-0 items-center gap-2 text-[12px]">
+                <Icon aria-hidden strokeWidth={1.5} className="size-5 shrink-0 text-accent" />
                 <span className="truncate">{label}</span>
               </span>
-              <span className="font-medium">{formatTemperature(r.temperature)}</span>
-              <span className="col-span-3 flex gap-3 pl-[3.5rem] text-xs text-muted">
-                <span>Chance: {formatProbability(r.precipitationProbability)}</span>
-                <span>Amount: {formatPrecipitation(r.precipitation)}</span>
+              <span className="text-[13.5px] font-bold tabular-nums">{formatTemperature(r.temperature)}</span>
+              {/* Precipitation stays available to assistive tech and in the row tooltip. */}
+              <span className="sr-only">
+                Chance: {chance}. Amount: {amount}.
               </span>
             </li>
           );
         })}
       </ul>
 
-      <div className="flex items-center justify-between gap-2 text-xs text-muted">
-        <Button variant="secondary" className="h-8 px-3" disabled={start === 0} onClick={() => setStart(Math.max(0, start - HOURS_PER_WINDOW))}>
-          Earlier hours
+      <span aria-live="polite" className="sr-only">
+        Hours {start + 1}–{end} of {rows.length}
+      </span>
+      <div className="grid grid-cols-2 gap-3">
+        <Button
+          variant="secondary"
+          className="h-9 justify-start gap-2 whitespace-nowrap px-3 text-xs"
+          disabled={!hasEarlier}
+          onClick={() => setStart(Math.max(0, start - HOURS_PER_WINDOW))}
+        >
+          <ChevronLeft aria-hidden className="size-4" />
+          <span className="flex-1 text-center">Earlier hours</span>
         </Button>
-        <span aria-live="polite">Hours {start + 1}–{end} of {rows.length}</span>
-        <Button variant="secondary" className="h-8 px-3" disabled={end >= rows.length} onClick={() => setStart(start + HOURS_PER_WINDOW)}>
-          Later hours
+        <Button
+          variant="default"
+          className="h-9 justify-end gap-2 whitespace-nowrap border border-accent/50 bg-accent/20 px-3 text-xs font-bold text-fg hover:bg-accent/30 active:bg-accent/40"
+          disabled={!hasLater}
+          onClick={() => setStart(start + HOURS_PER_WINDOW)}
+        >
+          <span className="flex-1 text-center">Later hours</span>
+          <ChevronRight aria-hidden className="size-4" />
         </Button>
       </div>
     </>
   );
 }
-

@@ -1,0 +1,138 @@
+{
+  "reference": {
+    "temperatures": [
+      {
+        "name": "Select Fri 11 Dec (today)",
+        "hi": 840,
+        "lo": 878
+      },
+      {
+        "name": "Select Sat 12 Dec",
+        "hi": 819,
+        "lo": 857
+      },
+      {
+        "name": "Select Sun 13 Dec",
+        "hi": 819,
+        "lo": 857
+      },
+      {
+        "name": "Select Mon 14 Dec",
+        "hi": 819,
+        "lo": 857
+      },
+      {
+        "name": "Select Tue 15 Dec",
+        "hi": 819,
+        "lo": 857
+      },
+      {
+        "name": "Select Wed 16 Dec",
+        "hi": 819,
+        "lo": 857
+      },
+      {
+        "name": "Select Thu 17 Dec",
+        "hi": 819,
+        "lo": 857
+      }
+    ],
+    "icons": {
+      "width": 80,
+      "centers": [
+        39.5,
+        39.5,
+        39.5,
+        39.5
+      ]
+    },
+    "markerBefore": {
+      "x": 742,
+      "y": 389,
+      "width": 20,
+      "height": 20
+    },
+    "markerAfter": {
+      "x": 742,
+      "y": 389,
+      "width": 20,
+      "height": 20
+    },
+    "weatherRequests": 2,
+    "updatedDay": true,
+    "centerWheel": {
+      "root": 0,
+      "center": 0,
+      "centerMax": 0,
+      "aside": 0
+    }
+  },
+  "compact": {
+    "temperatures": [
+      {
+        "name": "Select Fri 11 Dec (today)",
+        "hi": 686,
+        "lo": 724
+      },
+      {
+        "name": "Select Sat 12 Dec",
+        "hi": 665,
+        "lo": 703
+      },
+      {
+        "name": "Select Sun 13 Dec",
+        "hi": 665,
+        "lo": 703
+      },
+      {
+        "name": "Select Mon 14 Dec",
+        "hi": 665,
+        "lo": 703
+      },
+      {
+        "name": "Select Tue 15 Dec",
+        "hi": 911.5,
+        "lo": 949.5
+      },
+      {
+        "name": "Select Wed 16 Dec",
+        "hi": 911.5,
+        "lo": 949.5
+      },
+      {
+        "name": "Select Thu 17 Dec",
+        "hi": 911.5,
+        "lo": 949.5
+      }
+    ],
+    "icons": {
+      "width": 80,
+      "centers": [
+        39.5,
+        39.5,
+        39.5,
+        39.5
+      ]
+    },
+    "markerBefore": {
+      "x": 662,
+      "y": 312,
+      "width": 20,
+      "height": 20
+    },
+    "markerAfter": {
+      "x": 662,
+      "y": 312,
+      "width": 20,
+      "height": 20
+    },
+    "weatherRequests": 2,
+    "updatedDay": true,
+    "centerWheel": {
+      "root": 0,
+      "center": 334,
+      "centerMax": 334,
+      "aside": 0
+    }
+  }
+}

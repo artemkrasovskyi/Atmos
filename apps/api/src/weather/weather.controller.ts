@@ -16,7 +16,7 @@ export class WeatherController {
   }
 
   @Get("city")
-  getCityById(@Query("id") id: number) {
+  getCityById(@Query("id", ParseIntPipe) id: number) {
     return this.weatherService.getCityById(id);
   }
 }

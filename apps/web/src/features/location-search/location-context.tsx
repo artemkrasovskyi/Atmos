@@ -1,5 +1,4 @@
 import { useLocationStore, DEFAULT_LOCATION } from "../../store/location";
-import { Panel } from "../../components/ui/panel";
 import { baseLabel } from "./location-search-helpers";
 
 const idTag = (id: number) => `ID ${id}`;
@@ -10,7 +9,7 @@ export function LocationContext() {
   const pending = useLocationStore((s) => s.pendingCandidate);
 
   return (
-    <Panel className="flex flex-col gap-2 text-sm" aria-label="Location context">
+    <div role="group" aria-label="Location context" className="flex flex-col gap-0.5 text-xs">
       {active ? (
         <p data-testid="active-location">
           <span className="text-muted">Active location: </span>
@@ -26,9 +25,10 @@ export function LocationContext() {
       {pending && (
         <p data-testid="pending-location">
           <span className="text-muted">Selected: </span>
-          <strong>{baseLabel(pending)}</strong> <span className="text-muted">({idTag(pending.id)}) · awaiting weather confirmation</span>
+          <strong>{baseLabel(pending)}</strong>{" "}
+          <span className="text-muted">({idTag(pending.id)}) · awaiting weather confirmation</span>
         </p>
       )}
-    </Panel>
+    </div>
   );
 }

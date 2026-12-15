@@ -15,7 +15,14 @@ describe("HourlyForecast", () => {
     render(<HourlyForecast weather={weather} date="2026-12-09" now={now} />);
     const items = within(screen.getByRole("list", { name: "Hourly values" })).getAllByRole("listitem");
     expect(items).toHaveLength(HOURS_PER_WINDOW);
-    expect(items.map((i) => i.querySelector("time")!.textContent)).toEqual(["13:00", "14:00", "15:00", "16:00", "17:00", "18:00"]);
+    expect(items.map((i) => i.querySelector("time")!.textContent)).toEqual([
+      "13:00",
+      "14:00",
+      "15:00",
+      "16:00",
+      "17:00",
+      "18:00",
+    ]);
     expect(screen.queryByText("12:00")).toBeNull();
   });
 
@@ -26,7 +33,9 @@ describe("HourlyForecast", () => {
     expect((screen.getByRole("button", { name: "Earlier hours" }) as HTMLButtonElement).disabled).toBe(true);
     later.focus();
     await user.keyboard("{Enter}");
-    const times = within(screen.getByRole("list", { name: "Hourly values" })).getAllByRole("listitem").map((i) => i.querySelector("time")!.textContent);
+    const times = within(screen.getByRole("list", { name: "Hourly values" }))
+      .getAllByRole("listitem")
+      .map((i) => i.querySelector("time")!.textContent);
     expect(times[0]).toBe("06:00");
     expect(screen.getByText(/Hours 7–12 of 24/)).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Earlier hours" }));
@@ -43,12 +52,20 @@ describe("HourlyForecast", () => {
 
   it("keeps zero probability and shows an unavailable amount separately; renders signed temps", () => {
     const hourly = [
-      { ...mkHourly("2026-12-10T10:00:00Z", 1)[0], temperature: -3, precipitationProbability: 0, precipitation: null, weatherCode: null },
+      {
+        ...mkHourly("2026-12-10T10:00:00Z", 1)[0],
+        temperature: -3,
+        precipitationProbability: 0,
+        precipitation: null,
+        weatherCode: null,
+      },
       { ...mkHourly("2026-12-10T11:00:00Z", 1)[0], temperature: 0 },
       { ...mkHourly("2026-12-10T12:00:00Z", 1)[0], temperature: null },
       { ...mkHourly("2026-12-10T13:00:00Z", 1)[0], temperature: 4 },
     ];
-    const { container } = render(<HourlyForecast weather={mkWeather(kyiv, {}, { hourly })} date="2026-12-10" now={now} />);
+    const { container } = render(
+      <HourlyForecast weather={mkWeather(kyiv, {}, { hourly })} date="2026-12-10" now={now} />,
+    );
     const items = within(screen.getByRole("list", { name: "Hourly values" })).getAllByRole("listitem");
     expect(items[0].textContent).toContain("-3°C");
     expect(items[0].textContent).toContain("Chance: 0%");
@@ -57,10 +74,8 @@ describe("HourlyForecast", () => {
     expect(items[1].textContent).toContain("0°C");
     expect(items[2].textContent).toContain("Unavailable");
     expect(container.textContent).not.toMatch(/null|undefined|NaN/);
-    // text alternative for the chart
-    expect(screen.getByRole("img").getAttribute("aria-label")).toBe(
-      "Temperature by hour: 12:00 -3°C, 13:00 0°C, 14:00 Unavailable, 15:00 4°C",
-    );
+    // no chart: exact temperatures are in the rows
+    expect(screen.queryByRole("img")).toBeNull();
   });
 
   it("shows an empty state when no hour is upcoming", () => {
@@ -70,125 +85,167 @@ describe("HourlyForecast", () => {
   });
 
   it("fails safely for an unusable time zone", () => {
-    const bad = mkWeather(mkLocation(9, "X", { timeZone: "Bad/Zone" }), {}, { hourly: mkHourly("2026-12-10T00:00:00Z", 3) });
+    const bad = mkWeather(
+      mkLocation(9, "X", { timeZone: "Bad/Zone" }),
+      {},
+      { hourly: mkHourly("2026-12-10T00:00:00Z", 3) },
+    );
     render(<HourlyForecast weather={bad} date="2026-12-10" now={now} />);
     expect(screen.getByText("Hourly forecast unavailable")).toBeTruthy();
   });
 
-  it("draws a real gap for a missing temperature", () => {
+  it("marks a missing temperature as unavailable without inventing a value and highlights the upcoming hour", () => {
     const hourly = mkHourly("2026-12-10T10:00:00Z", 5).map((h, i) => ({ ...h, temperature: i === 2 ? null : i }));
-    const { container } = render(<HourlyForecast weather={mkWeather(kyiv, {}, { hourly })} date="2026-12-10" now={now} />);
-    const d = container.querySelector(".recharts-line-curve")?.getAttribute("d") ?? "";
-    expect(d.match(/M/g)?.length).toBe(2); // two disconnected segments
+    render(<HourlyForecast weather={mkWeather(kyiv, {}, { hourly })} date="2026-12-10" now={now} />);
+    const items = within(screen.getByRole("list", { name: "Hourly values" })).getAllByRole("listitem");
+    expect(items[2].textContent).toContain("Unavailable");
+    expect(items.some((i) => i.getAttribute("aria-current") === "time")).toBe(false); // not today
+  });
+
+  it("highlights the first upcoming hour of today", () => {
+    render(<HourlyForecast weather={weather} date="2026-12-09" now={now} />);
+    const items = within(screen.getByRole("list", { name: "Hourly values" })).getAllByRole("listitem");
+    expect(items[0].getAttribute("aria-current")).toBe("time");
+    expect(items.filter((i) => i.getAttribute("aria-current")).length).toBe(1);
   });
 });
 
-describe("DailyForecast", () => {
+describe("DailyForecast cards", () => {
   const base = mkWeather(kyiv);
+  const render7 = (w = base, selected: string | null = "2026-12-09", onSelect = () => {}, at = now) =>
+    render(<DailyForecast weather={w} selectedDate={selected ?? undefined} onSelect={onSelect} now={at} />);
 
-  it("lists seven ordered dates, marks today and the selected day, and selects by keyboard", async () => {
+  it("renders seven chronological cards, marks today and selection by text and state, selects by keyboard", async () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();
-    render(<DailyForecast weather={base} selectedDate="2026-12-09" onSelect={onSelect} now={now} />);
+    render7(base, "2026-12-10", onSelect);
     const buttons = screen.getAllByRole("button");
     expect(buttons).toHaveLength(7);
-    expect(buttons[0].getAttribute("aria-label")).toBe("Select Wed 9 Dec (today)");
-    expect(buttons[0].getAttribute("aria-pressed")).toBe("true");
-    expect(buttons[1].getAttribute("aria-pressed")).toBe("false");
-    expect(screen.getAllByText("Today")).toHaveLength(1);
+    expect(buttons.map((b) => b.getAttribute("aria-label")?.slice(0, 15))).toEqual([
+      "Select Wed 9 De",
+      "Select Thu 10 D",
+      "Select Fri 11 D",
+      "Select Sat 12 D",
+      "Select Sun 13 D",
+      "Select Mon 14 D",
+      "Select Tue 15 D",
+    ]);
+    expect(buttons[0].getAttribute("aria-label")).toContain("(today)");
+    expect(screen.getAllByText("Today")).toHaveLength(1); // today stays identifiable although another day is selected
+    expect(buttons[1].getAttribute("aria-pressed")).toBe("true");
+    expect(buttons[1].textContent).toContain("Selected"); // not color-only
+    expect(buttons[0].getAttribute("aria-pressed")).toBe("false");
     buttons[2].focus();
     await user.keyboard("{Enter}");
     expect(onSelect).toHaveBeenCalledWith("2026-12-11");
   });
 
-  it("marks past dates as unavailable and does not select them", async () => {
+  it("shows weekday/date, primary high, secondary low and labelled precipitation per card", () => {
+    const daily = base.daily.map((d, i) =>
+      i === 0
+        ? {
+            ...d,
+            temperatureMax: 5,
+            temperatureMin: -2,
+            precipitationProbabilityMax: 40,
+            precipitationSum: 1.5,
+            weatherCode: 61,
+          }
+        : d,
+    );
+    render7({ ...base, daily });
+    const first = screen.getAllByRole("listitem")[0];
+    expect(first.textContent).toContain("Wed");
+    expect(first.textContent).toContain("9 Dec");
+    expect(first.textContent).toContain("5°C");
+    expect(first.textContent).toContain("Low -2°C");
+    expect(first.textContent).toContain("Chance: 40%");
+    expect(first.textContent).toContain("Amount: 1.5 mm");
+    const button = within(first).getByRole("button");
+    expect(document.getElementById(button.getAttribute("aria-describedby")!)!.textContent).toBe(
+      "Rain. High 5°C, low -2°C. Precipitation chance 40%, amount 1.5 mm.",
+    );
+  });
+
+  it("keeps signed, zero and missing temperatures readable without implying values", () => {
+    const temps: Array<[number | null, number | null]> = [
+      [-10, 0],
+      [0, 10],
+      [null, 6],
+      [2, null],
+      [-3, -1],
+      [0, 0],
+      [1, 2],
+    ];
+    const daily = base.daily.map((d, i) => ({ ...d, temperatureMin: temps[i][0], temperatureMax: temps[i][1] }));
+    const { container } = render7({ ...base, daily });
+    const items = screen.getAllByRole("listitem");
+    expect(items[0].textContent).toContain("0°C");
+    expect(items[0].textContent).toContain("Low -10°C");
+    expect(items[2].textContent).toContain("6°C");
+    expect(items[2].textContent).toContain("Low Unavailable");
+    expect(items[3].textContent).toContain("High unavailable");
+    expect(items[3].textContent).toContain("Low 2°C");
+    expect(items[5].textContent).toContain("Low 0°C");
+    expect(container.textContent).not.toMatch(/null|undefined|NaN/);
+  });
+
+  it("handles unknown codes and zero/null precipitation", () => {
+    const daily = base.daily.map((d, i) =>
+      i === 0 ? { ...d, weatherCode: 999, precipitationSum: 0, precipitationProbabilityMax: null } : d,
+    );
+    render7({ ...base, daily });
+    const first = screen.getAllByRole("listitem")[0];
+    const desc = document.getElementById(within(first).getByRole("button").getAttribute("aria-describedby")!)!;
+    expect(desc.textContent).toContain("Conditions unavailable");
+    expect(first.textContent).toContain("Amount: 0 mm");
+    expect(first.textContent).toContain("Chance: Unavailable");
+  });
+
+  it("marks past dates unavailable and does not select them", async () => {
     const onSelect = vi.fn();
-    // 2026-12-10 00:30 in Kyiv: the 9th has passed
-    render(<DailyForecast weather={base} selectedDate="2026-12-10" onSelect={onSelect} now={Date.parse("2026-12-09T22:30:00Z")} />);
+    render7(base, "2026-12-10", onSelect, Date.parse("2026-12-09T22:30:00Z")); // 00:30 on the 10th in Kyiv
     const past = screen.getByRole("button", { name: "Select Wed 9 Dec (past, unavailable)" }) as HTMLButtonElement;
     expect(past.disabled).toBe(true);
     expect(within(past.closest("li")!).getByText("Past")).toBeTruthy();
     await userEvent.click(past);
     expect(onSelect).not.toHaveBeenCalled();
-    expect((screen.getByRole("button", { name: "Select Thu 10 Dec (today)" }) as HTMLButtonElement).disabled).toBe(false);
     await userEvent.click(screen.getByRole("button", { name: "Select Fri 11 Dec" }));
     expect(onSelect).toHaveBeenCalledWith("2026-12-11");
   });
 
-  it("leaves nothing selected or pressed when every date has passed", () => {
-    render(<DailyForecast weather={base} selectedDate={undefined} onSelect={() => {}} now={Date.parse("2026-12-30T10:00:00Z")} />);
+  it("leaves nothing selected when every date has passed, and never marks today when absent", () => {
+    render7(base, null, () => {}, Date.parse("2026-12-30T10:00:00Z"));
     for (const b of screen.getAllByRole("button")) {
       expect((b as HTMLButtonElement).disabled).toBe(true);
       expect(b.getAttribute("aria-pressed")).toBe("false");
     }
-    render(<HourlyForecast weather={base} date={undefined} now={Date.parse("2026-12-30T10:00:00Z")} />);
-    expect(screen.getByText("No upcoming hours")).toBeTruthy();
-  });
-
-  it("does not mark any day as today when today is absent", () => {
-    render(<DailyForecast weather={base} selectedDate="2026-12-09" onSelect={() => {}} now={Date.parse("2027-01-30T10:00:00Z")} />);
     expect(screen.queryByText("Today")).toBeNull();
   });
 
-  it("handles unknown codes and zero/null measurements", () => {
-    const daily = base.daily.map((d, i) =>
-      i === 0 ? { ...d, weatherCode: 999, precipitationSum: 0, precipitationProbabilityMax: null, temperatureMax: 0 } : d,
-    );
-    const { container } = render(<DailyForecast weather={{ ...base, daily }} selectedDate="2026-12-09" onSelect={() => {}} now={now} />);
-    const first = screen.getAllByRole("listitem")[0];
-    expect(first.textContent).toContain("Conditions unavailable");
-    expect(first.textContent).toContain("Amount: 0 mm");
-    expect(first.textContent).toContain("Chance: Unavailable");
-    expect(first.textContent).toContain("0°C");
-    expect(container.textContent).not.toMatch(/null|undefined|NaN/);
+  it("reserves an identical badge slot in every card so values stay aligned (layout is verified in the browser)", () => {
+    render7(base, "2026-12-10", () => {}, Date.parse("2026-12-09T22:30:00Z")); // 9th past, 10th today, rest plain
+    const slots = screen.getAllByTestId("badge-slot");
+    expect(slots).toHaveLength(7);
+    expect(slots.filter((s) => s.textContent === "")).toHaveLength(5);
+    expect(slots.every((s) => s.className.includes("h-4"))).toBe(true);
   });
 
-  it("uses one common scale for signed ranges and omits bars for incomplete days", () => {
-    const temps: Array<[number | null, number | null]> = [[-10, 0], [0, 10], [null, 6], [2, null], [-10, 10], [1, 2], [5, 6]];
-    const daily = base.daily.map((d, i) => ({ ...d, temperatureMin: temps[i][0], temperatureMax: temps[i][1] }));
-    render(<DailyForecast weather={{ ...base, daily }} selectedDate="2026-12-09" onSelect={() => {}} now={now} />);
-    const items = screen.getAllByRole("listitem");
-    const bar = (i: number) => items[i].querySelector<HTMLElement>('[data-testid="range-bar"]');
-    expect(bar(0)!.style.left).toBe("0%");
-    expect(bar(0)!.style.width).toBe("50%");
-    expect(bar(1)!.style.left).toBe("50%");
-    expect(bar(4)!.style.width).toBe("100%");
-    expect(bar(2)).toBeNull();
-    expect(bar(3)).toBeNull();
-    // numeric endpoints stay readable even without a bar
-    expect(items[2].textContent).toContain("Unavailable");
-    expect(items[2].textContent).toContain("6°C");
-    expect(items[3].textContent).toContain("2°C");
-  });
-
-  it("shows an empty state when no day has usable measurements", () => {
-    const daily = base.daily.map((d) => ({
-      ...d, weatherCode: null, temperatureMax: null, temperatureMin: null, precipitationSum: null, precipitationProbabilityMax: null,
-    }));
-    render(<DailyForecast weather={{ ...base, daily }} selectedDate="2026-12-09" onSelect={() => {}} now={now} />);
-    expect(screen.getByText("No daily forecast")).toBeTruthy();
-  });
-
-  it("keeps all seven dates selectable even when no day has measurements", async () => {
+  it("keeps all seven dates selectable with an empty-state note when no day has measurements", async () => {
     const onSelect = vi.fn();
     const daily = base.daily.map((d) => ({
-      ...d, weatherCode: null, temperatureMax: null, temperatureMin: null, precipitationSum: null, precipitationProbabilityMax: null,
+      ...d,
+      weatherCode: null,
+      temperatureMax: null,
+      temperatureMin: null,
+      precipitationSum: null,
+      precipitationProbabilityMax: null,
     }));
-    render(<DailyForecast weather={{ ...base, daily }} selectedDate="2026-12-09" onSelect={onSelect} now={now} />);
+    render7({ ...base, daily }, "2026-12-09", onSelect);
+    expect(screen.getByText("No daily forecast")).toBeTruthy();
     const buttons = screen.getAllByRole("button");
     expect(buttons).toHaveLength(7);
     await userEvent.click(buttons[3]);
     expect(onSelect).toHaveBeenCalledWith("2026-12-12");
-  });
-
-  it("exposes each day's measurements to assistive tech via the accessible description", () => {
-    const daily = base.daily.map((d, i) =>
-      i === 0 ? { ...d, weatherCode: 61, temperatureMin: -2, temperatureMax: 5, precipitationProbabilityMax: 40, precipitationSum: 1.5 } : d,
-    );
-    render(<DailyForecast weather={{ ...base, daily }} selectedDate="2026-12-09" onSelect={() => {}} now={now} />);
-    const button = screen.getByRole("button", { name: /Select Wed 9 Dec/ });
-    expect(button.getAttribute("aria-label")).toBe("Select Wed 9 Dec (today)");
-    const desc = document.getElementById(button.getAttribute("aria-describedby")!)!;
-    expect(desc.textContent).toBe("Rain. Low -2°C, high 5°C. Precipitation chance 40%, amount 1.5 mm.");
   });
 });

@@ -1,0 +1,212 @@
+{
+  "weather": {
+    "chart": 0,
+    "cards": [
+      {
+        "width": 106,
+        "overs": [
+          {
+            "text": "Chance: UnavailableAmount: Unavailable",
+            "over": 5
+          },
+          {
+            "text": "Chance: Unavailable",
+            "over": 5
+          },
+          {
+            "text": "Amount: Unavailable",
+            "over": 5
+          }
+        ]
+      },
+      {
+        "width": 106,
+        "overs": [
+          {
+            "text": "Chance: UnavailableAmount: Unavailable",
+            "over": 5
+          },
+          {
+            "text": "Chance: Unavailable",
+            "over": 5
+          },
+          {
+            "text": "Amount: Unavailable",
+            "over": 5
+          }
+        ]
+      },
+      {
+        "width": 106,
+        "overs": [
+          {
+            "text": "Chance: UnavailableAmount: Unavailable",
+            "over": 5
+          },
+          {
+            "text": "Chance: Unavailable",
+            "over": 5
+          },
+          {
+            "text": "Amount: Unavailable",
+            "over": 5
+          }
+        ]
+      },
+      {
+        "width": 106,
+        "overs": [
+          {
+            "text": "Chance: UnavailableAmount: Unavailable",
+            "over": 5
+          },
+          {
+            "text": "Chance: Unavailable",
+            "over": 5
+          },
+          {
+            "text": "Amount: Unavailable",
+            "over": 5
+          }
+        ]
+      },
+      {
+        "width": 106,
+        "overs": [
+          {
+            "text": "Chance: UnavailableAmount: Unavailable",
+            "over": 5
+          },
+          {
+            "text": "Chance: Unavailable",
+            "over": 5
+          },
+          {
+            "text": "Amount: Unavailable",
+            "over": 5
+          }
+        ]
+      },
+      {
+        "width": 106,
+        "overs": [
+          {
+            "text": "Chance: UnavailableAmount: Unavailable",
+            "over": 5
+          },
+          {
+            "text": "Chance: Unavailable",
+            "over": 5
+          },
+          {
+            "text": "Amount: Unavailable",
+            "over": 5
+          }
+        ]
+      },
+      {
+        "width": 106,
+        "overs": [
+          {
+            "text": "Chance: UnavailableAmount: Unavailable",
+            "over": 5
+          },
+          {
+            "text": "Chance: Unavailable",
+            "over": 5
+          },
+          {
+            "text": "Amount: Unavailable",
+            "over": 5
+          }
+        ]
+      }
+    ]
+  },
+  "sidebar": [
+    40,
+    40,
+    40,
+    40
+  ],
+  "scroll": [
+    {
+      "page": 0,
+      "panes": [
+        {
+          "tag": "ASIDE",
+          "top": 0,
+          "max": 228
+        }
+      ]
+    },
+    {
+      "page": 0,
+      "panes": [
+        {
+          "tag": "ASIDE",
+          "top": 0,
+          "max": 228
+        }
+      ]
+    },
+    {
+      "page": 0,
+      "panes": [
+        {
+          "tag": "ASIDE",
+          "top": 220,
+          "max": 228
+        }
+      ]
+    }
+  ],
+  "compactScroll": [
+    {
+      "page": 0,
+      "panes": [
+        {
+          "tag": "DIV",
+          "x": 96,
+          "top": 104,
+          "max": 104
+        },
+        {
+          "tag": "ASIDE",
+          "x": 944,
+          "top": 220,
+          "max": 508
+        }
+      ]
+    },
+    {
+      "page": 0,
+      "panes": [
+        {
+          "tag": "DIV",
+          "x": 96,
+          "top": 104,
+          "max": 104
+        },
+        {
+          "tag": "ASIDE",
+          "x": 944,
+          "top": 508,
+          "max": 508
+        }
+      ]
+    }
+  ],
+  "narrow": [
+    {
+      "width": 820,
+      "scrollWidth": 820,
+      "wind": true
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "wind": true
+    }
+  ]
+}

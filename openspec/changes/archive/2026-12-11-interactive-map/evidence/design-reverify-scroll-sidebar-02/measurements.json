@@ -1,0 +1,1836 @@
+{
+  "desktop": {
+    "mapReady": true,
+    "before": {
+      "root": {
+        "top": 0,
+        "height": 1000,
+        "full": 1000,
+        "overflow": "visible"
+      },
+      "main": {
+        "top": 0,
+        "height": 1000,
+        "full": 1000,
+        "overflow": "hidden"
+      },
+      "mapColumn": {
+        "top": 0,
+        "height": 900,
+        "full": 900,
+        "overflow": "auto"
+      },
+      "widgets": {
+        "top": 0,
+        "height": 900,
+        "full": 1636,
+        "overflow": "auto"
+      },
+      "rootWidth": 1440,
+      "map": {
+        "x": 256,
+        "y": 84,
+        "width": 832,
+        "height": 550,
+        "right": 1088,
+        "cx": 672,
+        "cy": 359
+      },
+      "aside": {
+        "x": 1104,
+        "y": 84,
+        "width": 320,
+        "height": 900,
+        "right": 1424,
+        "cx": 1264,
+        "cy": 534
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 1000,
+        "right": 240,
+        "cx": 120,
+        "cy": 500
+      },
+      "icons": [
+        {
+          "i": 0,
+          "x": 59.046875,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 79.046875,
+          "cx": 69.046875,
+          "cy": 30
+        },
+        {
+          "i": 1,
+          "x": 151.9375,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 171.9375,
+          "cx": 161.9375,
+          "cy": 30
+        },
+        {
+          "i": 2,
+          "x": 24,
+          "y": 82,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 92
+        },
+        {
+          "i": 3,
+          "x": 24,
+          "y": 126,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 136
+        }
+      ],
+      "toggle": {
+        "x": 143.9375,
+        "y": 12,
+        "width": 36,
+        "height": 36,
+        "right": 179.9375,
+        "cx": 161.9375,
+        "cy": 30
+      },
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "temp": {
+        "x": 1121,
+        "y": 165,
+        "width": 110.046875,
+        "height": 52,
+        "right": 1231.046875,
+        "cx": 1176.0234375,
+        "cy": 191
+      },
+      "tempSize": "52px",
+      "weatherIcon": {
+        "x": 1327,
+        "y": 173,
+        "width": 64,
+        "height": 64,
+        "right": 1391,
+        "cx": 1359,
+        "cy": 205
+      }
+    },
+    "widgetsWheel": {
+      "root": {
+        "top": 0,
+        "height": 1000,
+        "full": 1000,
+        "overflow": "visible"
+      },
+      "main": {
+        "top": 0,
+        "height": 1000,
+        "full": 1000,
+        "overflow": "hidden"
+      },
+      "mapColumn": {
+        "top": 0,
+        "height": 900,
+        "full": 900,
+        "overflow": "auto"
+      },
+      "widgets": {
+        "top": 736,
+        "height": 900,
+        "full": 1636,
+        "overflow": "auto"
+      },
+      "rootWidth": 1440,
+      "map": {
+        "x": 256,
+        "y": 84,
+        "width": 832,
+        "height": 550,
+        "right": 1088,
+        "cx": 672,
+        "cy": 359
+      },
+      "aside": {
+        "x": 1104,
+        "y": 84,
+        "width": 320,
+        "height": 900,
+        "right": 1424,
+        "cx": 1264,
+        "cy": 534
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 1000,
+        "right": 240,
+        "cx": 120,
+        "cy": 500
+      },
+      "icons": [
+        {
+          "i": 0,
+          "x": 59.046875,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 79.046875,
+          "cx": 69.046875,
+          "cy": 30
+        },
+        {
+          "i": 1,
+          "x": 151.9375,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 171.9375,
+          "cx": 161.9375,
+          "cy": 30
+        },
+        {
+          "i": 2,
+          "x": 24,
+          "y": 82,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 92
+        },
+        {
+          "i": 3,
+          "x": 24,
+          "y": 126,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 136
+        }
+      ],
+      "toggle": {
+        "x": 143.9375,
+        "y": 12,
+        "width": 36,
+        "height": 36,
+        "right": 179.9375,
+        "cx": 161.9375,
+        "cy": 30
+      },
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "temp": {
+        "x": 1121,
+        "y": -571,
+        "width": 110.046875,
+        "height": 52,
+        "right": 1231.046875,
+        "cx": 1176.0234375,
+        "cy": -545
+      },
+      "tempSize": "52px",
+      "weatherIcon": {
+        "x": 1327,
+        "y": -563,
+        "width": 64,
+        "height": 64,
+        "right": 1391,
+        "cx": 1359,
+        "cy": -531
+      }
+    },
+    "atBottom": {
+      "root": {
+        "top": 0,
+        "height": 1000,
+        "full": 1000,
+        "overflow": "visible"
+      },
+      "main": {
+        "top": 0,
+        "height": 1000,
+        "full": 1000,
+        "overflow": "hidden"
+      },
+      "mapColumn": {
+        "top": 0,
+        "height": 900,
+        "full": 900,
+        "overflow": "auto"
+      },
+      "widgets": {
+        "top": 736,
+        "height": 900,
+        "full": 1636,
+        "overflow": "auto"
+      },
+      "rootWidth": 1440,
+      "map": {
+        "x": 256,
+        "y": 84,
+        "width": 832,
+        "height": 550,
+        "right": 1088,
+        "cx": 672,
+        "cy": 359
+      },
+      "aside": {
+        "x": 1104,
+        "y": 84,
+        "width": 320,
+        "height": 900,
+        "right": 1424,
+        "cx": 1264,
+        "cy": 534
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 1000,
+        "right": 240,
+        "cx": 120,
+        "cy": 500
+      },
+      "icons": [
+        {
+          "i": 0,
+          "x": 59.046875,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 79.046875,
+          "cx": 69.046875,
+          "cy": 30
+        },
+        {
+          "i": 1,
+          "x": 151.9375,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 171.9375,
+          "cx": 161.9375,
+          "cy": 30
+        },
+        {
+          "i": 2,
+          "x": 24,
+          "y": 82,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 92
+        },
+        {
+          "i": 3,
+          "x": 24,
+          "y": 126,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 136
+        }
+      ],
+      "toggle": {
+        "x": 143.9375,
+        "y": 12,
+        "width": 36,
+        "height": 36,
+        "right": 179.9375,
+        "cx": 161.9375,
+        "cy": 30
+      },
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "temp": {
+        "x": 1121,
+        "y": -571,
+        "width": 110.046875,
+        "height": 52,
+        "right": 1231.046875,
+        "cx": 1176.0234375,
+        "cy": -545
+      },
+      "tempSize": "52px",
+      "weatherIcon": {
+        "x": 1327,
+        "y": -563,
+        "width": 64,
+        "height": 64,
+        "right": 1391,
+        "cx": 1359,
+        "cy": -531
+      }
+    },
+    "mapWheel": {
+      "root": {
+        "top": 0,
+        "height": 1000,
+        "full": 1000,
+        "overflow": "visible"
+      },
+      "main": {
+        "top": 0,
+        "height": 1000,
+        "full": 1000,
+        "overflow": "hidden"
+      },
+      "mapColumn": {
+        "top": 0,
+        "height": 900,
+        "full": 900,
+        "overflow": "auto"
+      },
+      "widgets": {
+        "top": 736,
+        "height": 900,
+        "full": 1636,
+        "overflow": "auto"
+      },
+      "rootWidth": 1440,
+      "map": {
+        "x": 256,
+        "y": 84,
+        "width": 832,
+        "height": 550,
+        "right": 1088,
+        "cx": 672,
+        "cy": 359
+      },
+      "aside": {
+        "x": 1104,
+        "y": 84,
+        "width": 320,
+        "height": 900,
+        "right": 1424,
+        "cx": 1264,
+        "cy": 534
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 1000,
+        "right": 240,
+        "cx": 120,
+        "cy": 500
+      },
+      "icons": [
+        {
+          "i": 0,
+          "x": 59.046875,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 79.046875,
+          "cx": 69.046875,
+          "cy": 30
+        },
+        {
+          "i": 1,
+          "x": 151.9375,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 171.9375,
+          "cx": 161.9375,
+          "cy": 30
+        },
+        {
+          "i": 2,
+          "x": 24,
+          "y": 82,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 92
+        },
+        {
+          "i": 3,
+          "x": 24,
+          "y": 126,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 136
+        }
+      ],
+      "toggle": {
+        "x": 143.9375,
+        "y": 12,
+        "width": 36,
+        "height": 36,
+        "right": 179.9375,
+        "cx": 161.9375,
+        "cy": 30
+      },
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "temp": {
+        "x": 1121,
+        "y": -571,
+        "width": 110.046875,
+        "height": 52,
+        "right": 1231.046875,
+        "cx": 1176.0234375,
+        "cy": -545
+      },
+      "tempSize": "52px",
+      "weatherIcon": {
+        "x": 1327,
+        "y": -563,
+        "width": 64,
+        "height": 64,
+        "right": 1391,
+        "cx": 1359,
+        "cy": -531
+      }
+    },
+    "collapsed": {
+      "root": {
+        "top": 0,
+        "height": 1000,
+        "full": 1000,
+        "overflow": "visible"
+      },
+      "main": {
+        "top": 0,
+        "height": 1000,
+        "full": 1000,
+        "overflow": "hidden"
+      },
+      "mapColumn": {
+        "top": 0,
+        "height": 900,
+        "full": 900,
+        "overflow": "auto"
+      },
+      "widgets": {
+        "top": 736,
+        "height": 900,
+        "full": 1636,
+        "overflow": "auto"
+      },
+      "rootWidth": 1440,
+      "map": {
+        "x": 96,
+        "y": 84,
+        "width": 992,
+        "height": 550,
+        "right": 1088,
+        "cx": 592,
+        "cy": 359
+      },
+      "aside": {
+        "x": 1104,
+        "y": 84,
+        "width": 320,
+        "height": 900,
+        "right": 1424,
+        "cx": 1264,
+        "cy": 534
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 80,
+        "height": 1000,
+        "right": 80,
+        "cx": 40,
+        "cy": 500
+      },
+      "icons": [
+        {
+          "i": 0,
+          "x": 29.5,
+          "y": 12,
+          "width": 20,
+          "height": 20,
+          "right": 49.5,
+          "cx": 39.5,
+          "cy": 22
+        },
+        {
+          "i": 1,
+          "x": 29.5,
+          "y": 48,
+          "width": 20,
+          "height": 20,
+          "right": 49.5,
+          "cx": 39.5,
+          "cy": 58
+        },
+        {
+          "i": 2,
+          "x": 29.5,
+          "y": 110,
+          "width": 20,
+          "height": 20,
+          "right": 49.5,
+          "cx": 39.5,
+          "cy": 120
+        },
+        {
+          "i": 3,
+          "x": 29.5,
+          "y": 154,
+          "width": 20,
+          "height": 20,
+          "right": 49.5,
+          "cx": 39.5,
+          "cy": 164
+        }
+      ],
+      "toggle": {
+        "x": 21.5,
+        "y": 40,
+        "width": 36,
+        "height": 36,
+        "right": 57.5,
+        "cx": 39.5,
+        "cy": 58
+      },
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "temp": {
+        "x": 1121,
+        "y": -571,
+        "width": 110.046875,
+        "height": 52,
+        "right": 1231.046875,
+        "cx": 1176.0234375,
+        "cy": -545
+      },
+      "tempSize": "52px",
+      "weatherIcon": {
+        "x": 1327,
+        "y": -563,
+        "width": 64,
+        "height": 64,
+        "right": 1391,
+        "cx": 1359,
+        "cy": -531
+      }
+    },
+    "reopened": true
+  },
+  "compact": {
+    "mapReady": true,
+    "before": {
+      "root": {
+        "top": 0,
+        "height": 720,
+        "full": 720,
+        "overflow": "visible"
+      },
+      "main": {
+        "top": 0,
+        "height": 720,
+        "full": 720,
+        "overflow": "hidden"
+      },
+      "mapColumn": {
+        "top": 0,
+        "height": 620,
+        "full": 620,
+        "overflow": "auto"
+      },
+      "widgets": {
+        "top": 0,
+        "height": 620,
+        "full": 1636,
+        "overflow": "auto"
+      },
+      "rootWidth": 1280,
+      "map": {
+        "x": 256,
+        "y": 84,
+        "width": 672,
+        "height": 396,
+        "right": 928,
+        "cx": 592,
+        "cy": 282
+      },
+      "aside": {
+        "x": 944,
+        "y": 84,
+        "width": 320,
+        "height": 620,
+        "right": 1264,
+        "cx": 1104,
+        "cy": 394
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 720,
+        "right": 240,
+        "cx": 120,
+        "cy": 360
+      },
+      "icons": [
+        {
+          "i": 0,
+          "x": 59.046875,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 79.046875,
+          "cx": 69.046875,
+          "cy": 30
+        },
+        {
+          "i": 1,
+          "x": 151.9375,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 171.9375,
+          "cx": 161.9375,
+          "cy": 30
+        },
+        {
+          "i": 2,
+          "x": 24,
+          "y": 82,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 92
+        },
+        {
+          "i": 3,
+          "x": 24,
+          "y": 126,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 136
+        }
+      ],
+      "toggle": {
+        "x": 143.9375,
+        "y": 12,
+        "width": 36,
+        "height": 36,
+        "right": 179.9375,
+        "cx": 161.9375,
+        "cy": 30
+      },
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "temp": {
+        "x": 961,
+        "y": 165,
+        "width": 110.046875,
+        "height": 52,
+        "right": 1071.046875,
+        "cx": 1016.0234375,
+        "cy": 191
+      },
+      "tempSize": "52px",
+      "weatherIcon": {
+        "x": 1167,
+        "y": 173,
+        "width": 64,
+        "height": 64,
+        "right": 1231,
+        "cx": 1199,
+        "cy": 205
+      }
+    },
+    "widgetsWheel": {
+      "root": {
+        "top": 0,
+        "height": 720,
+        "full": 720,
+        "overflow": "visible"
+      },
+      "main": {
+        "top": 0,
+        "height": 720,
+        "full": 720,
+        "overflow": "hidden"
+      },
+      "mapColumn": {
+        "top": 0,
+        "height": 620,
+        "full": 620,
+        "overflow": "auto"
+      },
+      "widgets": {
+        "top": 1016,
+        "height": 620,
+        "full": 1636,
+        "overflow": "auto"
+      },
+      "rootWidth": 1280,
+      "map": {
+        "x": 256,
+        "y": 84,
+        "width": 672,
+        "height": 396,
+        "right": 928,
+        "cx": 592,
+        "cy": 282
+      },
+      "aside": {
+        "x": 944,
+        "y": 84,
+        "width": 320,
+        "height": 620,
+        "right": 1264,
+        "cx": 1104,
+        "cy": 394
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 720,
+        "right": 240,
+        "cx": 120,
+        "cy": 360
+      },
+      "icons": [
+        {
+          "i": 0,
+          "x": 59.046875,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 79.046875,
+          "cx": 69.046875,
+          "cy": 30
+        },
+        {
+          "i": 1,
+          "x": 151.9375,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 171.9375,
+          "cx": 161.9375,
+          "cy": 30
+        },
+        {
+          "i": 2,
+          "x": 24,
+          "y": 82,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 92
+        },
+        {
+          "i": 3,
+          "x": 24,
+          "y": 126,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 136
+        }
+      ],
+      "toggle": {
+        "x": 143.9375,
+        "y": 12,
+        "width": 36,
+        "height": 36,
+        "right": 179.9375,
+        "cx": 161.9375,
+        "cy": 30
+      },
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "temp": {
+        "x": 961,
+        "y": -851,
+        "width": 110.046875,
+        "height": 52,
+        "right": 1071.046875,
+        "cx": 1016.0234375,
+        "cy": -825
+      },
+      "tempSize": "52px",
+      "weatherIcon": {
+        "x": 1167,
+        "y": -843,
+        "width": 64,
+        "height": 64,
+        "right": 1231,
+        "cx": 1199,
+        "cy": -811
+      }
+    },
+    "atBottom": {
+      "root": {
+        "top": 0,
+        "height": 720,
+        "full": 720,
+        "overflow": "visible"
+      },
+      "main": {
+        "top": 0,
+        "height": 720,
+        "full": 720,
+        "overflow": "hidden"
+      },
+      "mapColumn": {
+        "top": 0,
+        "height": 620,
+        "full": 620,
+        "overflow": "auto"
+      },
+      "widgets": {
+        "top": 1016,
+        "height": 620,
+        "full": 1636,
+        "overflow": "auto"
+      },
+      "rootWidth": 1280,
+      "map": {
+        "x": 256,
+        "y": 84,
+        "width": 672,
+        "height": 396,
+        "right": 928,
+        "cx": 592,
+        "cy": 282
+      },
+      "aside": {
+        "x": 944,
+        "y": 84,
+        "width": 320,
+        "height": 620,
+        "right": 1264,
+        "cx": 1104,
+        "cy": 394
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 720,
+        "right": 240,
+        "cx": 120,
+        "cy": 360
+      },
+      "icons": [
+        {
+          "i": 0,
+          "x": 59.046875,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 79.046875,
+          "cx": 69.046875,
+          "cy": 30
+        },
+        {
+          "i": 1,
+          "x": 151.9375,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 171.9375,
+          "cx": 161.9375,
+          "cy": 30
+        },
+        {
+          "i": 2,
+          "x": 24,
+          "y": 82,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 92
+        },
+        {
+          "i": 3,
+          "x": 24,
+          "y": 126,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 136
+        }
+      ],
+      "toggle": {
+        "x": 143.9375,
+        "y": 12,
+        "width": 36,
+        "height": 36,
+        "right": 179.9375,
+        "cx": 161.9375,
+        "cy": 30
+      },
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "temp": {
+        "x": 961,
+        "y": -851,
+        "width": 110.046875,
+        "height": 52,
+        "right": 1071.046875,
+        "cx": 1016.0234375,
+        "cy": -825
+      },
+      "tempSize": "52px",
+      "weatherIcon": {
+        "x": 1167,
+        "y": -843,
+        "width": 64,
+        "height": 64,
+        "right": 1231,
+        "cx": 1199,
+        "cy": -811
+      }
+    },
+    "mapWheel": {
+      "root": {
+        "top": 0,
+        "height": 720,
+        "full": 720,
+        "overflow": "visible"
+      },
+      "main": {
+        "top": 0,
+        "height": 720,
+        "full": 720,
+        "overflow": "hidden"
+      },
+      "mapColumn": {
+        "top": 0,
+        "height": 620,
+        "full": 620,
+        "overflow": "auto"
+      },
+      "widgets": {
+        "top": 1016,
+        "height": 620,
+        "full": 1636,
+        "overflow": "auto"
+      },
+      "rootWidth": 1280,
+      "map": {
+        "x": 256,
+        "y": 84,
+        "width": 672,
+        "height": 396,
+        "right": 928,
+        "cx": 592,
+        "cy": 282
+      },
+      "aside": {
+        "x": 944,
+        "y": 84,
+        "width": 320,
+        "height": 620,
+        "right": 1264,
+        "cx": 1104,
+        "cy": 394
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 720,
+        "right": 240,
+        "cx": 120,
+        "cy": 360
+      },
+      "icons": [
+        {
+          "i": 0,
+          "x": 59.046875,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 79.046875,
+          "cx": 69.046875,
+          "cy": 30
+        },
+        {
+          "i": 1,
+          "x": 151.9375,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 171.9375,
+          "cx": 161.9375,
+          "cy": 30
+        },
+        {
+          "i": 2,
+          "x": 24,
+          "y": 82,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 92
+        },
+        {
+          "i": 3,
+          "x": 24,
+          "y": 126,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 136
+        }
+      ],
+      "toggle": {
+        "x": 143.9375,
+        "y": 12,
+        "width": 36,
+        "height": 36,
+        "right": 179.9375,
+        "cx": 161.9375,
+        "cy": 30
+      },
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "temp": {
+        "x": 961,
+        "y": -851,
+        "width": 110.046875,
+        "height": 52,
+        "right": 1071.046875,
+        "cx": 1016.0234375,
+        "cy": -825
+      },
+      "tempSize": "52px",
+      "weatherIcon": {
+        "x": 1167,
+        "y": -843,
+        "width": 64,
+        "height": 64,
+        "right": 1231,
+        "cx": 1199,
+        "cy": -811
+      }
+    },
+    "collapsed": {
+      "root": {
+        "top": 0,
+        "height": 720,
+        "full": 720,
+        "overflow": "visible"
+      },
+      "main": {
+        "top": 0,
+        "height": 720,
+        "full": 720,
+        "overflow": "hidden"
+      },
+      "mapColumn": {
+        "top": 0,
+        "height": 620,
+        "full": 620,
+        "overflow": "auto"
+      },
+      "widgets": {
+        "top": 1016,
+        "height": 620,
+        "full": 1636,
+        "overflow": "auto"
+      },
+      "rootWidth": 1280,
+      "map": {
+        "x": 96,
+        "y": 84,
+        "width": 832,
+        "height": 396,
+        "right": 928,
+        "cx": 512,
+        "cy": 282
+      },
+      "aside": {
+        "x": 944,
+        "y": 84,
+        "width": 320,
+        "height": 620,
+        "right": 1264,
+        "cx": 1104,
+        "cy": 394
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 80,
+        "height": 720,
+        "right": 80,
+        "cx": 40,
+        "cy": 360
+      },
+      "icons": [
+        {
+          "i": 0,
+          "x": 29.5,
+          "y": 12,
+          "width": 20,
+          "height": 20,
+          "right": 49.5,
+          "cx": 39.5,
+          "cy": 22
+        },
+        {
+          "i": 1,
+          "x": 29.5,
+          "y": 48,
+          "width": 20,
+          "height": 20,
+          "right": 49.5,
+          "cx": 39.5,
+          "cy": 58
+        },
+        {
+          "i": 2,
+          "x": 29.5,
+          "y": 110,
+          "width": 20,
+          "height": 20,
+          "right": 49.5,
+          "cx": 39.5,
+          "cy": 120
+        },
+        {
+          "i": 3,
+          "x": 29.5,
+          "y": 154,
+          "width": 20,
+          "height": 20,
+          "right": 49.5,
+          "cx": 39.5,
+          "cy": 164
+        }
+      ],
+      "toggle": {
+        "x": 21.5,
+        "y": 40,
+        "width": 36,
+        "height": 36,
+        "right": 57.5,
+        "cx": 39.5,
+        "cy": 58
+      },
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "temp": {
+        "x": 961,
+        "y": -851,
+        "width": 110.046875,
+        "height": 52,
+        "right": 1071.046875,
+        "cx": 1016.0234375,
+        "cy": -825
+      },
+      "tempSize": "52px",
+      "weatherIcon": {
+        "x": 1167,
+        "y": -843,
+        "width": 64,
+        "height": 64,
+        "right": 1231,
+        "cx": 1199,
+        "cy": -811
+      }
+    },
+    "reopened": true
+  },
+  "tablet": {
+    "mapReady": true,
+    "before": {
+      "root": {
+        "top": 0,
+        "height": 1180,
+        "full": 2445,
+        "overflow": "visible"
+      },
+      "main": {
+        "top": 0,
+        "height": 1180,
+        "full": 2445,
+        "overflow": "visible"
+      },
+      "mapColumn": {
+        "top": 0,
+        "height": 649,
+        "full": 649,
+        "overflow": "visible"
+      },
+      "widgets": {
+        "top": 0,
+        "height": 1636,
+        "full": 1636,
+        "overflow": "visible"
+      },
+      "rootWidth": 820,
+      "map": {
+        "x": 256,
+        "y": 128,
+        "width": 548,
+        "height": 649,
+        "right": 804,
+        "cx": 530,
+        "cy": 452.5
+      },
+      "aside": {
+        "x": 256,
+        "y": 793,
+        "width": 548,
+        "height": 1636,
+        "right": 804,
+        "cx": 530,
+        "cy": 1611
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 1180,
+        "right": 240,
+        "cx": 120,
+        "cy": 590
+      },
+      "icons": [
+        {
+          "i": 0,
+          "x": 59.046875,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 79.046875,
+          "cx": 69.046875,
+          "cy": 30
+        },
+        {
+          "i": 1,
+          "x": 151.9375,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 171.9375,
+          "cx": 161.9375,
+          "cy": 30
+        },
+        {
+          "i": 2,
+          "x": 24,
+          "y": 82,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 92
+        },
+        {
+          "i": 3,
+          "x": 24,
+          "y": 126,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 136
+        }
+      ],
+      "toggle": {
+        "x": 143.9375,
+        "y": 12,
+        "width": 36,
+        "height": 36,
+        "right": 179.9375,
+        "cx": 161.9375,
+        "cy": 30
+      },
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "temp": {
+        "x": 273,
+        "y": 874,
+        "width": 110.046875,
+        "height": 52,
+        "right": 383.046875,
+        "cx": 328.0234375,
+        "cy": 900
+      },
+      "tempSize": "52px",
+      "weatherIcon": {
+        "x": 707,
+        "y": 882,
+        "width": 64,
+        "height": 64,
+        "right": 771,
+        "cx": 739,
+        "cy": 914
+      }
+    },
+    "pageWheel": {
+      "root": {
+        "top": 0,
+        "height": 1180,
+        "full": 2445,
+        "overflow": "visible"
+      },
+      "main": {
+        "top": 0,
+        "height": 1180,
+        "full": 2445,
+        "overflow": "visible"
+      },
+      "mapColumn": {
+        "top": 0,
+        "height": 649,
+        "full": 649,
+        "overflow": "visible"
+      },
+      "widgets": {
+        "top": 0,
+        "height": 1636,
+        "full": 1636,
+        "overflow": "visible"
+      },
+      "rootWidth": 820,
+      "map": {
+        "x": 256,
+        "y": 128,
+        "width": 548,
+        "height": 649,
+        "right": 804,
+        "cx": 530,
+        "cy": 452.5
+      },
+      "aside": {
+        "x": 256,
+        "y": 793,
+        "width": 548,
+        "height": 1636,
+        "right": 804,
+        "cx": 530,
+        "cy": 1611
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 1180,
+        "right": 240,
+        "cx": 120,
+        "cy": 590
+      },
+      "icons": [
+        {
+          "i": 0,
+          "x": 59.046875,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 79.046875,
+          "cx": 69.046875,
+          "cy": 30
+        },
+        {
+          "i": 1,
+          "x": 151.9375,
+          "y": 20,
+          "width": 20,
+          "height": 20,
+          "right": 171.9375,
+          "cx": 161.9375,
+          "cy": 30
+        },
+        {
+          "i": 2,
+          "x": 24,
+          "y": 82,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 92
+        },
+        {
+          "i": 3,
+          "x": 24,
+          "y": 126,
+          "width": 20,
+          "height": 20,
+          "right": 44,
+          "cx": 34,
+          "cy": 136
+        }
+      ],
+      "toggle": {
+        "x": 143.9375,
+        "y": 12,
+        "width": 36,
+        "height": 36,
+        "right": 179.9375,
+        "cx": 161.9375,
+        "cy": 30
+      },
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "temp": {
+        "x": 273,
+        "y": 874,
+        "width": 110.046875,
+        "height": 52,
+        "right": 383.046875,
+        "cx": 328.0234375,
+        "cy": 900
+      },
+      "tempSize": "52px",
+      "weatherIcon": {
+        "x": 707,
+        "y": 882,
+        "width": 64,
+        "height": 64,
+        "right": 771,
+        "cx": 739,
+        "cy": 914
+      }
+    }
+  },
+  "mobile": {
+    "mapReady": true,
+    "before": {
+      "root": {
+        "top": 0,
+        "height": 844,
+        "full": 2317,
+        "overflow": "visible"
+      },
+      "main": {
+        "top": 0,
+        "height": 2260,
+        "full": 2260,
+        "overflow": "visible"
+      },
+      "mapColumn": {
+        "top": 0,
+        "height": 464,
+        "full": 464,
+        "overflow": "visible"
+      },
+      "widgets": {
+        "top": 0,
+        "height": 1636,
+        "full": 1636,
+        "overflow": "visible"
+      },
+      "rootWidth": 390,
+      "map": {
+        "x": 16,
+        "y": 185,
+        "width": 358,
+        "height": 464.1875,
+        "right": 374,
+        "cx": 195,
+        "cy": 417.09375
+      },
+      "aside": {
+        "x": 16,
+        "y": 665.1875,
+        "width": 358,
+        "height": 1636,
+        "right": 374,
+        "cx": 195,
+        "cy": 1483.1875
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 57,
+        "right": 390,
+        "cx": 195,
+        "cy": 28.5
+      },
+      "icons": [
+        {
+          "i": 0,
+          "x": 12,
+          "y": 18,
+          "width": 20,
+          "height": 20,
+          "right": 32,
+          "cx": 22,
+          "cy": 28
+        },
+        {
+          "i": 1,
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "right": 0,
+          "cx": 0,
+          "cy": 0
+        },
+        {
+          "i": 2,
+          "x": 114.421875,
+          "y": 18,
+          "width": 20,
+          "height": 20,
+          "right": 134.421875,
+          "cx": 124.421875,
+          "cy": 28
+        },
+        {
+          "i": 3,
+          "x": 222.625,
+          "y": 18,
+          "width": 20,
+          "height": 20,
+          "right": 242.625,
+          "cx": 232.625,
+          "cy": 28
+        }
+      ],
+      "toggle": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "cx": 0,
+        "cy": 0
+      },
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "temp": {
+        "x": 33,
+        "y": 746.1875,
+        "width": 110.046875,
+        "height": 52,
+        "right": 143.046875,
+        "cx": 88.0234375,
+        "cy": 772.1875
+      },
+      "tempSize": "52px",
+      "weatherIcon": {
+        "x": 277,
+        "y": 754.1875,
+        "width": 64,
+        "height": 64,
+        "right": 341,
+        "cx": 309,
+        "cy": 786.1875
+      }
+    },
+    "pageWheel": {
+      "root": {
+        "top": 1473,
+        "height": 844,
+        "full": 2317,
+        "overflow": "visible"
+      },
+      "main": {
+        "top": 0,
+        "height": 2260,
+        "full": 2260,
+        "overflow": "visible"
+      },
+      "mapColumn": {
+        "top": 0,
+        "height": 464,
+        "full": 464,
+        "overflow": "visible"
+      },
+      "widgets": {
+        "top": 0,
+        "height": 1636,
+        "full": 1636,
+        "overflow": "visible"
+      },
+      "rootWidth": 390,
+      "map": {
+        "x": 16,
+        "y": -1288,
+        "width": 358,
+        "height": 464.1875,
+        "right": 374,
+        "cx": 195,
+        "cy": -1055.90625
+      },
+      "aside": {
+        "x": 16,
+        "y": -807.8125,
+        "width": 358,
+        "height": 1636,
+        "right": 374,
+        "cx": 195,
+        "cy": 10.1875
+      },
+      "nav": {
+        "x": 0,
+        "y": -1473,
+        "width": 390,
+        "height": 57,
+        "right": 390,
+        "cx": 195,
+        "cy": -1444.5
+      },
+      "icons": [
+        {
+          "i": 0,
+          "x": 12,
+          "y": -1455,
+          "width": 20,
+          "height": 20,
+          "right": 32,
+          "cx": 22,
+          "cy": -1445
+        },
+        {
+          "i": 1,
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "right": 0,
+          "cx": 0,
+          "cy": 0
+        },
+        {
+          "i": 2,
+          "x": 114.421875,
+          "y": -1455,
+          "width": 20,
+          "height": 20,
+          "right": 134.421875,
+          "cx": 124.421875,
+          "cy": -1445
+        },
+        {
+          "i": 3,
+          "x": 222.625,
+          "y": -1455,
+          "width": 20,
+          "height": 20,
+          "right": 242.625,
+          "cx": 232.625,
+          "cy": -1445
+        }
+      ],
+      "toggle": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "right": 0,
+        "cx": 0,
+        "cy": 0
+      },
+      "hits": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "temp": {
+        "x": 33,
+        "y": -726.8125,
+        "width": 110.046875,
+        "height": 52,
+        "right": 143.046875,
+        "cx": 88.0234375,
+        "cy": -700.8125
+      },
+      "tempSize": "52px",
+      "weatherIcon": {
+        "x": 277,
+        "y": -718.8125,
+        "width": 64,
+        "height": 64,
+        "right": 341,
+        "cx": 309,
+        "cy": -686.8125
+      }
+    }
+  }
+}

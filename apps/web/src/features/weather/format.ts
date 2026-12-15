@@ -46,10 +46,37 @@ export function formatObservationTime(iso: string, timeZone: string): string | u
 export const currentMetrics = (c: CurrentWeather) => [
   { key: "apparent", label: "Feels like", value: formatTemperature(c.apparentTemperature) },
   { key: "humidity", label: "Humidity", value: formatHumidity(c.humidity) },
-  { key: "wind", label: "Wind speed", value: formatWindSpeed(c.windSpeed) },
-  { key: "direction", label: "Wind direction", value: formatWindDirection(c.windDirection) },
   { key: "precip", label: "Precipitation", value: formatPrecipitation(c.precipitation) },
   { key: "pressure", label: "Sea-level pressure", value: formatPressure(c.seaLevelPressure) },
 ];
 
 export const formatProbability = (v: number | null | undefined) => withUnit(v, 0, "%", "");
+
+/** Temperature split for display ("-4" and "°C"); an unavailable value has no unit. */
+export function splitTemperature(v: number | null | undefined): { value: string; unit: string } {
+  return valid(v) ? { value: String(round(v, 0)), unit: "°C" } : { value: UNAVAILABLE, unit: "" };
+}
+
+const COMPASS_NAMES = ["North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest"];
+/** Meteorological bearing: where the wind comes FROM, clockwise from north (0° = north). */
+export function windOrigin(v: number | null | undefined): { name: string; degrees: number } | undefined {
+  if (!valid(v)) return undefined;
+  const degrees = ((round(v, 0) % 360) + 360) % 360;
+  return { name: COMPASS_NAMES[Math.round(degrees / 45) % 8], degrees };
+}
+
+export interface AqiCategory {
+  label: string;
+  tone: string;
+}
+/** AirNow US AQI categories; values above 500 are kept and flagged as beyond the scale. */
+export function aqiCategory(v: number | null | undefined): AqiCategory | undefined {
+  if (!valid(v) || v < 0) return undefined;
+  if (v <= 50) return { label: "Good", tone: "text-emerald-400" };
+  if (v <= 100) return { label: "Moderate", tone: "text-yellow-300" };
+  if (v <= 150) return { label: "Unhealthy for Sensitive Groups", tone: "text-orange-400" };
+  if (v <= 200) return { label: "Unhealthy", tone: "text-red-400" };
+  if (v <= 300) return { label: "Very Unhealthy", tone: "text-fuchsia-400" };
+  if (v <= 500) return { label: "Hazardous", tone: "text-rose-400" };
+  return { label: "Beyond the AQI scale", tone: "text-rose-400" };
+}

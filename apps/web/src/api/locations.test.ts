@@ -24,7 +24,11 @@ describe("searchLocations", () => {
 
   it("fails safely on malformed payload", async () => {
     const client = clientWith(async (config) => ({
-      data: { locations: [{ id: "x" }] }, status: 200, statusText: "OK", headers: {}, config,
+      data: { locations: [{ id: "x" }] },
+      status: 200,
+      statusText: "OK",
+      headers: {},
+      config,
     }));
     await expect(searchLocations("k", { client })).rejects.toMatchObject({ kind: "invalid-payload" });
   });

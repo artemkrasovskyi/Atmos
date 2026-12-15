@@ -4,6 +4,7 @@ build/
 .turbo/
 *.tsbuildinfo
 apps/api/.env
+apps/web/.env
 .env.*
 !.env.example
 .idea/

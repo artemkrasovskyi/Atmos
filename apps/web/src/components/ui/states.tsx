@@ -7,10 +7,7 @@ const base = "flex flex-col items-center justify-center gap-2 p-6 text-center te
 export function LoadingState({ label = "Loading…" }: { label?: string }) {
   return (
     <div role="status" aria-live="polite" className={cn(base, "text-muted")}>
-      <span
-        aria-hidden
-        className="size-5 animate-spin rounded-full border-2 border-border border-t-accent"
-      />
+      <span aria-hidden className="size-5 animate-spin rounded-full border-2 border-border border-t-accent" />
       <span>{label}</span>
     </div>
   );

@@ -22,8 +22,7 @@ export class ApiError extends Error {
   }
 }
 
-export const isCancelledError = (e: unknown): e is ApiError =>
-  e instanceof ApiError && e.kind === "cancelled";
+export const isCancelledError = (e: unknown): e is ApiError => e instanceof ApiError && e.kind === "cancelled";
 
 const MAX_RETRY_AFTER_SECONDS = 86_400;
 

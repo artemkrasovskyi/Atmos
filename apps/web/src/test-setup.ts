@@ -1,4 +1,4 @@
-import { afterEach, beforeEach } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
 import { AxiosError, type AxiosAdapter } from "axios";
 import { getApiClient } from "./api/client";
@@ -10,9 +10,12 @@ const offline: AxiosAdapter = async (config) => {
 
 beforeEach(() => {
   getApiClient().defaults.adapter = offline;
+  // A developer's local .env token must never make tests load the real Mapbox GL (no WebGL in jsdom).
+  vi.stubEnv("VITE_MAPBOX_ACCESS_TOKEN", "");
 });
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   cleanup();
   localStorage.clear();
 });

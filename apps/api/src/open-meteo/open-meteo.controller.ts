@@ -10,10 +10,7 @@ export class OpenMeteoController {
   getForecast(@Query() rawQuery: ForecastQueryDto) {
     const query = ForecastQuerySchema.parse(rawQuery);
 
-    return this.openMeteoService.getForecast(
-      Number(query.latitude),
-      Number(query.longitude),
-    );
+    return this.openMeteoService.getForecast(Number(query.latitude), Number(query.longitude));
   }
 
   @Get("cities")

@@ -1,0 +1,47 @@
+{
+  "desktop": {
+    "width": 320,
+    "height": 314.75,
+    "inner": 318,
+    "scroll": {
+      "page": 0,
+      "aside": 253
+    },
+    "pageWidth": 1440,
+    "viewport": 1440,
+    "text": "Wind & Air\n\nWind speed\n\n12 km/h\n\nN\n\nFrom Northwest (315°)\nGusts 19 km/h\n\nAir quality · US AQI\n\n28\n\nGood\n\nAir quality time: 11 Dec, 12:00 EET\n\nAir quality data: Open-Meteo, CAMS",
+    "calls": 1,
+    "afterCity": "Wind & Air\n\nWind speed\n\n0 km/h\n\nN\n\nFrom North (0°)\nGusts 0 km/h\n\nAir quality · US AQI\n\n150\n\nUnhealthy for Sensitive Groups\n\nAir quality time: 11 Dec, 12:15 EET\n\nAir quality data: Open-Meteo, CAMS",
+    "callsAfterCity": 3
+  },
+  "tablet": {
+    "width": 548,
+    "height": 314.75,
+    "inner": 546,
+    "scroll": 546,
+    "pageWidth": 820,
+    "viewport": 820,
+    "text": "Wind & Air\n\nWind speed\n\n12 km/h\n\nN\n\nFrom Northwest (315°)\nGusts 19 km/h\n\nAir quality · US AQI\n\n28\n\nGood\n\nAir quality time: 11 Dec, 12:00 EET\n\nAir quality data: Open-Meteo, CAMS",
+    "calls": 1
+  },
+  "mobile": {
+    "width": 288,
+    "height": 356.25,
+    "inner": 286,
+    "scroll": 286,
+    "pageWidth": 320,
+    "viewport": 320,
+    "text": "Wind & Air\n\nWind speed\n\n12 km/h\n\nN\n\nFrom Northwest (315°)\nGusts 19 km/h\n\nAir quality · US AQI\n\n150\n\nUnhealthy for Sensitive Groups\n\nAir quality time: 11 Dec, 12:15 EET\n\nAir quality data: Open-Meteo, CAMS",
+    "calls": 1
+  },
+  "partial": {
+    "width": 288,
+    "height": 312.25,
+    "inner": 286,
+    "scroll": 286,
+    "pageWidth": 320,
+    "viewport": 320,
+    "text": "Wind & Air\n\nWind speed\n\nUnavailable\n\nN\n\nFrom Unavailable\nGusts Unavailable\n\nAir quality · US AQI\n\nAir quality unavailable\n\nAir quality data: Open-Meteo, CAMS",
+    "calls": 1
+  }
+}

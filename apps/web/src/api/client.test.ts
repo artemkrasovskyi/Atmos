@@ -9,9 +9,15 @@ const clientWith = (adapter: AxiosAdapter) => {
   client.defaults.adapter = adapter;
   return client;
 };
-const ok = (data: unknown): AxiosAdapter => async (config) => ({
-  data, status: 200, statusText: "OK", headers: {}, config,
-});
+const ok =
+  (data: unknown): AxiosAdapter =>
+  async (config) => ({
+    data,
+    status: 200,
+    statusText: "OK",
+    headers: {},
+    config,
+  });
 
 describe("fetchHealth", () => {
   it("requests /api/health and accepts a valid payload", async () => {
@@ -43,7 +49,11 @@ describe("fetchHealth", () => {
   it("normalizes HTTP failures with status", async () => {
     const client = clientWith(async (config) => {
       throw new AxiosError("boom", "ERR_BAD_RESPONSE", config, null, {
-        data: {}, status: 503, statusText: "x", headers: {}, config,
+        data: {},
+        status: 503,
+        statusText: "x",
+        headers: {},
+        config,
       });
     });
     await expect(fetchHealth({ client })).rejects.toMatchObject({ kind: "http", status: 503 });

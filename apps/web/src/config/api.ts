@@ -16,9 +16,7 @@ export function resolveApiBase(raw: string | undefined): string {
   const value = raw?.trim();
   if (!value) return DEFAULT_API_BASE;
   const invalid = () =>
-    new ConfigError(
-      `Invalid ${API_BASE_ENV_NAME}: use a same-origin path such as "/api" or an http(s) URL.`,
-    );
+    new ConfigError(`Invalid ${API_BASE_ENV_NAME}: use a same-origin path such as "/api" or an http(s) URL.`);
 
   if (value.startsWith("/")) {
     if (value.startsWith("//") || /[\s?#\\]/.test(value)) throw invalid();

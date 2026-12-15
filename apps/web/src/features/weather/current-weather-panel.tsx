@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { MapPin, RefreshCw } from "lucide-react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { Location, WeatherResponse } from "@atmos/contracts";
 import { ApiError } from "../../api/errors";
@@ -8,22 +7,11 @@ import { Panel } from "../../components/ui/panel";
 import { ErrorState, LoadingState } from "../../components/ui/states";
 import { baseLabel } from "../location-search/location-search-helpers";
 import { describeCondition } from "./condition";
-import { UNAVAILABLE, currentMetrics, formatObservationTime, formatTemperature } from "./format";
-import { useSelectedDayStore } from "../../store/selected-day";
-import { DailyForecast } from "./daily-forecast";
-import { resolveSelectedDate } from "./forecast";
+import { UNAVAILABLE, currentMetrics, formatObservationTime, formatTemperature, splitTemperature } from "./format";
+import { WeatherIllustration } from "./weather-illustration";
 import { HourlyForecast } from "./hourly-forecast";
-import { useOverviewWeather } from "./use-overview-weather";
-
-/** Current instant, refreshed each minute so "today" and "upcoming" track the clock. */
-function useNow(intervalMs = 60_000) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), intervalMs);
-    return () => clearInterval(t);
-  }, [intervalMs]);
-  return now;
-}
+import { WindAirCard } from "./wind-air-card";
+import { useOverviewWeatherView } from "./overview-weather-context";
 
 /** Safe user-facing text for a failed weather request. */
 export function weatherErrorText(error: unknown): string {
@@ -40,34 +28,48 @@ export function weatherErrorText(error: unknown): string {
 
 function WeatherCard({ weather, query }: { weather: WeatherResponse; query: UseQueryResult<WeatherResponse> }) {
   const { location, current } = weather;
-  const { label, Icon } = describeCondition(current.weatherCode);
+  const { label, art } = describeCondition(current.weatherCode);
   const time = formatObservationTime(current.time, location.timeZone);
   const refreshing = query.isFetching;
+  const temperature = splitTemperature(current.temperature);
 
   return (
     <Panel role="group" aria-label={`Current weather in ${location.city}`} className="flex flex-col gap-4">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <h2 className="truncate text-base font-semibold">{baseLabel(location)}</h2>
-          <p className="text-xs text-muted">ID {location.id}</p>
-        </div>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted">Current weather</p>
         <Button
-          variant="secondary"
-          className="h-8 shrink-0 px-3"
+          variant="ghost"
+          className="h-8 shrink-0 gap-1.5 px-3 text-sm"
           disabled={refreshing}
           onClick={() => void query.refetch({ cancelRefetch: false })}
         >
-          <RefreshCw aria-hidden className={refreshing ? "size-4 animate-spin" : "size-4"} />
+          <RefreshCw aria-hidden className={refreshing ? "size-3.5 animate-spin" : "size-3.5"} />
           {refreshing ? "Refreshing…" : "Refresh"}
         </Button>
       </div>
 
-      <div className="flex items-center gap-3">
-        <Icon aria-hidden className="size-10 shrink-0 text-accent" />
-        <div>
-          <p className="text-4xl font-semibold leading-none">{formatTemperature(current.temperature)}</p>
-          <p className="mt-1 text-sm text-muted">{label}</p>
+      <div className="flex min-w-0 items-center gap-2">
+        <MapPin aria-hidden className="size-4 shrink-0 text-muted" />
+        <h2 className="truncate text-base font-medium">{baseLabel(location)}</h2>
+      </div>
+
+      {/* Primary block: dominant temperature with a separate unit, illustration opposite. */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p data-testid="current-temperature" className="flex items-start leading-none">
+            <span className="sr-only">{formatTemperature(current.temperature)}</span>
+            <span aria-hidden className="text-[4rem] font-light tracking-tight">
+              {temperature.value}
+            </span>
+            {temperature.unit && (
+              <span aria-hidden className="mt-2 ml-1 text-xl font-light text-muted">
+                {temperature.unit}
+              </span>
+            )}
+          </p>
+          <p className="mt-2 text-sm text-fg">{label}</p>
         </div>
+        <WeatherIllustration art={art} className="size-24 shrink-0" />
       </div>
 
       <p className="text-xs text-muted">
@@ -78,12 +80,18 @@ function WeatherCard({ weather, query }: { weather: WeatherResponse; query: UseQ
         <div role="alert" className="rounded-control border border-border bg-surface-2 p-3 text-sm">
           <p className="font-medium text-fg">Refresh failed</p>
           <p className="text-muted">{weatherErrorText(query.error)} Showing the last observation.</p>
-          <Button variant="secondary" className="mt-2 h-8" disabled={refreshing} onClick={() => void query.refetch({ cancelRefetch: false })}>
+          <Button
+            variant="secondary"
+            className="mt-2 h-8"
+            disabled={refreshing}
+            onClick={() => void query.refetch({ cancelRefetch: false })}
+          >
             Retry
           </Button>
         </div>
       )}
 
+      <hr className="m-0 border-0 border-t border-border" />
       <dl className="m-0 grid grid-cols-2 gap-3 text-sm">
         {currentMetrics(current).map((m) => (
           <div key={m.key} className="min-w-0">
@@ -116,23 +124,10 @@ function SwitchStatus({ location, query }: { location: Location; query: UseQuery
   );
 }
 
-/** One coordinator: Current, Hourly and Daily all derive from the active city's single query. */
+/** Right-hand region: Current Weather and Hourly Forecast, fed by the shared Overview weather view. */
 export function WeatherWidgets() {
-  const { active, activeQuery, switching, target, targetQuery } = useOverviewWeather();
-  const now = useNow();
-  const selection = useSelectedDayStore();
-  const activeId = active?.id;
-
-  // A newly committed city starts from its own local today.
-  const { reset } = selection;
-  useEffect(() => reset(), [activeId, reset]);
-
-  // The card only ever renders data that belongs to the active city.
-  const activeData = active && activeQuery.data?.location.id === active.id ? activeQuery.data : undefined;
-
-  const selectedDate = activeData
-    ? resolveSelectedDate(activeData, selection.locationId === activeData.location.id ? selection.date : undefined, now)
-    : undefined;
+  const { active, activeQuery, activeData, switching, target, targetQuery, selectedDate, now } =
+    useOverviewWeatherView();
 
   let body;
   if (activeData) {
@@ -142,7 +137,11 @@ export function WeatherWidgets() {
       <ErrorState
         title={`Weather for ${active.city} unavailable`}
         description={weatherErrorText(activeQuery.error)}
-        action={<Button variant="secondary" onClick={() => void activeQuery.refetch()}>Retry</Button>}
+        action={
+          <Button variant="secondary" onClick={() => void activeQuery.refetch()}>
+            Retry
+          </Button>
+        }
       />
     ) : (
       <LoadingState label={`Loading weather for ${active.city}…`} />
@@ -152,7 +151,11 @@ export function WeatherWidgets() {
       <ErrorState
         title={`Weather for ${target.city} unavailable`}
         description={weatherErrorText(targetQuery.error)}
-        action={<Button variant="secondary" onClick={() => void targetQuery.refetch()}>Retry</Button>}
+        action={
+          <Button variant="secondary" onClick={() => void targetQuery.refetch()}>
+            Retry
+          </Button>
+        }
       />
     );
   } else {
@@ -160,19 +163,17 @@ export function WeatherWidgets() {
   }
 
   return (
-    <section aria-label="Weather widgets" className="flex flex-col gap-3">
+    <section aria-label="Weather widgets" className="flex flex-col gap-4 pb-4">
       {switching && <SwitchStatus location={switching} query={targetQuery} />}
       {body}
+      {activeData && <WindAirCard weather={activeData} />}
       {activeData && (
-        <>
-          <HourlyForecast key={`${activeData.location.id}:${selectedDate ?? "none"}`} weather={activeData} date={selectedDate} now={now} />
-          <DailyForecast
-            weather={activeData}
-            selectedDate={selectedDate}
-            now={now}
-            onSelect={(date) => selection.select(activeData.location.id, date)}
-          />
-        </>
+        <HourlyForecast
+          key={`${activeData.location.id}:${selectedDate ?? "none"}`}
+          weather={activeData}
+          date={selectedDate}
+          now={now}
+        />
       )}
     </section>
   );

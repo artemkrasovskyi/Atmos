@@ -8,6 +8,8 @@ const validEnv = {
   // Unreachable on purpose: health must stay 200 while dependencies are down.
   DATABASE_URL: "postgresql://atmos:atmos@127.0.0.1:1/atmos",
   REDIS_URL: "redis://127.0.0.1:1",
+  OPEN_METEO_FORECAST_URL: "https://api.open-meteo.com/v1",
+  OPEN_METEO_GEOCODING_URL: "https://geocoding-api.open-meteo.com/v1",
 };
 
 // ConfigModule.forRoot validates env at import time, so set it first.

@@ -12,13 +12,27 @@ import { useLocationStore } from "../../store/location";
 import { dedupeById, optionLabels } from "./location-search-helpers";
 
 const mk = (id: number, city: string, extra: Partial<Location> = {}): Location => ({
-  id, city, country: "Ukraine", countryCode: "UA", timeZone: "Europe/Kyiv", ...extra,
+  id,
+  city,
+  country: "Ukraine",
+  countryCode: "UA",
+  timeZone: "Europe/Kyiv",
+  ...extra,
 });
 
-type Call = { q: string; config: InternalAxiosRequestConfig; resolve: (d: unknown) => void; reject: (e: unknown) => void };
+type Call = {
+  q: string;
+  config: InternalAxiosRequestConfig;
+  resolve: (d: unknown) => void;
+  reject: (e: unknown) => void;
+};
 let calls: Call[] = [];
 const ok = (config: InternalAxiosRequestConfig, data: unknown) => ({
-  data, status: 200, statusText: "OK", headers: {}, config,
+  data,
+  status: 200,
+  statusText: "OK",
+  headers: {},
+  config,
 });
 
 beforeEach(() => {
@@ -56,7 +70,8 @@ describe("Overview location search", () => {
   it("shows Kyiv as default target and makes no search requests", async () => {
     setup();
     await box();
-    expect(screen.getByTestId("default-location").textContent).toMatch(/Kyiv, Ukraine.*703448.*awaiting weather confirmation/);
+    expect(screen.queryByTestId("active-location")).toBeNull(); // the header no longer shows the location block
+    expect(useLocationStore.getState().activeLocation).toBeUndefined();
     expect(calls).toHaveLength(0);
   });
 
@@ -123,9 +138,11 @@ describe("Overview location search", () => {
     await debounce();
     await answer(0, [mk(1, "Kyiv"), mk(2, "Kharkiv")]);
     const list = await screen.findByRole("listbox", { name: "City results" });
-    expect(within(list).getAllByRole("option").map((o) => o.textContent)).toEqual([
-      expect.stringContaining("Kyiv"), expect.stringContaining("Kharkiv"),
-    ]);
+    expect(
+      within(list)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual([expect.stringContaining("Kyiv"), expect.stringContaining("Kharkiv")]);
     await user.keyboard("{ArrowDown}{ArrowDown}");
     const opt = screen.getByRole("option", { name: /Kharkiv/ });
     expect(opt.getAttribute("aria-selected")).toBe("true");
@@ -135,8 +152,6 @@ describe("Overview location search", () => {
     expect(input.getAttribute("aria-expanded")).toBe("false");
     expect(useLocationStore.getState().pendingCandidate?.id).toBe(2);
     expect(useLocationStore.getState().activeLocation).toBe(active);
-    expect(screen.getByTestId("pending-location").textContent).toMatch(/Kharkiv.*ID 2.*awaiting/);
-    expect(screen.getByTestId("active-location").textContent).toMatch(/Lviv/);
     expect(document.activeElement).toBe(input);
   });
 

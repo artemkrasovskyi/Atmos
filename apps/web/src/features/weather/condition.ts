@@ -1,31 +1,45 @@
 import {
-  Cloud, CloudDrizzle, CloudFog, CloudHail, CloudLightning, CloudRain, CloudRainWind,
-  CloudSnow, CloudSun, CircleHelp, Snowflake, Sun, type LucideIcon,
+  Cloud,
+  CloudDrizzle,
+  CloudFog,
+  CloudHail,
+  CloudLightning,
+  CloudRain,
+  CloudRainWind,
+  CloudSnow,
+  CloudSun,
+  CircleHelp,
+  Snowflake,
+  Sun,
+  type LucideIcon,
 } from "lucide-react";
+
+export type ConditionArt = "sun" | "partly" | "cloud" | "fog" | "rain" | "snow" | "storm" | "hail" | "unknown";
 
 export interface Condition {
   label: string;
   Icon: LucideIcon;
+  art: ConditionArt;
 }
 
-const UNKNOWN: Condition = { label: "Conditions unavailable", Icon: CircleHelp };
+const UNKNOWN: Condition = { label: "Conditions unavailable", Icon: CircleHelp, art: "unknown" };
 
 const TABLE: Array<[codes: number[], Condition]> = [
-  [[0], { label: "Clear sky", Icon: Sun }],
-  [[1], { label: "Mainly clear", Icon: Sun }],
-  [[2], { label: "Partly cloudy", Icon: CloudSun }],
-  [[3], { label: "Overcast", Icon: Cloud }],
-  [[45, 48], { label: "Fog", Icon: CloudFog }],
-  [[51, 53, 55], { label: "Drizzle", Icon: CloudDrizzle }],
-  [[56, 57], { label: "Freezing drizzle", Icon: CloudDrizzle }],
-  [[61, 63, 65], { label: "Rain", Icon: CloudRain }],
-  [[66, 67], { label: "Freezing rain", Icon: CloudRain }],
-  [[71, 73, 75], { label: "Snow", Icon: CloudSnow }],
-  [[77], { label: "Snow grains", Icon: Snowflake }],
-  [[80, 81, 82], { label: "Rain showers", Icon: CloudRainWind }],
-  [[85, 86], { label: "Snow showers", Icon: CloudSnow }],
-  [[95, 97], { label: "Thunderstorm", Icon: CloudLightning }],
-  [[96, 99], { label: "Thunderstorm with hail", Icon: CloudHail }],
+  [[0], { label: "Clear sky", Icon: Sun, art: "sun" }],
+  [[1], { label: "Mainly clear", Icon: Sun, art: "sun" }],
+  [[2], { label: "Partly cloudy", Icon: CloudSun, art: "partly" }],
+  [[3], { label: "Overcast", Icon: Cloud, art: "cloud" }],
+  [[45, 48], { label: "Fog", Icon: CloudFog, art: "fog" }],
+  [[51, 53, 55], { label: "Drizzle", Icon: CloudDrizzle, art: "rain" }],
+  [[56, 57], { label: "Freezing drizzle", Icon: CloudDrizzle, art: "rain" }],
+  [[61, 63, 65], { label: "Rain", Icon: CloudRain, art: "rain" }],
+  [[66, 67], { label: "Freezing rain", Icon: CloudRain, art: "rain" }],
+  [[71, 73, 75], { label: "Snow", Icon: CloudSnow, art: "snow" }],
+  [[77], { label: "Snow grains", Icon: Snowflake, art: "snow" }],
+  [[80, 81, 82], { label: "Rain showers", Icon: CloudRainWind, art: "rain" }],
+  [[85, 86], { label: "Snow showers", Icon: CloudSnow, art: "snow" }],
+  [[95, 97], { label: "Thunderstorm", Icon: CloudLightning, art: "storm" }],
+  [[96, 99], { label: "Thunderstorm with hail", Icon: CloudHail, art: "hail" }],
 ];
 
 const BY_CODE = new Map<number, Condition>(TABLE.flatMap(([codes, c]) => codes.map((n) => [n, c] as const)));

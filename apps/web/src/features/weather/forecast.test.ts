@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { cityDate, formatDayLabel, hourlyForDay, initialSelectedDate, rangeBar, rangeDomain, resolveSelectedDate } from "./forecast";
+import {
+  cityDate,
+  formatDayLabel,
+  hourlyForDay,
+  initialSelectedDate,
+  resolveSelectedDate,
+  formatDayParts,
+} from "./forecast";
 import { mkHourly, mkLocation, mkWeather } from "../../test-utils/weather";
 
 const kyiv = mkLocation(1, "Kyiv");
@@ -22,7 +29,11 @@ describe("hourlyForDay", () => {
   const now = Date.parse("2026-12-09T10:30:00Z"); // 12:30 in Kyiv
 
   it("orders by instant regardless of input order", () => {
-    const rows = hourlyForDay(withHours([h("2026-12-09T14:00:00Z"), h("2026-12-09T11:00:00Z"), h("2026-12-09T12:00:00Z")]), "2026-12-09", now)!;
+    const rows = hourlyForDay(
+      withHours([h("2026-12-09T14:00:00Z"), h("2026-12-09T11:00:00Z"), h("2026-12-09T12:00:00Z")]),
+      "2026-12-09",
+      now,
+    )!;
     expect(rows.map((r) => r.label)).toEqual(["13:00", "14:00", "16:00"]);
   });
 
@@ -42,7 +53,11 @@ describe("hourlyForDay", () => {
 
   it("uses the city zone when the device zone differs", () => {
     const tokyo = mkLocation(2, "Tokyo", { timeZone: "Asia/Tokyo" });
-    const rows = hourlyForDay(withHours([h("2026-12-09T15:00:00Z")], tokyo), "2026-12-10", Date.parse("2026-12-09T10:00:00Z"))!;
+    const rows = hourlyForDay(
+      withHours([h("2026-12-09T15:00:00Z")], tokyo),
+      "2026-12-10",
+      Date.parse("2026-12-09T10:00:00Z"),
+    )!;
     expect(rows.map((r) => r.label)).toEqual(["00:00"]);
   });
 
@@ -69,9 +84,19 @@ describe("hourlyForDay", () => {
   });
 
   it("preserves null temperatures and returns undefined for an invalid zone", () => {
-    const rows = hourlyForDay(withHours([h("2026-12-10T10:00:00Z", null), h("2026-12-10T11:00:00Z", 0)]), "2026-12-10", now)!;
+    const rows = hourlyForDay(
+      withHours([h("2026-12-10T10:00:00Z", null), h("2026-12-10T11:00:00Z", 0)]),
+      "2026-12-10",
+      now,
+    )!;
     expect(rows.map((r) => r.temperature)).toEqual([null, 0]);
-    expect(hourlyForDay(withHours([h("2026-12-10T10:00:00Z")], mkLocation(3, "X", { timeZone: "Bad/Zone" })), "2026-12-10", now)).toBeUndefined();
+    expect(
+      hourlyForDay(
+        withHours([h("2026-12-10T10:00:00Z")], mkLocation(3, "X", { timeZone: "Bad/Zone" })),
+        "2026-12-10",
+        now,
+      ),
+    ).toBeUndefined();
   });
 });
 
@@ -90,21 +115,11 @@ describe("initialSelectedDate", () => {
   });
 });
 
-describe("temperature range scale", () => {
-  const day = (min: number | null, max: number | null) => ({ temperatureMin: min, temperatureMax: max });
-  it("uses one signed domain across complete days", () => {
-    const days = [day(-10, 0), day(0, 10), day(null, 20), day(5, null)] as never[];
-    const domain = rangeDomain(days)!;
-    expect(domain).toEqual([-10, 10]);
-    expect(rangeBar(day(-10, 0), domain)).toEqual({ left: 0, width: 50 });
-    expect(rangeBar(day(0, 10), domain)).toEqual({ left: 50, width: 50 });
+describe("formatDayParts", () => {
+  it("splits a plain calendar date into weekday and day-month", () => {
+    expect(formatDayParts("2026-12-09")).toEqual({ weekday: "Wed", date: "9 Dec" });
+    expect(formatDayParts("2026-12-31")).toEqual({ weekday: "Thu", date: "31 Dec" });
   });
-  it("draws no bar for an incomplete range", () => {
-    expect(rangeBar(day(null, 5), [0, 10])).toBeUndefined();
-    expect(rangeBar(day(5, null), [0, 10])).toBeUndefined();
-    expect(rangeDomain([day(null, null)] as never[])).toBeUndefined();
-  });
-  it("widens a degenerate domain", () => expect(rangeDomain([day(3, 3)] as never[])).toEqual([2, 4]));
 });
 
 describe("after midnight in the city", () => {

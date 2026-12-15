@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { describeCondition } from "./condition";
 import {
-  UNAVAILABLE, formatHumidity, formatObservationTime, formatPrecipitation, formatPressure,
-  formatTemperature, formatWindDirection, formatWindSpeed,
+  UNAVAILABLE,
+  formatHumidity,
+  formatObservationTime,
+  formatPrecipitation,
+  formatPressure,
+  formatTemperature,
+  formatWindDirection,
+  formatWindSpeed,
 } from "./format";
 
 describe("measurement formatting", () => {
@@ -19,7 +25,14 @@ describe("measurement formatting", () => {
     expect(formatTemperature(-0.2)).toBe("0°C");
   });
   it("labels null/NaN as unavailable", () => {
-    for (const f of [formatTemperature, formatHumidity, formatWindSpeed, formatPrecipitation, formatPressure, formatWindDirection]) {
+    for (const f of [
+      formatTemperature,
+      formatHumidity,
+      formatWindSpeed,
+      formatPrecipitation,
+      formatPressure,
+      formatWindDirection,
+    ]) {
       expect(f(null)).toBe(UNAVAILABLE);
       expect(f(NaN)).toBe(UNAVAILABLE);
     }
@@ -49,9 +62,24 @@ describe("observation time", () => {
 
 describe("condition mapping", () => {
   it.each([
-    [0, "Clear sky"], [1, "Mainly clear"], [2, "Partly cloudy"], [3, "Overcast"], [45, "Fog"], [48, "Fog"],
-    [51, "Drizzle"], [57, "Freezing drizzle"], [61, "Rain"], [67, "Freezing rain"], [71, "Snow"], [77, "Snow grains"],
-    [80, "Rain showers"], [86, "Snow showers"], [95, "Thunderstorm"], [97, "Thunderstorm"], [96, "Thunderstorm with hail"], [99, "Thunderstorm with hail"],
+    [0, "Clear sky"],
+    [1, "Mainly clear"],
+    [2, "Partly cloudy"],
+    [3, "Overcast"],
+    [45, "Fog"],
+    [48, "Fog"],
+    [51, "Drizzle"],
+    [57, "Freezing drizzle"],
+    [61, "Rain"],
+    [67, "Freezing rain"],
+    [71, "Snow"],
+    [77, "Snow grains"],
+    [80, "Rain showers"],
+    [86, "Snow showers"],
+    [95, "Thunderstorm"],
+    [97, "Thunderstorm"],
+    [96, "Thunderstorm with hail"],
+    [99, "Thunderstorm with hail"],
   ])("code %i -> %s", (code, label) => {
     expect(describeCondition(code).label).toBe(label);
   });
