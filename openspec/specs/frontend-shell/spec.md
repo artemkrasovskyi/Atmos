@@ -13,15 +13,22 @@ The application SHALL display its Overview shell without authentication or weath
 - **THEN** all three regions render, and neither a login gate nor fictitious weather values appear.
 
 ### Requirement: FFE-SHELL-002 — Route-aware navigation
-The left navigation SHALL identify Atmos, expose Overview, identify Historical Analytics as a future section, and visibly distinguish the active available route. Available navigation SHALL preserve the SPA session.
+The left navigation SHALL identify Atmos, expose Overview and Historical Analytics as available guest routes, and visibly distinguish the active available route. Available navigation SHALL preserve the SPA session. Historical Analytics SHALL use the existing guest shell.
 
 #### Scenario: Navigate to Overview
+
+Acceptance criterion: HAF-FE-AC-025.
+
 - **WHEN** the user activates Overview from another available route
 - **THEN** Overview becomes active without a full document reload.
 
 #### Scenario: Future section
-- **WHEN** the user views or activates the Historical Analytics marker
-- **THEN** it is clear that the section is unavailable, and the application does not display a fabricated analytics page.
+
+Acceptance criterion: HAF-FE-AC-026. The existing scenario name identifies the former unavailable section.
+
+- **WHEN** a guest activates Historical Analytics by pointer or keyboard with expanded or collapsed navigation
+- **THEN** the analytics workspace opens without a full document reload or a sign-in requirement, and the navigation identifies Historical Analytics as the current page.
+- **AND** returning to Overview uses its existing active-city context and map recenter behavior.
 
 ### Requirement: FFE-SHELL-003 — Collapsible navigation
 The sidebar SHALL support expanded and collapsed states. Its navigation and toggle SHALL remain understandable and keyboard accessible in both states; changing state SHALL preserve the current route and usable layout.
