@@ -131,6 +131,63 @@ test.describe("public access and session lifecycle (AF-FE-AC-001, 002, 012–016
   });
 });
 
+test.describe("collapsed rail error visibility (AF-FE-AC-014, 016; VER-001/002)", () => {
+  /** Actually rendered: visible, non-empty box, inside the viewport and not clipped by the 80px rail. */
+  async function expectActuallyVisible(page: Page, testId: string, text: RegExp) {
+    const el = page.getByTestId(testId);
+    await expect(el).toBeVisible();
+    if (CAPTURE_DIR) {
+      mkdirSync(CAPTURE_DIR, { recursive: true });
+      await page.screenshot({ path: `${CAPTURE_DIR}/desktop-1440x1000-collapsed-${testId}.png` });
+    }
+    await expect(el).toHaveText(text);
+    const box = await el.boundingBox();
+    expect(box && box.width > 0 && box.height > 0).toBe(true);
+    const rail = (await page.getByRole("navigation", { name: "Primary" }).boundingBox())!;
+    expect(box!.x).toBeGreaterThanOrEqual(rail.x);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(rail.x + rail.width + 0.5);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    expect(await el.evaluate((n) => n.scrollWidth <= n.clientWidth + 1)).toBe(true);
+  }
+
+  test("session lookup failure is visibly reported and retried in the collapsed rail", async ({ page }) => {
+    await mockApp(page);
+    await page.goto("/");
+    await page.getByRole("button", { name: "Collapse sidebar" }).click();
+    await queueOnLoad(page, "getSession", { outcome: "service-error" });
+    await page.reload();
+    await expectActuallyVisible(page, "account-session-error", /Session check failed/);
+    await expect(page.getByTestId("account-name")).toHaveCount(0);
+    await expect(page.getByRole("group", { name: "Current weather in Kyiv" })).toBeVisible();
+    await page.clock.fastForward(30_000);
+    expect((await callCounts(page)).getSession).toBe(1);
+    await account(page).getByRole("button", { name: "Retry session check" }).click();
+    await expect(page.getByTestId("account-session-error")).toHaveCount(0);
+    expect((await callCounts(page)).getSession).toBe(2);
+    await expect(account(page).getByRole("button", { name: "Sign in" })).toBeVisible();
+  });
+
+  test("sign-out failure is visibly reported and retried in the collapsed rail", async ({ page }) => {
+    await mockApp(page);
+    await page.goto("/");
+    await page.getByRole("button", { name: "Collapse sidebar" }).click();
+    await account(page).getByRole("button", { name: "Sign in" }).click();
+    await fillSignIn(page);
+    await submit(page, "Sign in").click();
+    await expect(page.getByTestId("account-initials")).toBeVisible();
+    await queue(page, "signOut", { outcome: "service-error" });
+    await account(page).getByRole("button", { name: "Sign out" }).click();
+    await expectActuallyVisible(page, "account-signout-error", /Sign out failed/);
+    await expect(page.getByTestId("account-initials")).toBeVisible();
+    expect(await marker(page)).not.toBeNull();
+    await account(page).getByRole("button", { name: "Sign out" }).click();
+    await expect(page.getByTestId("account-initials")).toHaveCount(0);
+    await expect(page.getByTestId("account-signout-error")).toHaveCount(0);
+    expect(await marker(page)).toBeNull();
+    expect((await callCounts(page)).signOut).toBe(2);
+  });
+});
+
 test.describe("dialogs and email forms (AF-FE-AC-003–009)", () => {
   test("modal navigation, keyboard focus and omissions; context is preserved", async ({ page }) => {
     await mockApp(page);

@@ -35,15 +35,26 @@ export function AccountArea({ collapsed }: { collapsed: boolean }) {
       )}
 
       {session.status === "error" && (
-        <div role="alert" className="flex flex-col gap-1 px-2 text-sm md:px-0">
-          <span className={cn("text-danger", label)}>Couldn't check your session.</span>
-          <Button variant="secondary" data-account-focus onClick={account.retrySession}>
-            <span className={label}>Retry</span>
-            {collapsed && (
-              <span aria-hidden className="hidden md:inline">
-                ↻
-              </span>
+        <div role="alert" className={cn("flex flex-col gap-1 px-2 text-sm md:px-0", collapsed && "md:items-center")}>
+          {/* Visible in every layout; the 80px rail uses a short wrapped message instead of hiding it. */}
+          <span data-testid="account-session-error" className="text-danger">
+            {collapsed ? (
+              <>
+                <span className="md:hidden">Couldn't check your session.</span>
+                <span className="hidden text-center text-[11px] leading-tight md:block">Session check failed</span>
+              </>
+            ) : (
+              "Couldn't check your session."
             )}
+          </span>
+          <Button
+            variant="secondary"
+            data-account-focus
+            aria-label="Retry session check"
+            className={cn(collapsed && "md:px-2 md:text-xs")}
+            onClick={account.retrySession}
+          >
+            Retry
           </Button>
         </div>
       )}
@@ -129,8 +140,22 @@ export function AccountArea({ collapsed }: { collapsed: boolean }) {
       )}
 
       {signOutFailed && (
-        <p role="alert" className="px-2 text-xs text-danger md:px-0">
-          <span className={label}>Couldn't sign you out. Please try again.</span>
+        <p
+          role="alert"
+          data-testid="account-signout-error"
+          className={cn(
+            "px-2 text-xs text-danger md:px-0",
+            collapsed && "md:text-center md:text-[11px] md:leading-tight",
+          )}
+        >
+          {collapsed ? (
+            <>
+              <span className="md:hidden">Couldn't sign you out. Please try again.</span>
+              <span className="hidden md:inline">Sign out failed</span>
+            </>
+          ) : (
+            "Couldn't sign you out. Please try again."
+          )}
         </p>
       )}
 
