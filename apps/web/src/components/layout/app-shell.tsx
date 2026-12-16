@@ -4,6 +4,9 @@ import { cn } from "../../lib/cn";
 import { useSidebarStore } from "../../store/sidebar";
 import { IconButton } from "../ui/icon-button";
 import { Tooltip, TooltipProvider } from "../ui/tooltip";
+import { AccountProvider } from "../../features/auth/account-context";
+import { AccountArea } from "../../features/auth/account-area";
+import { AuthDialog } from "../../features/auth/auth-dialog";
 import { WeatherConfirmationProvider } from "../../features/weather/weather-confirmation";
 
 const itemClass =
@@ -83,6 +86,7 @@ function Sidebar() {
           </Tooltip>
         </li>
       </ul>
+      <AccountArea collapsed={collapsed} />
     </nav>
   );
 }
@@ -90,15 +94,18 @@ function Sidebar() {
 export function AppShell() {
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="flex min-h-dvh flex-col md:h-dvh md:flex-row">
-        <Sidebar />
-        {/* Pages own their padding and (at lg) their scroll regions, e.g. Overview's widgets column. */}
-        <main className="min-h-0 min-w-0 flex-1 lg:overflow-hidden">
-          <WeatherConfirmationProvider>
-            <Outlet />
-          </WeatherConfirmationProvider>
-        </main>
-      </div>
+      <AccountProvider>
+        <div className="flex min-h-dvh flex-col md:h-dvh md:flex-row">
+          <Sidebar />
+          {/* Pages own their padding and (at lg) their scroll regions, e.g. Overview's widgets column. */}
+          <main className="min-h-0 min-w-0 flex-1 lg:overflow-hidden">
+            <WeatherConfirmationProvider>
+              <Outlet />
+            </WeatherConfirmationProvider>
+          </main>
+        </div>
+        <AuthDialog />
+      </AccountProvider>
     </TooltipProvider>
   );
 }

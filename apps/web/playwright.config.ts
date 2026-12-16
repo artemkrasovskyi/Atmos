@@ -12,7 +12,7 @@ const baseURL = process.env.E2E_BASE_URL ?? (live || standard ? "http://localhos
 
 export default defineConfig({
   testDir: "./e2e",
-  testMatch: live ? "live.spec.ts" : standard ? "standard-build.spec.ts" : ["overview.spec.ts", "analytics.spec.ts"],
+  testMatch: live ? "live.spec.ts" : standard ? "standard-build.spec.ts" : ["overview.spec.ts", "analytics.spec.ts", "authentication.spec.ts"],
   fullyParallel: false,
   workers: 1,
   retries: 0,

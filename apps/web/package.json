@@ -7,7 +7,7 @@
     "build": "tsc -p tsconfig.json --noEmit && vite build",
     "dev": "vite",
     "preview": "vite preview",
-    "build:e2e": "vite build --mode e2e --outDir dist/e2e",
+    "build:e2e": "VITE_AUTH_MOCK_ENABLED=1 vite build --mode e2e --outDir dist/e2e",
     "preview:e2e": "vite preview --outDir dist/e2e --port 4174 --strictPort",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",

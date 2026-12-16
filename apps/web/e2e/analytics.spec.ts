@@ -135,7 +135,9 @@ test.describe("route, shell and layout (REQ-001, FFE-SHELL-002)", () => {
     await expect(page.getByRole("heading", { name: "Historical Analytics" })).toBeVisible();
     await expect(results(page)).toBeVisible();
     await expect(page.getByRole("link", { name: /Historical Analytics/ })).toHaveAttribute("aria-current", "page");
-    await expect(page.getByText(/sign in|log in/i)).toHaveCount(0);
+    // Guests are never gated: account entry exists in the fixture profile, but no dialog or login wall.
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByText(/log in/i)).toHaveCount(0);
     // Default Kyiv target is shown, not confirmed: no Weather request, nothing persisted.
     await expect(page.getByTestId("history-city")).toHaveText(/Kyiv/);
     expect(calls.weather).toEqual([]);
