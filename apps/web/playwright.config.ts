@@ -1,18 +1,22 @@
 import { defineConfig } from "@playwright/test";
 
-// Fixture mode: the production build is served by `vite preview`; every /api call is intercepted
-// by the tests. Live mode (real NestJS + Mapbox) is a separate run: E2E_LIVE=1 with
-// E2E_BASE_URL pointing at a deployment whose /api reaches the running Backend.
+// Fixture mode serves the dedicated test build (`vite build --mode e2e`, which alone contains the
+// history fixture control entry) with `vite preview`; every /api call is intercepted by the tests.
+// The standard build is smoke-tested separately and has no fixture controls. Live mode (real
+// NestJS + Mapbox) is a separate run: E2E_LIVE=1 with E2E_BASE_URL pointing at a deployment whose
+// /api reaches the running Backend.
 const live = process.env.E2E_LIVE === "1";
-const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:4173";
+// Standard-build smoke: the normal production build must open both routes without fixture controls.
+const standard = process.env.E2E_STANDARD === "1";
+const baseURL = process.env.E2E_BASE_URL ?? (live || standard ? "http://localhost:4173" : "http://localhost:4174");
 
 export default defineConfig({
   testDir: "./e2e",
-  testMatch: live ? "live.spec.ts" : "overview.spec.ts",
+  testMatch: live ? "live.spec.ts" : standard ? "standard-build.spec.ts" : ["overview.spec.ts", "analytics.spec.ts"],
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  reporter: [["list"], ["json", { outputFile: "e2e/results.json" }]],
+  reporter: [["list"], ["json", { outputFile: process.env.E2E_RESULTS_FILE ?? "e2e/results.json" }]],
   use: {
     baseURL,
     viewport: { width: 1440, height: 1000 },
@@ -23,5 +27,12 @@ export default defineConfig({
   webServer:
     live || process.env.E2E_BASE_URL
       ? undefined
-      : { command: "pnpm exec vite preview --port 4173 --strictPort", url: baseURL, reuseExistingServer: true },
+      : standard
+        ? { command: "pnpm exec vite preview --port 4173 --strictPort", url: baseURL, reuseExistingServer: false }
+        : {
+            command: "pnpm run build:e2e && pnpm run preview:e2e",
+            url: baseURL,
+            reuseExistingServer: true,
+            timeout: 180_000,
+          },
 });

@@ -1,0 +1,149 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { RouterProvider, createMemoryHistory } from "@tanstack/react-router";
+import { createAppRouter } from "../../router";
+import { createQueryClient } from "../../query/client";
+import { getApiClient } from "../../api/client";
+import { useLocationStore } from "../../store/location";
+import { installWeatherAdapter, mkLocation, mkWeather, type WeatherCall } from "../../test-utils/weather";
+
+let calls: WeatherCall[];
+const A = mkLocation(1, "Alpha");
+const B = mkLocation(2, "Bravo");
+const C = mkLocation(3, "Charlie");
+
+beforeEach(() => {
+  calls = installWeatherAdapter(getApiClient());
+  useLocationStore.setState({ activeLocation: undefined, pendingCandidate: undefined, generation: 0 });
+});
+
+const mountAt = (path: string) => {
+  const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+  return router;
+};
+/** A remembered city: in the store and in storage, as after a previous confirmation. */
+const saved = (l: ReturnType<typeof mkLocation>) => {
+  localStorage.setItem("atmos.activeLocation", JSON.stringify({ v: 1, location: l }));
+  useLocationStore.setState({ activeLocation: l });
+};
+const ids = () => calls.map((c) => c.id);
+const select = (l: ReturnType<typeof mkLocation>) => act(async () => useLocationStore.getState().selectCandidate(l));
+const resolve = (id: number, loc = mkLocation(id, "x"), idx = -1) =>
+  act(async () =>
+    calls
+      .filter((c) => c.id === id)
+      .at(idx)!
+      .resolve(mkWeather(loc)),
+  );
+const stored = () => JSON.parse(localStorage.getItem("atmos.activeLocation") ?? "null")?.location?.id ?? null;
+const heading = () => screen.findByRole("heading", { name: "Historical Analytics" });
+
+describe("Weather confirmation from Historical Analytics (FFE-SHELL-002, HAF-FE-REQ-002)", () => {
+  it("confirms and persists a candidate selected on the analytics route", async () => {
+    saved(A);
+    mountAt("/analytics");
+    await heading();
+    expect(calls).toHaveLength(0); // saved city needs no Weather request here
+    await select(B);
+    await waitFor(() => expect(ids()).toEqual([2]));
+    expect(useLocationStore.getState().activeLocation?.id).toBe(1);
+    expect(stored()).toBe(1);
+    expect(await screen.findByText(/Confirming Weather for/)).toBeTruthy();
+    await resolve(2, B);
+    await waitFor(() => expect(useLocationStore.getState().activeLocation?.id).toBe(2));
+    expect(stored()).toBe(2);
+    expect(useLocationStore.getState().pendingCandidate).toBeUndefined();
+  });
+
+  it("does not commit a response for a different city", async () => {
+    saved(A);
+    mountAt("/analytics");
+    await heading();
+    await select(B);
+    await waitFor(() => expect(ids()).toEqual([2]));
+    await act(async () => calls[0].resolve(mkWeather(C)));
+    await waitFor(() => expect(screen.getByTestId("weather-notice")).toBeTruthy());
+    expect(useLocationStore.getState().activeLocation?.id).toBe(1);
+    expect(useLocationStore.getState().pendingCandidate?.id).toBe(2);
+    expect(stored()).toBe(1);
+  });
+
+  it("keeps the saved city on failure and retries the still-current candidate", async () => {
+    saved(A);
+    mountAt("/analytics");
+    await heading();
+    await select(B);
+    await waitFor(() => expect(ids()).toEqual([2]));
+    const generation = useLocationStore.getState().generation;
+    await act(async () => calls[0].network());
+    expect(await screen.findByText(/could not be confirmed/)).toBeTruthy();
+    expect(useLocationStore.getState().activeLocation?.id).toBe(1);
+    expect(stored()).toBe(1);
+    await userEvent.click(screen.getByRole("button", { name: "Retry Weather" }));
+    await waitFor(() => expect(ids()).toEqual([2, 2]));
+    expect(useLocationStore.getState().generation).toBe(generation);
+    await resolve(2, B);
+    await waitFor(() => expect(stored()).toBe(2));
+  });
+
+  it("opens with the saved city or the Kyiv default without confirming anything", async () => {
+    mountAt("/analytics");
+    await heading();
+    expect(screen.getByTestId("history-city").textContent).toMatch(/Kyiv/);
+    expect(screen.getByTestId("history-city-status").textContent).toMatch(/Default location/);
+    expect(calls).toHaveLength(0);
+    expect(useLocationStore.getState().activeLocation).toBeUndefined();
+    expect(stored()).toBeNull();
+  });
+
+  it("never lets an obsolete generation commit", async () => {
+    saved(A);
+    mountAt("/analytics");
+    await heading();
+    await select(B);
+    await waitFor(() => expect(ids()).toEqual([2]));
+    await select(C);
+    await waitFor(() => expect(ids()).toEqual([2, 3]));
+    await resolve(2, B); // the older candidate completes late
+    expect(useLocationStore.getState().activeLocation?.id).toBe(1);
+    expect(stored()).toBe(1);
+    await resolve(3, C);
+    await waitFor(() => expect(stored()).toBe(3));
+    expect(useLocationStore.getState().activeLocation?.id).toBe(3);
+  });
+});
+
+describe("single request ownership through navigation", () => {
+  it("keeps one in-flight confirmation for a candidate when moving analytics -> Overview -> analytics", async () => {
+    saved(A);
+    const router = mountAt("/analytics");
+    await heading();
+    await select(B);
+    await waitFor(() => expect(ids()).toEqual([2]));
+    await act(async () => void router.navigate({ to: "/" }));
+    expect(await screen.findByRole("heading", { name: "Overview" })).toBeTruthy();
+    await waitFor(() => expect(ids().filter((i) => i === 1)).toHaveLength(1)); // Overview loads the active city
+    expect(ids().filter((i) => i === 2)).toHaveLength(1);
+    await act(async () => void router.navigate({ to: "/analytics" }));
+    await heading();
+    expect(ids().filter((i) => i === 2)).toHaveLength(1);
+    await resolve(2, B);
+    await waitFor(() => expect(stored()).toBe(2));
+    expect(ids().filter((i) => i === 2)).toHaveLength(1);
+  });
+
+  it("commits a candidate selected on analytics while Overview is showing, and keeps Overview's first-visit Kyiv confirmation", async () => {
+    mountAt("/");
+    await screen.findByRole("heading", { name: "Overview" });
+    await waitFor(() => expect(ids()).toEqual([703448])); // Overview confirms the initial default
+    await resolve(703448, mkLocation(703448, "Kyiv"));
+    await waitFor(() => expect(stored()).toBe(703448));
+  });
+});

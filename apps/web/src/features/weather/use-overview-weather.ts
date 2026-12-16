@@ -1,29 +1,17 @@
-import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { DEFAULT_LOCATION, useLocationStore } from "../../store/location";
+import { useLocationStore } from "../../store/location";
 import { weatherQueryOptions } from "../../query/weather";
+import { useWeatherConfirmation } from "./weather-confirmation";
 
 /**
- * Coordinates the active city's weather with the pending candidate. A candidate (or Kyiv on a
- * first visit) becomes active only after its own valid weather succeeds for the current
- * selection generation.
+ * Overview's view of weather: the active city's own query plus the shared confirmation target.
+ * Confirmation itself (candidate or first-visit Kyiv becoming active) lives in
+ * `WeatherConfirmationProvider`, shared with Historical Analytics.
  */
 export function useOverviewWeather() {
   const active = useLocationStore((s) => s.activeLocation);
-  const pending = useLocationStore((s) => s.pendingCandidate);
-  const generation = useLocationStore((s) => s.generation);
-  const confirmLocation = useLocationStore((s) => s.confirmLocation);
-
-  const target = pending ?? (active ? undefined : DEFAULT_LOCATION);
+  const { target, targetQuery } = useWeatherConfirmation();
   const activeQuery = useQuery(weatherQueryOptions(active?.id));
-  const targetQuery = useQuery(weatherQueryOptions(target?.id));
-
-  const { isSuccess, isFetching, data } = targetQuery;
-  useEffect(() => {
-    if (target && isSuccess && !isFetching && data?.location.id === target.id) {
-      confirmLocation(data.location, generation);
-    }
-  }, [target, isSuccess, isFetching, data, generation, confirmLocation]);
 
   return {
     active,

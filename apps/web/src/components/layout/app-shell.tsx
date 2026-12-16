@@ -4,6 +4,7 @@ import { cn } from "../../lib/cn";
 import { useSidebarStore } from "../../store/sidebar";
 import { IconButton } from "../ui/icon-button";
 import { Tooltip, TooltipProvider } from "../ui/tooltip";
+import { WeatherConfirmationProvider } from "../../features/weather/weather-confirmation";
 
 const itemClass =
   "flex h-10 items-center gap-2 rounded-control px-2 md:gap-3 md:px-3 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-fg";
@@ -54,6 +55,7 @@ function Sidebar() {
           <Tooltip label="Overview">
             <Link
               to="/"
+              activeOptions={{ exact: true }}
               className={cn(
                 itemClass,
                 collapsed && collapsedItem,
@@ -66,27 +68,18 @@ function Sidebar() {
           </Tooltip>
         </li>
         <li>
-          <Tooltip label="Historical Analytics (coming soon)">
-            <button
-              type="button"
-              aria-disabled="true"
+          <Tooltip label="Historical Analytics">
+            <Link
+              to="/analytics"
               className={cn(
                 itemClass,
-                collapsed ? collapsedItem : "w-full",
-                "cursor-not-allowed opacity-60 hover:bg-transparent hover:text-muted",
+                collapsed && collapsedItem,
+                "[&[aria-current=page]]:bg-surface-2 [&[aria-current=page]]:text-fg",
               )}
             >
               <BarChart3 aria-hidden className="size-5 shrink-0" />
               <span className={label}>Historical Analytics</span>
-              <span
-                className={cn(
-                  "ml-auto hidden rounded bg-border px-1.5 text-[10px] uppercase md:inline",
-                  collapsed && "md:sr-only",
-                )}
-              >
-                Soon
-              </span>
-            </button>
+            </Link>
           </Tooltip>
         </li>
       </ul>
@@ -101,7 +94,9 @@ export function AppShell() {
         <Sidebar />
         {/* Pages own their padding and (at lg) their scroll regions, e.g. Overview's widgets column. */}
         <main className="min-h-0 min-w-0 flex-1 lg:overflow-hidden">
-          <Outlet />
+          <WeatherConfirmationProvider>
+            <Outlet />
+          </WeatherConfirmationProvider>
         </main>
       </div>
     </TooltipProvider>

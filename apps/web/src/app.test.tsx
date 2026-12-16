@@ -41,14 +41,18 @@ describe("Overview shell", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("marks Overview active and Historical Analytics unavailable", async () => {
-    renderApp();
+  it("marks Overview active and opens Historical Analytics as a guest route", async () => {
+    const { router } = renderApp();
     const overview = await screen.findByRole("link", { name: "Overview" });
     expect(overview.getAttribute("aria-current")).toBe("page");
-    const analytics = screen.getByRole("button", { name: /Historical Analytics/ });
-    expect(analytics.getAttribute("aria-disabled")).toBe("true");
+    const analytics = screen.getByRole("link", { name: /Historical Analytics/ });
+    expect(analytics.getAttribute("aria-current")).toBeNull();
     await userEvent.click(analytics);
-    expect(screen.getByRole("heading", { name: "Overview" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Historical Analytics" })).toBeTruthy();
+    expect(router.state.location.pathname).toBe("/analytics");
+    expect(screen.getByRole("link", { name: /Historical Analytics/ }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "Overview" }).getAttribute("aria-current")).toBeNull();
+    expect(screen.queryByText(/log in|sign in/i)).toBeNull();
   });
 
   it("shows an unknown-route state with a working Overview link", async () => {
