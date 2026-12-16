@@ -836,6 +836,45 @@ test.describe("review regressions (F1, F4, F5, F6) and map return", () => {
     );
   });
 
+  for (const [name, searchZone] of [
+    ["same time zone", "Europe/Kyiv"],
+    ["Weather canonicalizes the time zone", "Europe/Kiev"],
+  ] as const) {
+    test(`F9: labels follow the canonical Weather identity after commit (${name})`, async ({ page }) => {
+      const hold = gate<void>();
+      await mockApi(page, {
+        search: (_q, route) =>
+          route.fulfill({ json: { locations: [{ ...kyiv, city: "Kiev", timeZone: searchZone }] } }),
+        weather: async (id, route) => {
+          if (id === "703448") await hold.promise;
+          return route.fulfill({ json: weatherFor(id) });
+        },
+      });
+      await controlHistory(page);
+      await seed(page, lviv);
+      await page.goto("/analytics");
+      const context = page.getByTestId("history-result-context");
+      await expect(context).toContainText("Lviv");
+      await search(page, "Kie");
+      await pick(page, /Kiev/);
+      await expect(page.getByTestId("history-city")).toContainText("Kiev"); // candidate shown as pending
+      await expect(context).toContainText("Lviv"); // old confirmed content until Weather matches
+      hold.release();
+      await expect(page.getByTestId("history-city-status")).toHaveText("Active location");
+      await expect(page.getByTestId("history-city")).toHaveText("Kyiv, Ukraine");
+      await expect(context).toContainText("Kyiv, Ukraine");
+      await expect(context).not.toContainText("Kiev");
+      await expect(page.getByTestId("history-results")).toHaveAttribute("data-city-id", "703448");
+      expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).location.city, KEY)).toBe("Kyiv");
+      await page.getByRole("link", { name: "Overview" }).click();
+      await expect(page.getByRole("group", { name: "Current weather in Kyiv" })).toBeVisible();
+      await page.getByRole("link", { name: /Historical Analytics/ }).click();
+      await expect(context).toContainText("Kyiv, Ukraine");
+      await expect(context).not.toContainText("Kiev");
+      await expect(page.getByTestId("history-city")).toHaveText("Kyiv, Ukraine");
+    });
+  }
+
   test("F6: the default-location status is fully readable at 320 px", async ({ page }) => {
     await mockApi(page);
     await controlHistory(page);

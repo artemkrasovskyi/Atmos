@@ -48,7 +48,19 @@ export function useHistoryView() {
     if (current) record(current, datasetState(current) !== "empty");
   }, [current, record]);
   // Its own empty result stands alone; otherwise the last result with readings is retained.
-  const shown = current ?? lastData ?? lastAny;
+  const picked = current ?? lastData ?? lastAny;
+  // Reuse is by identity (ID + time zone), but labels come from the canonical confirmed location:
+  // a result requested under Search metadata is not shown under a stale spelling after Weather
+  // commits. Results of other cities or zones are never renamed.
+  const shown = useMemo(
+    () =>
+      picked && picked.location.id === displayed.id && picked.location.timeZone === displayed.timeZone
+        ? picked.location === displayed
+          ? picked
+          : { ...picked, location: displayed }
+        : picked,
+    [picked, displayed],
+  );
 
   return {
     preset: preset as PresetId,
@@ -60,7 +72,7 @@ export function useHistoryView() {
     pending,
     shown,
     /** The shown result is for exactly the intended city and period. */
-    isCurrent: shown !== undefined && shown === current,
+    isCurrent: picked !== undefined && picked === current,
     loading: eligible && query.isFetching && !query.data,
     error: eligible && query.isError ? query.error : undefined,
     retryHistory: () => void query.refetch(),
