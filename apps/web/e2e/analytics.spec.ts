@@ -44,6 +44,15 @@ async function mockApi(
 ) {
   const calls: Calls = { weather: [], search: [], city: [], other: [] };
   await page.clock.install({ time: FIXED_NOW });
+  await page.route(/^https:\/\/api\.mapbox\.com\/styles\/v1\/mapbox\/dark-v11/, (route) =>
+    route.fulfill({
+      json: {
+        version: 8,
+        sources: {},
+        layers: [{ id: "background", type: "background", paint: { "background-color": "#333" } }],
+      },
+    }),
+  );
   await page.route("**/api/**", async (route) => {
     const url = new URL(route.request().url());
     const id = url.searchParams.get("id") ?? "";
@@ -62,7 +71,9 @@ async function mockApi(
     }
     if (url.pathname.endsWith("/weather/city")) {
       calls.city.push(id);
-      return route.fulfill({ json: { ...kyivCity, latitude: 50, longitude: 30 } });
+      return route.fulfill({
+        json: { ...kyivCity, ...(known.find((l) => String(l.id) === id) ?? {}), latitude: 49.84, longitude: 24.03 },
+      });
     }
     calls.other.push(url.pathname);
     return route.fulfill({ status: 404, json: {} });
@@ -689,6 +700,152 @@ test.describe("request policy and isolation (REQ-008, REQ-009)", () => {
     await expect(page.getByTestId("synthetic-label")).toContainText("Synthetic demo data");
     expect(calls.other).toEqual([]);
     expect(calls.weather).toEqual(["702550"]);
+  });
+});
+
+test.describe("review regressions (F1, F4, F5, F6) and map return", () => {
+  test("F1: a trailing-slash URL confirms the selected city", async ({ page }) => {
+    const calls = await mockApi(page);
+    await controlHistory(page);
+    await seed(page, kyiv);
+    await page.goto("/analytics/");
+    await expect(results(page)).toBeVisible();
+    await search(page, "Lviv");
+    await pick(page, /Lviv/);
+    await expect(results(page)).toHaveAttribute("data-city-id", "702550");
+    expect(calls.weather).toEqual(["702550"]);
+    expect(await stored(page)).toBe(702550);
+  });
+
+  test("F2: explicit Kyiv with a Weather 503 shows a scoped Retry and persists nothing", async ({ page }) => {
+    let fail = true;
+    const calls = await mockApi(page, {
+      weather: (id, route) =>
+        fail ? route.fulfill({ status: 503, json: {} }) : route.fulfill({ json: weatherFor(id) }),
+    });
+    await controlHistory(page);
+    await page.goto("/analytics");
+    await expect(results(page)).toBeVisible();
+    await page.getByRole("combobox", { name: "Search city" }).fill("Kyiv");
+    await page.clock.fastForward(400);
+    await page.route("**/api/weather/cities*", (r) => r.fulfill({ json: { locations: [kyiv] } }));
+    await page.getByRole("combobox", { name: "Search city" }).fill("Kyi");
+    await page.clock.fastForward(400);
+    await pick(page, /Kyiv/);
+    await expect(page.getByTestId("weather-notice")).toContainText("could not be confirmed");
+    expect(await stored(page)).toBeNull();
+    fail = false;
+    await page.getByRole("button", { name: "Retry Weather" }).click();
+    await expect.poll(() => stored(page)).toBe(703448);
+    expect(calls.weather).toEqual(["703448", "703448"]);
+  });
+
+  test("F3: leaving and returning during a pending Weather keeps the labelled prior history", async ({ page }) => {
+    const hold = gate<void>();
+    const calls = await mockApi(page, {
+      weather: async (id, route) => {
+        if (id === "702550") await hold.promise;
+        return route.fulfill({ json: weatherFor(id) });
+      },
+    });
+    await controlHistory(page);
+    await seed(page, kyiv);
+    await page.goto("/analytics");
+    await expect(results(page)).toHaveAttribute("data-city-id", "703448");
+    await search(page, "Lviv");
+    await pick(page, /Lviv/);
+    await expect(page.getByTestId("weather-notice")).toBeVisible();
+    await page.getByRole("link", { name: "Overview" }).click();
+    await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+    await page.getByRole("link", { name: /Historical Analytics/ }).click();
+    await expect(page.getByTestId("history-skeleton")).toHaveCount(0);
+    await expect(results(page)).toHaveAttribute("data-city-id", "703448");
+    await expect(page.getByTestId("retained-notice")).toContainText("Kyiv");
+    await expect(page.getByTestId("weather-notice")).toContainText("Lviv");
+    expect(calls.weather.filter((i) => i === "702550")).toHaveLength(1);
+    hold.release();
+    await expect(results(page)).toHaveAttribute("data-city-id", "702550");
+  });
+
+  test("F4: isolated observations in a long sparse series are visible before hover, gaps stay", async ({ page }) => {
+    await mockApi(page);
+    await controlHistory(page, () => ({ outcome: "ok", omit: { wind: "alternate" } }));
+    await page.goto("/analytics");
+    await preset(page, "Last 90 days").click();
+    await expect(results(page)).toHaveAttribute("data-preset", "90d");
+    const wind = page.getByTestId("chart-wind");
+    await expect(wind.getByTestId("chart-dot")).toHaveCount(45);
+    const rows = table(page, "Wind Speed").locator("tbody tr");
+    await expect(rows).toHaveCount(90);
+    await expect(rows.nth(0).locator("td").first()).toHaveText("Unavailable"); // gap preserved
+  });
+
+  test("F5: success -> empty -> error keeps the last readings under their true context", async ({ page }) => {
+    await mockApi(page);
+    await controlHistory(page, (r) =>
+      r.preset === "90d"
+        ? { outcome: "ok", empty: true }
+        : r.preset === "12m"
+          ? { outcome: "error" }
+          : { outcome: "ok" },
+    );
+    await page.goto("/analytics");
+    await expect(results(page)).toHaveAttribute("data-preset", "30d");
+    await preset(page, "Last 90 days").click();
+    await expect(page.getByTestId("history-empty")).toBeVisible();
+    await preset(page, "Last 12 months").click();
+    await expect(page.getByTestId("history-error")).toContainText("Last 12 months");
+    await expect(results(page)).toHaveAttribute("data-preset", "30d");
+    await expect(page.getByTestId("retained-notice")).toContainText("Last 30 days");
+    await expect(page.getByTestId("kpi-temperature")).toBeVisible();
+  });
+
+  test("F6: the default-location status is fully readable at 320 px", async ({ page }) => {
+    await mockApi(page);
+    await controlHistory(page);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/analytics");
+    await expect(results(page)).toBeVisible();
+    for (const id of ["history-city", "history-city-status"]) {
+      const clipped = await page
+        .getByTestId(id)
+        .evaluate((e) => e.scrollWidth > e.clientWidth + 1 || getComputedStyle(e).textOverflow === "ellipsis");
+      expect(clipped, id).toBe(false);
+    }
+    await expect(page.getByTestId("history-city-status")).toHaveText("Default location · Weather not confirmed");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+
+  test("Overview map marker is the confirmed city and recentres after returning from analytics", async ({ page }) => {
+    await mockApi(page);
+    await controlHistory(page);
+    await page.goto("/analytics");
+    await search(page, "Lviv");
+    await pick(page, /Lviv/);
+    await expect(results(page)).toHaveAttribute("data-city-id", "702550");
+    await page.getByRole("link", { name: "Overview" }).click();
+    const marker = page.getByRole("button", { name: "Lviv marker, show details" });
+    const canvas = page.locator(".mapboxgl-canvas");
+    await expect(marker).toBeVisible({ timeout: 8000 });
+    const centered = async () => {
+      const a = await marker.boundingBox();
+      const b = await canvas.boundingBox();
+      return a && b
+        ? Math.round(Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2))
+        : 999;
+    };
+    await expect.poll(centered).toBeLessThan(20);
+    const b = (await canvas.boundingBox())!;
+    await page.mouse.move(b.x + b.width * 0.55, b.y + b.height * 0.52);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width * 0.55 + 140, b.y + b.height * 0.52 + 65, { steps: 12 });
+    await page.mouse.up();
+    await expect.poll(centered).toBeGreaterThan(40);
+    await page.getByRole("link", { name: /Historical Analytics/ }).click();
+    await expect(results(page)).toBeVisible();
+    await page.getByRole("link", { name: "Overview" }).click();
+    await expect(marker).toBeVisible({ timeout: 8000 });
+    await expect.poll(centered).toBeLessThan(20);
   });
 });
 

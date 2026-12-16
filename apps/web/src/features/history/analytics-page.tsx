@@ -59,6 +59,7 @@ export function HistoricalAnalyticsPage() {
   const city = (l: Location) => baseLabel(l);
   const shown = v.shown;
   const state = shown ? datasetState(shown) : undefined;
+  const sameCity = v.pending?.id === v.displayed.id;
 
   return (
     <div className="flex min-h-full flex-col gap-4 p-4 lg:h-full lg:overflow-y-auto">
@@ -74,10 +75,10 @@ export function HistoricalAnalyticsPage() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,0.8fr)]">
         <FilterCard icon={<MapPin aria-hidden className="size-5" />} label="Location">
-          <p className="truncate text-sm font-medium" data-testid="history-city">
+          <p className="break-words text-sm font-medium" data-testid="history-city">
             {city(v.intent)}
           </p>
-          <p className="truncate text-xs text-muted" data-testid="history-city-status">
+          <p className="break-words text-xs text-muted" data-testid="history-city-status">
             {v.awaitingWeather
               ? "Selected · awaiting Weather confirmation"
               : v.isDefault
@@ -121,7 +122,8 @@ export function HistoricalAnalyticsPage() {
             <div className="flex flex-wrap items-center gap-3" role="alert">
               <span>
                 Weather for <strong className="text-fg">{city(v.pending)}</strong> could not be confirmed (
-                {weatherErrorText(v.weatherError)}). {city(v.displayed)} stays active.
+                {weatherErrorText(v.weatherError)}).
+                {sameCity ? "" : ` ${city(v.displayed)} stays ${v.isDefault ? "the default" : "active"}.`}
               </span>
               <Button variant="secondary" onClick={v.retryWeather}>
                 Retry Weather
@@ -129,8 +131,8 @@ export function HistoricalAnalyticsPage() {
             </div>
           ) : (
             <span>
-              Confirming Weather for <strong className="text-fg">{city(v.pending)}</strong>… {city(v.displayed)} stays
-              active until then.
+              Confirming Weather for <strong className="text-fg">{city(v.pending)}</strong>…
+              {sameCity ? "" : ` ${city(v.displayed)} stays ${v.isDefault ? "the default" : "active"} until then.`}
             </span>
           )}
         </div>

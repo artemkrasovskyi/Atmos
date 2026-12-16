@@ -6,7 +6,8 @@ import { RouterProvider, createMemoryHistory } from "@tanstack/react-router";
 import { createAppRouter } from "../../router";
 import { createQueryClient } from "../../query/client";
 import { getApiClient } from "../../api/client";
-import { useLocationStore } from "../../store/location";
+import { DEFAULT_LOCATION, useLocationStore } from "../../store/location";
+import { useHistoryShownStore } from "../../store/history-shown";
 import { installWeatherAdapter, mkLocation, mkWeather, type WeatherCall } from "../../test-utils/weather";
 
 let calls: WeatherCall[];
@@ -17,6 +18,7 @@ const C = mkLocation(3, "Charlie");
 beforeEach(() => {
   calls = installWeatherAdapter(getApiClient());
   useLocationStore.setState({ activeLocation: undefined, pendingCandidate: undefined, generation: 0 });
+  useHistoryShownStore.setState({ data: undefined, any: undefined });
 });
 
 const mountAt = (path: string) => {
@@ -120,6 +122,65 @@ describe("Weather confirmation from Historical Analytics (FFE-SHELL-002, HAF-FE-
   });
 });
 
+describe("review regressions (F1, F2, F3)", () => {
+  it("F1: /analytics/ with a trailing slash confirms a candidate or shows a retryable error", async () => {
+    saved(A);
+    mountAt("/analytics/");
+    await heading();
+    await select(B);
+    await waitFor(() => expect(ids()).toEqual([2]));
+    await act(async () => calls[0].network());
+    expect(await screen.findByRole("button", { name: "Retry Weather" })).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Retry Weather" }));
+    await waitFor(() => expect(ids()).toEqual([2, 2]));
+    await resolve(2, B);
+    await waitFor(() => expect(stored()).toBe(2));
+  });
+
+  it("F2: an explicit Kyiv selection with no active city shows Weather failure and Retry, and persists nothing", async () => {
+    mountAt("/analytics");
+    await heading();
+    await select(DEFAULT_LOCATION);
+    await waitFor(() => expect(ids()).toEqual([703448]));
+    await act(async () => calls[0].fail(503));
+    expect(await screen.findByRole("button", { name: "Retry Weather" })).toBeTruthy();
+    expect(stored()).toBeNull();
+    expect(useLocationStore.getState().activeLocation).toBeUndefined();
+    await userEvent.click(screen.getByRole("button", { name: "Retry Weather" }));
+    await waitFor(() => expect(ids()).toEqual([703448, 703448]));
+    await resolve(703448, DEFAULT_LOCATION);
+    await waitFor(() => expect(stored()).toBe(703448));
+  });
+
+  it("F2: re-selecting the active city also surfaces a Weather failure", async () => {
+    saved(A);
+    mountAt("/analytics");
+    await heading();
+    await select(A);
+    await waitFor(() => expect(ids()).toEqual([1]));
+    await act(async () => calls[0].network());
+    expect(await screen.findByRole("button", { name: "Retry Weather" })).toBeTruthy();
+  });
+
+  it("F3: returning to Analytics while a candidate awaits Weather keeps the prior labelled history", async () => {
+    saved(A);
+    const router = mountAt("/analytics");
+    await waitFor(() => expect(screen.getByTestId("history-results").getAttribute("data-city-id")).toBe("1"));
+    await select(B);
+    await waitFor(() => expect(ids()).toEqual([2]));
+    await act(async () => void router.navigate({ to: "/" }));
+    expect(await screen.findByRole("heading", { name: "Overview" })).toBeTruthy();
+    await act(async () => void router.navigate({ to: "/analytics" }));
+    await heading();
+    expect(screen.queryByTestId("history-skeleton")).toBeNull();
+    expect(screen.getByTestId("history-results").getAttribute("data-city-id")).toBe("1");
+    expect(screen.getByTestId("retained-notice").textContent).toMatch(/Alpha/);
+    expect(screen.getByTestId("weather-notice").textContent).toMatch(/Bravo/);
+    expect(ids().filter((i) => i === 2)).toHaveLength(1);
+    expect(stored()).toBe(1);
+  });
+});
+
 describe("single request ownership through navigation", () => {
   it("keeps one in-flight confirmation for a candidate when moving analytics -> Overview -> analytics", async () => {
     saved(A);
@@ -139,7 +200,7 @@ describe("single request ownership through navigation", () => {
     expect(ids().filter((i) => i === 2)).toHaveLength(1);
   });
 
-  it("commits a candidate selected on analytics while Overview is showing, and keeps Overview's first-visit Kyiv confirmation", async () => {
+  it("Overview still confirms the first-visit Kyiv default", async () => {
     mountAt("/");
     await screen.findByRole("heading", { name: "Overview" });
     await waitFor(() => expect(ids()).toEqual([703448])); // Overview confirms the initial default

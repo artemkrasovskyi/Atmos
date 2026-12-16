@@ -1,10 +1,24 @@
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useId } from "react";
+import {
+  Area,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ComposedChart,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { Panel } from "../../components/ui/panel";
 import { CHARTS, chartRows, chartSubtitle, type ChartDef, type ChartRow } from "./chart-model";
 import { coverageText, formatValue, isPartial, UNAVAILABLE, UNITS } from "./format";
 import type { HistoryDataset } from "./types";
 
 const COLORS = { max: "#f0a060", mean: "#a9d4ff", min: "#5b8fe0", value: "#6aa5ff" };
+// Humidity has its own colour role in the approved frame; wind keeps a light blue.
+const VALUE_COLOR = { precipitation: "#6aa5ff", wind: "#7cc4ff", humidity: "#9a86f2", temperature: "#6aa5ff" } as const;
 const GRID = "#243350";
 const TICK = { fill: "#9aa8c2", fontSize: 11 };
 
@@ -30,6 +44,32 @@ const seriesFor = (chart: ChartDef): SeriesLine[] =>
                 : "Precipitation total",
         },
       ];
+
+/** Dot for a point of a long series: always for ≤31 buckets, otherwise only isolated observations (gap on both sides). */
+function dotRenderer(rows: ChartRow[], key: "max" | "mean" | "min" | "value", color: string) {
+  const all = rows.length <= 31;
+  return function Dot(props: { cx?: number; cy?: number; index?: number }) {
+    const { cx, cy, index = 0 } = props;
+    const at = (i: number) => rows[i]?.[key] ?? null;
+    const visible = at(index) !== null && (all || (at(index - 1) === null && at(index + 1) === null));
+    if (!visible || cx === undefined || cy === undefined || Number.isNaN(cx)) return <g key={index} />;
+    return (
+      <circle
+        className="recharts-line-dot"
+        key={index}
+        cx={cx}
+        cy={cy}
+        r={all ? 2 : 3}
+        fill={color}
+        stroke="none"
+        data-testid="chart-dot"
+      />
+    );
+  };
+}
+
+const lineColor = (chart: ChartDef, key: "max" | "mean" | "min" | "value") =>
+  key === "value" ? VALUE_COLOR[chart.id] : COLORS[key];
 
 function coverageFor(chart: ChartDef, row: ChartRow) {
   const m = row.bucket.measures;
@@ -59,7 +99,7 @@ function ChartTooltip({
     <div className="rounded-control border border-border bg-bg p-3 text-xs shadow-xl" data-testid="chart-tooltip">
       <p className="mb-1 text-muted">{row.title}</p>
       {seriesFor(chart).map((s) => (
-        <p key={s.key} style={{ color: COLORS[s.key] }}>
+        <p key={s.key} style={{ color: lineColor(chart, s.key) }}>
           {s.name}: {formatValue(chart.measure, row[s.key])}
           {chart.id === "precipitation" && partial && row[s.key] !== null ? " (subtotal)" : ""}
         </p>
@@ -109,6 +149,7 @@ function DataTable({ chart, rows }: { chart: ChartDef; rows: ChartRow[] }) {
 }
 
 function HistoryChart({ chart, dataset }: { chart: ChartDef; dataset: HistoryDataset }) {
+  const gid = useId().replace(/:/g, "");
   const rows = chartRows(dataset, chart);
   const series = seriesFor(chart);
   const unit = UNITS[chart.measure];
@@ -121,7 +162,7 @@ function HistoryChart({ chart, dataset }: { chart: ChartDef; dataset: HistoryDat
   );
   const axes = (
     <>
-      <CartesianGrid stroke={GRID} strokeDasharray="3 3" vertical={false} />
+      <CartesianGrid stroke={GRID} strokeDasharray="3 3" />
       <XAxis
         dataKey="axis"
         tick={TICK}
@@ -157,34 +198,61 @@ function HistoryChart({ chart, dataset }: { chart: ChartDef; dataset: HistoryDat
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             {chart.kind === "bar" ? (
               <BarChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                <defs>
+                  <linearGradient id={`${gid}-bar`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#7bb6ff" />
+                    <stop offset="100%" stopColor="#3d6aa8" />
+                  </linearGradient>
+                </defs>
                 {axes}
                 {tooltip}
                 <Bar
                   dataKey="value"
                   name="Precipitation total"
-                  fill={COLORS.value}
+                  fill={`url(#${gid}-bar)`}
                   radius={[3, 3, 0, 0]}
                   isAnimationActive={false}
                 />
               </BarChart>
             ) : (
-              <LineChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+              <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                <defs>
+                  {series.map((s) => (
+                    <linearGradient key={s.key} id={`${gid}-${s.key}`} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={lineColor(chart, s.key)} stopOpacity={0.35} />
+                      <stop offset="100%" stopColor={lineColor(chart, s.key)} stopOpacity={0} />
+                    </linearGradient>
+                  ))}
+                </defs>
                 {axes}
                 {tooltip}
+                {series.map((s) => (
+                  <Area
+                    key={`${s.key}-area`}
+                    dataKey={s.key}
+                    stroke="none"
+                    fill={`url(#${gid}-${s.key})`}
+                    connectNulls={false}
+                    isAnimationActive={false}
+                    activeDot={false}
+                    legendType="none"
+                    tooltipType="none"
+                  />
+                ))}
                 {series.map((s) => (
                   <Line
                     key={s.key}
                     dataKey={s.key}
                     name={s.name}
-                    stroke={COLORS[s.key]}
+                    stroke={lineColor(chart, s.key)}
                     strokeWidth={2}
-                    dot={rows.length <= 31 ? { r: 2 } : false}
+                    dot={dotRenderer(rows, s.key, lineColor(chart, s.key))}
                     activeDot={{ r: 5 }}
                     connectNulls={false}
                     isAnimationActive={false}
                   />
                 ))}
-              </LineChart>
+              </ComposedChart>
             )}
           </ResponsiveContainer>
         </div>

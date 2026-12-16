@@ -23,7 +23,8 @@ const Context = createContext<WeatherConfirmation | null>(null);
  * pending selection keeps one in-flight request and one commit effect through navigation.
  */
 export function WeatherConfirmationProvider({ children }: { children: ReactNode }) {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // A trailing slash (`/analytics/`) is the same route.
+  const pathname = useRouterState({ select: (s) => s.location.pathname.replace(/\/+$/, "") || "/" });
   const active = useLocationStore((s) => s.activeLocation);
   const pending = useLocationStore((s) => s.pendingCandidate);
   const generation = useLocationStore((s) => s.generation);

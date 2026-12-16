@@ -53,6 +53,17 @@ async function mockApi(
 ) {
   const calls: Calls = { weather: [], search: [], city: [], other: [] };
   await page.clock.install({ time: FIXED_NOW });
+  // Fixture mode serves a local, valid Mapbox style so the real map and marker lifecycle run without
+  // the network or a real token. Live Mapbox stays covered only by live.spec.ts.
+  await page.route(/^https:\/\/api\.mapbox\.com\/styles\/v1\/mapbox\/dark-v11/, (route) =>
+    route.fulfill({
+      json: {
+        version: 8,
+        sources: {},
+        layers: [{ id: "background", type: "background", paint: { "background-color": "#333" } }],
+      },
+    }),
+  );
   await page.route("**/api/**", async (route) => {
     const url = new URL(route.request().url());
     const id = url.searchParams.get("id") ?? "";

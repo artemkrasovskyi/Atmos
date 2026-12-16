@@ -26,18 +26,13 @@
         "name": "",
         "testDir": "/Users/artemkrasovskyi/Workspace/Atmos/apps/web/e2e",
         "testIgnore": [],
-        "testMatch": [
-          "overview.spec.ts"
-        ],
+        "testMatch": ["overview.spec.ts"],
         "timeout": 30000
       }
     ],
     "quiet": false,
     "reporter": [
-      [
-        "list",
-        null
-      ],
+      ["list", null],
       [
         "json",
         {

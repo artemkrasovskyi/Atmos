@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Location } from "@atmos/contracts";
 import { DEFAULT_LOCATION, useLocationStore } from "../../store/location";
 import { useHistoryPresetStore } from "../../store/history-preset";
+import { useHistoryShownStore } from "../../store/history-shown";
 import { useWeatherConfirmation } from "../weather/weather-confirmation";
 import { historyQueryOptions, referenceDateFor } from "./history-query";
-import type { HistoryDataset, PresetId } from "./types";
+import { datasetState, type HistoryDataset, type PresetId } from "./types";
 
 /**
  * Joins the shared location state, the session preset and the history query into one view:
@@ -23,7 +24,10 @@ export function useHistoryView() {
 
   const displayed: Location = active ?? DEFAULT_LOCATION;
   const intent: Location = pending ?? displayed;
-  const awaitingWeather = pending !== undefined && pending.id !== displayed.id;
+  // An explicit candidate is awaiting Weather even when its ID equals the displayed (or default) city.
+  const awaitingWeather = pending !== undefined;
+  // Its history may be shown as current only when it is the displayed city.
+  const eligible = pending === undefined || pending.id === displayed.id;
 
   // A new data need (route entry, city or period change) re-reads the city-local date; no polling.
   const reference = useMemo(
@@ -33,12 +37,15 @@ export function useHistoryView() {
   );
   const query = useQuery(historyQueryOptions({ location: intent, preset, reference }));
 
-  const current: HistoryDataset | undefined = awaitingWeather ? undefined : query.data;
-  const [retained, setRetained] = useState<HistoryDataset | undefined>(current);
+  const current: HistoryDataset | undefined = eligible ? query.data : undefined;
+  const record = useHistoryShownStore((s) => s.record);
+  const lastData = useHistoryShownStore((s) => s.data);
+  const lastAny = useHistoryShownStore((s) => s.any);
   useEffect(() => {
-    if (current) setRetained(current);
-  }, [current]);
-  const shown = current ?? retained;
+    if (current) record(current, datasetState(current) !== "empty");
+  }, [current, record]);
+  // Its own empty result stands alone; otherwise the last result with readings is retained.
+  const shown = current ?? lastData ?? lastAny;
 
   return {
     preset: preset as PresetId,
@@ -50,11 +57,10 @@ export function useHistoryView() {
     shown,
     /** The shown result is for exactly the intended city and period. */
     isCurrent: shown !== undefined && shown === current,
-    loading: !awaitingWeather && query.isFetching && !query.data,
-    error: !awaitingWeather && query.isError ? query.error : undefined,
+    loading: eligible && query.isFetching && !query.data,
+    error: eligible && query.isError ? query.error : undefined,
     retryHistory: () => void query.refetch(),
     weatherError: awaitingWeather && targetQuery.isError ? targetQuery.error : undefined,
-    weatherPending: awaitingWeather && !targetQuery.isError,
     retryWeather: () => void targetQuery.refetch(),
   };
 }
