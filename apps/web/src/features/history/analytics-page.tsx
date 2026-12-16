@@ -59,7 +59,7 @@ export function HistoricalAnalyticsPage() {
   const city = (l: Location) => baseLabel(l);
   const shown = v.shown;
   const state = shown ? datasetState(shown) : undefined;
-  const sameCity = v.pending?.id === v.displayed.id;
+  const sameCity = v.sameIdentity;
 
   return (
     <div className="flex min-h-full flex-col gap-4 p-4 lg:h-full lg:overflow-y-auto">

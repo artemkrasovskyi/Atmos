@@ -27,7 +27,10 @@ export function useHistoryView() {
   // An explicit candidate is awaiting Weather even when its ID equals the displayed (or default) city.
   const awaitingWeather = pending !== undefined;
   // Its history may be shown as current only when it is the displayed city.
-  const eligible = pending === undefined || pending.id === displayed.id;
+  // The history request depends on the ID and time zone, so a same-ID candidate with different
+  // metadata is incompatible until Weather commits its canonical identity.
+  const sameIdentity = pending !== undefined && pending.id === displayed.id && pending.timeZone === displayed.timeZone;
+  const eligible = pending === undefined || sameIdentity;
 
   // A new data need (route entry, city or period change) re-reads the city-local date; no polling.
   const reference = useMemo(
@@ -53,6 +56,7 @@ export function useHistoryView() {
     displayed,
     isDefault: !active,
     awaitingWeather,
+    sameIdentity,
     pending,
     shown,
     /** The shown result is for exactly the intended city and period. */

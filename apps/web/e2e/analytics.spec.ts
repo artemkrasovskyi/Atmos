@@ -800,6 +800,42 @@ test.describe("review regressions (F1, F4, F5, F6) and map return", () => {
     await expect(page.getByTestId("kpi-temperature")).toBeVisible();
   });
 
+  test("F8: a same-ID candidate with another time zone keeps the old city range until Weather commits", async ({
+    page,
+  }) => {
+    const kiri = { ...lviv, timeZone: "Pacific/Kiritimati" }; // same ID, UTC+14
+    let fail = true;
+    const hold = gate<void>();
+    await mockApi(page, {
+      search: (_q, route) => route.fulfill({ json: { locations: [kiri] } }),
+      weather: async (_id, route) => {
+        await hold.promise;
+        return fail
+          ? route.fulfill({ status: 503, json: {} })
+          : route.fulfill({ json: { ...kyivWeather, location: kiri } });
+      },
+    });
+    await controlHistory(page);
+    await seed(page, lviv);
+    await page.goto("/analytics");
+    const context = page.getByTestId("history-result-context");
+    await expect(context).toContainText("11 Nov 2026 – 10 Dec 2026");
+    await search(page, "Lviv");
+    await pick(page, /Lviv/);
+    await expect(page.getByTestId("weather-notice")).toBeVisible();
+    await expect(context).toContainText("11 Nov 2026 – 10 Dec 2026"); // held while Weather is pending
+    hold.release();
+    await expect(page.getByTestId("weather-notice")).toContainText("could not be confirmed");
+    await expect(context).toContainText("11 Nov 2026 – 10 Dec 2026");
+    expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).location.timeZone, KEY)).toBe("Europe/Kyiv");
+    fail = false;
+    await page.getByRole("button", { name: "Retry Weather" }).click();
+    await expect(context).toContainText("12 Nov 2026 – 11 Dec 2026");
+    expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).location.timeZone, KEY)).toBe(
+      "Pacific/Kiritimati",
+    );
+  });
+
   test("F6: the default-location status is fully readable at 320 px", async ({ page }) => {
     await mockApi(page);
     await controlHistory(page);

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -178,6 +178,38 @@ describe("review regressions (F1, F2, F3)", () => {
     expect(screen.getByTestId("weather-notice").textContent).toMatch(/Bravo/);
     expect(ids().filter((i) => i === 2)).toHaveLength(1);
     expect(stored()).toBe(1);
+  });
+});
+
+describe("F8: same ID, different time zone", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("holds the confirmed city's range until Weather commits; keeps it on 503; adopts canonical metadata on retry", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-11T10:30:00Z")); // Kyiv 2026-12-11, Kiritimati 2026-12-12
+    const kiri = mkLocation(1, "Alpha", { timeZone: "Pacific/Kiritimati" });
+    saved(A);
+    mountAt("/analytics");
+    await waitFor(() =>
+      expect(screen.getByTestId("history-result-context").textContent).toMatch(/11 Nov 2026 – 10 Dec 2026/),
+    );
+    await select(kiri);
+    await waitFor(() => expect(ids()).toEqual([1]));
+    const context = () => screen.getByTestId("history-result-context").textContent;
+    expect(context()).toMatch(/11 Nov 2026 – 10 Dec 2026/); // old city + zone, not the candidate's range
+    expect(screen.getByTestId("retained-notice").textContent).toMatch(/11 Nov 2026 – 10 Dec 2026/);
+    expect(screen.getByTestId("weather-notice").textContent).toMatch(/stays active/);
+    await act(async () => calls[0].fail(503));
+    expect(await screen.findByRole("button", { name: "Retry Weather" })).toBeTruthy();
+    expect(context()).toMatch(/11 Nov 2026 – 10 Dec 2026/);
+    expect(screen.queryByTestId("history-error")).toBeNull();
+    expect(JSON.parse(localStorage.getItem("atmos.activeLocation")!).location.timeZone).toBe("Europe/Kyiv");
+    await userEvent.click(screen.getByRole("button", { name: "Retry Weather" }));
+    await waitFor(() => expect(ids()).toEqual([1, 1]));
+    await act(async () => calls[1].resolve(mkWeather(kiri)));
+    await waitFor(() => expect(context()).toMatch(/12 Nov 2026 – 11 Dec 2026/));
+    expect(screen.queryByTestId("retained-notice")).toBeNull();
+    expect(JSON.parse(localStorage.getItem("atmos.activeLocation")!).location.timeZone).toBe("Pacific/Kiritimati");
   });
 });
 
