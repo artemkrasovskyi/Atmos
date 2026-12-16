@@ -40,7 +40,20 @@ export function useHistoryView() {
   );
   const query = useQuery(historyQueryOptions({ location: intent, preset, reference }));
 
-  const current: HistoryDataset | undefined = eligible ? query.data : undefined;
+  // Reuse is by identity (ID + time zone), but labels come from the canonical confirmed location:
+  // a result requested under Search metadata is shown under the Weather-confirmed spelling.
+  const requested: HistoryDataset | undefined = eligible ? query.data : undefined;
+  const current = useMemo(
+    () =>
+      requested && requested.location.id === displayed.id && requested.location.timeZone === displayed.timeZone
+        ? requested.location === displayed
+          ? requested
+          : { ...requested, location: displayed }
+        : requested,
+    [requested, displayed],
+  );
+  // Retention stores the snapshot exactly as displayed, with its confirmed metadata, so a later
+  // city change never renames it.
   const record = useHistoryShownStore((s) => s.record);
   const lastData = useHistoryShownStore((s) => s.data);
   const lastAny = useHistoryShownStore((s) => s.any);
@@ -48,19 +61,7 @@ export function useHistoryView() {
     if (current) record(current, datasetState(current) !== "empty");
   }, [current, record]);
   // Its own empty result stands alone; otherwise the last result with readings is retained.
-  const picked = current ?? lastData ?? lastAny;
-  // Reuse is by identity (ID + time zone), but labels come from the canonical confirmed location:
-  // a result requested under Search metadata is not shown under a stale spelling after Weather
-  // commits. Results of other cities or zones are never renamed.
-  const shown = useMemo(
-    () =>
-      picked && picked.location.id === displayed.id && picked.location.timeZone === displayed.timeZone
-        ? picked.location === displayed
-          ? picked
-          : { ...picked, location: displayed }
-        : picked,
-    [picked, displayed],
-  );
+  const shown = current ?? lastData ?? lastAny;
 
   return {
     preset: preset as PresetId,
@@ -72,7 +73,7 @@ export function useHistoryView() {
     pending,
     shown,
     /** The shown result is for exactly the intended city and period. */
-    isCurrent: picked !== undefined && picked === current,
+    isCurrent: shown !== undefined && shown === current,
     loading: eligible && query.isFetching && !query.data,
     error: eligible && query.isError ? query.error : undefined,
     retryHistory: () => void query.refetch(),

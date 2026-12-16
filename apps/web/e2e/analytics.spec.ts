@@ -875,6 +875,63 @@ test.describe("review regressions (F1, F4, F5, F6) and map return", () => {
     });
   }
 
+  test("F10: a retained result keeps the label it was shown under across the next city change", async ({ page }) => {
+    const gateLviv = gate<void>();
+    let lvivCalls = 0;
+    await mockApi(page, {
+      search: (q, route) =>
+        route.fulfill({ json: { locations: /^kie/i.test(q) ? [{ ...kyiv, city: "Kiev" }] : [lviv] } }),
+    });
+    await controlHistory(page, async (r) => {
+      if (r.locationId !== 702550) return { outcome: "ok" };
+      lvivCalls += 1;
+      if (lvivCalls === 1) {
+        await gateLviv.promise;
+        return { outcome: "error" };
+      }
+      return { outcome: "ok" };
+    });
+    await seed(page, odesa);
+    await page.goto("/analytics");
+    const context = page.getByTestId("history-result-context");
+    await expect(context).toContainText("Odesa");
+    // First confirmation: Search says Kiev, Weather says Kyiv.
+    await search(page, "Kie");
+    await pick(page, /Kiev/);
+    await expect(page.getByTestId("history-city-status")).toHaveText("Active location");
+    await expect(context).toContainText("Kyiv, Ukraine");
+    await expect(context).not.toContainText("Kiev");
+    // Second confirmation: Lviv's Weather succeeds while its History is delayed.
+    await search(page, "Lviv");
+    await pick(page, /Lviv/);
+    await expect(page.getByTestId("history-city")).toContainText("Lviv");
+    await expect.poll(() => stored(page)).toBe(702550);
+    const retained = page.getByTestId("retained-notice");
+    await expect(retained).toContainText("Kyiv, Ukraine");
+    await expect(context).toContainText("Kyiv, Ukraine");
+    await expect(retained).not.toContainText("Kiev");
+    await expect(context).not.toContainText("Kiev");
+    // History of the second city fails: labels still describe the retained result; SPA return keeps them.
+    gateLviv.release();
+    await expect(page.getByTestId("history-error")).toContainText("Lviv");
+    for (const _ of [0, 1]) {
+      await expect(retained).toContainText("Kyiv, Ukraine");
+      await expect(context).toContainText("Kyiv, Ukraine");
+      await expect(retained).not.toContainText("Kiev");
+      await expect(context).not.toContainText("Kiev");
+      if (_ === 0) {
+        await page.getByRole("link", { name: "Overview" }).click();
+        await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+        await page.getByRole("link", { name: /Historical Analytics/ }).click();
+        await expect(page.getByTestId("history-error")).toContainText("Lviv");
+      }
+    }
+    await page.getByRole("button", { name: "Retry history" }).click();
+    await expect(page.getByTestId("history-results")).toHaveAttribute("data-city-id", "702550");
+    await expect(context).toContainText("Lviv");
+    expect(lvivCalls).toBe(2);
+  });
+
   test("F6: the default-location status is fully readable at 320 px", async ({ page }) => {
     await mockApi(page);
     await controlHistory(page);
