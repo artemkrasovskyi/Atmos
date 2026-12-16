@@ -27,7 +27,7 @@ The existing shell SHALL provide guest entry to both modal forms and an accessib
 #### Scenario: AF-FE-AC-003 — Modal navigation
 
 - **WHEN** a guest uses the account area in expanded, collapsed or narrow layout
-- **THEN** they can reach either form, switch forms and dismiss the dialog without a dedicated route. Password recovery is absent.
+- **THEN** they can reach either form, switch forms and dismiss the dialog without a dedicated route. The approved omissions apply, including password recovery, Remember me, unapproved legal links and unsupported sync/favorites copy.
 
 #### Scenario: AF-FE-AC-004 — Keyboard and narrow layout
 
@@ -51,18 +51,18 @@ Sign In SHALL accept email and password, mask the password by default, offer a v
 
 ### Requirement: AF-FE-REQ-004 — Registration
 
-Sign Up SHALL accept name, email and password, validate required fields, email format and the agreed provisional password rules, and offer a masked-by-default password with a visibility toggle. Successful registration SHALL complete the simulation without email verification.
+Sign Up SHALL accept name, email and password, validate required fields, email format and a provisional minimum password length of eight characters (AF-DEC-002), and offer a masked-by-default password with a visibility toggle. Successful registration SHALL sign in immediately without email verification. The form SHALL omit password confirmation.
 
 #### Scenario: AF-FE-AC-007 — Registration validation and pending
 
-- **WHEN** a required field, email format or provisional password rule fails
+- **WHEN** a required field, email format or the eight-character password minimum fails
 - **THEN** the form shows clear field-level feedback and does not submit.
 - **AND** valid submission shows pending feedback and prevents duplicate or competing submission.
 
 #### Scenario: AF-FE-AC-008 — Registration outcomes
 
 - **WHEN** a valid registration attempt resolves
-- **THEN** the mock reproducibly returns success, duplicate registration or service failure. Success completes the flow without an activation screen. A failure keeps the form usable and offers an actionable next step.
+- **THEN** the mock reproducibly returns success, duplicate registration or service failure. Success closes the modal, shows the authenticated account and preserves the current route without an activation screen. A failure keeps the form usable and offers an actionable next step.
 
 #### Scenario: AF-FE-AC-009 — Password lifetime
 
@@ -90,7 +90,7 @@ The shell SHALL resolve the mock session on app entry and show checking, guest o
 #### Scenario: AF-FE-AC-012 — Checking, guest and authenticated account area
 
 - **WHEN** session resolution is pending, there is no usable mock session, or a valid synthetic identity is available
-- **THEN** the account area respectively shows localized loading, guest auth entry, or the synthetic name and Sign Out, with avatar or initials where required by the approved reference.
+- **THEN** the account area respectively shows localized loading, guest auth entry, or the synthetic name and Sign Out, with initials where appropriate and no full Account & Preferences modal.
 
 #### Scenario: AF-FE-AC-013 — Restoration and expiry
 
@@ -128,7 +128,7 @@ A dedicated typed frontend data-access boundary SHALL expose the five auth opera
 #### Scenario: AF-FE-AC-018 — Sensitive input and authorization boundary
 
 - **WHEN** someone submits a form or the demonstration session is restored
-- **THEN** passwords, tokens, credentials and real personal information are absent from storage, logs, fixtures and persisted app state. Any mock persistence contains only a non-sensitive synthetic reference in an isolated namespace. Mock state grants no access to protected resources and does not define a backend contract.
+- **THEN** passwords, tokens, credentials and real personal information are absent from storage, logs, fixtures and persisted app state. The approved isolated mock storage key contains only a non-sensitive synthetic identity reference when a demo session exists (AF-DEC-003). Mock state grants no access to protected resources and does not define a backend contract.
 
 ### Requirement: AF-FE-REQ-009 — Acceptance evidence
 

@@ -1,6 +1,6 @@
 # Proposal
 
-**Status:** Requirements draft awaiting owner approval. Base: `95611e19d70753c844a21c8eae7915fb7aec7ad6`.
+**Status:** Requirements approved by the owner. Design and tasks await separate owner approval. Base: `95611e19d70753c844a21c8eae7915fb7aec7ad6`.
 
 ## Why
 
@@ -29,6 +29,6 @@ The scope is the web shell, dialog UI, mock configuration, frontend data access 
 
 ## Approval sequence
 
-1. Owner resolves the questions in [requirements-review.md](requirements-review.md) and approves the requirement delta.
-2. Planning prepares design and the dependency-ordered AI task list against the approved requirements. The owner approves the design and plan before implementation.
+1. The owner approved the requirement delta and [decisions AF-DEC-001–004](requirements-review.md).
+2. The owner reviews and approves the proposed [design](design.md) and [dependency-ordered AI task list](tasks.md) before implementation.
 3. AI implements the frontend, then an independent reviewer checks behavior, Playwright evidence and browser-to-Figma conformance. Verification follows implementation.

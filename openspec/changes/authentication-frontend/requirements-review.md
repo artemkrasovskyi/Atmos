@@ -1,19 +1,19 @@
 # Authentication Frontend Requirements Review
 
-**Decision requested:** Approve the requirement delta and resolve AF-Q-001 through AF-Q-004. This is a requirements handoff. The options below are proposed. Design and implementation tasks follow requirements approval, then require separate plan approval.
+**Status:** The owner approved the requirements and all four dispositions, as relayed by the project orchestrator after the requirements handoff. Design and tasks require separate owner approval.
 
-## Decisions for the owner
+## Approved owner decisions
 
-| ID | Evidence and decision requested | Trace |
+| Decision | Approved disposition | Trace |
 | --- | --- | --- |
-| AF-Q-001 | Confirm use of the Figma frames below and the proposed stage deviations. Keep the form layout and generic error treatment, add Google to both forms, omit Forgot Password, recovery screens and Remember me, omit unapproved Terms/Privacy links and copy promising sync or favorites, and close successful sign-in in place instead of showing the Figma success screen with its Overview action. Use shared shell/dialog patterns for uncovered states. If newer approved frames exist, provide their node links and a read-only export if MCP access remains limited. | REQ-001–005, 009 |
-| AF-Q-002 | Confirm immediate simulated sign-in and modal close after registration, as recommended in product input §5. Confirm minimum eight characters provisionally, as labeled at Figma node 5:866, and no confirmation field, consistent with the form at 5:807. | REQ-003–004 |
-| AF-Q-003 | Approve a narrow exception to the approved browser-storage allowlist for one isolated, non-sensitive demo identity marker in explicitly enabled mock mode. Restoration across visits needs this or another owner-approved persistence mechanism. Real session identifiers and Redis sliding TTL remain backend concerns. | REQ-006–008 |
-| AF-Q-004 | Confirm the account surface for this stage. Product AA-04 describes an Account & Preferences modal and the Figma account settings frame has profile and units, but the base shell has no account or settings control and the stage defers profile editing and preference expansion. Propose a minimal account control in the existing shell with synthetic name, initials where appropriate, and Sign Out. Preserve any existing public settings and defer the full Account & Preferences modal. | REQ-001–002, 006–007 |
+| AF-DEC-001 (AF-Q-001) | Use the auth frames below with the agreed deviations. Keep the form layout and generic error treatment. Add Google to both forms. Omit Forgot Password, recovery screens, Remember me, unapproved Terms/Privacy links and copy promising sync or favorites. On successful sign-in, close in place and skip the success screen and its Overview action. Use shared shell/dialog patterns for uncovered states. | REQ-001–005, 009 |
+| AF-DEC-002 (AF-Q-002) | Sign the user in immediately after successful mock registration and close the modal. Use a provisional minimum of eight characters and omit the password confirmation field. | REQ-003–004 |
+| AF-DEC-003 (AF-Q-003) | Allow one isolated, non-sensitive demo identity marker in browser storage in explicitly enabled mock mode. Real session identifiers and Redis sliding TTL remain backend concerns. | REQ-006–008 |
+| AF-DEC-004 (AF-Q-004) | Add a minimal account control to the existing shell with synthetic name, initials where appropriate and Sign Out. Preserve existing public settings and defer full Account & Preferences, profile editing and preference expansion. | REQ-001–002, 006–007 |
 
 ## Figma evidence and gaps
 
-Read-only Figma MCP returned the metadata tree for [Atmos · Light Map Focus, page 3:271](https://www.figma.com/design/i0FXJtXZgBgX5KnSEUbeR4/Untitled?node-id=3-271). Its auth frames are candidate visual references for this stage. Repository design context approves the Overview direction and supplies the file locator. Owner confirmation of the auth nodes and their deviations is part of AF-Q-001.
+Read-only Figma MCP returned the metadata tree for [Atmos · Light Map Focus, page 3:271](https://www.figma.com/design/i0FXJtXZgBgX5KnSEUbeR4/Untitled?node-id=3-271). The owner approved use of the auth frames with the deviations in AF-DEC-001. Repository design context supplies the file locator.
 
 | Node | Metadata finding |
 | --- | --- |
@@ -44,6 +44,4 @@ REQ and AC numbers use the `AF-FE` prefix. Section numbers refer to the supplied
 
 ## Planning handoff
 
-At the base commit the shared AppShell owns the navigation for `/` and `/analytics`. TanStack Query is configured without polling or focus/reconnect/cached-mount refetch. The web workspace has button, input, tooltip and status primitives and no shared dialog primitive. The current shell has an expanded/collapsed desktop sidebar and a compact top navigation layout. No unit settings UI or shared unit preference store was found. Overview and Analytics have Playwright journeys, including a standard-build check. Local fixture controls, retry and in-flight transitions, dialog primitive choice, and exact uncovered-state layouts belong to technical planning.
-
-After requirements approval, plan the AI work in dependency order: mock configuration and data source, then session and form integration, then critical Playwright journeys and browser evidence. Independent verification follows implementation. No MANUAL or backend ownership is needed for this stage. The approved design, task IDs, exact dependencies and requirement-to-task verification coverage belong to the next gate.
+See [design.md](design.md) and [tasks.md](tasks.md) for the proposed technical plan and criterion-level verification. Owner approval of the requirements does not close the visual verification gap. If a newer approved reference is available, record its node links and obtain a read-only render before visual sign-off.
