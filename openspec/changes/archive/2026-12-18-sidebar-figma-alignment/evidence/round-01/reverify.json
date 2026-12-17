@@ -1,0 +1,102 @@
+{
+  "before": {
+    "idle": {
+      "x": 22,
+      "y": 923.5,
+      "width": 36,
+      "height": 36,
+      "name": "Sign out",
+      "disabled": "false",
+      "busy": null,
+      "color": "rgb(166, 189, 207)",
+      "cursor": "pointer",
+      "icon": "lucide lucide-log-out size-5",
+      "animation": "none",
+      "dpr": 1
+    },
+    "pending": {
+      "x": 22,
+      "y": 923.5,
+      "width": 36,
+      "height": 36,
+      "name": "Sign out",
+      "disabled": "true",
+      "busy": null,
+      "color": "rgb(166, 189, 207)",
+      "cursor": "pointer",
+      "icon": "lucide lucide-log-out size-5",
+      "animation": "none",
+      "dpr": 1
+    },
+    "failure": {
+      "x": 22,
+      "y": 888,
+      "width": 36,
+      "height": 36,
+      "name": "Sign out",
+      "disabled": "false",
+      "busy": null,
+      "color": "rgb(166, 189, 207)",
+      "cursor": "pointer",
+      "icon": "lucide lucide-log-out size-5",
+      "animation": "none",
+      "dpr": 1
+    },
+    "signOutCalls": 3,
+    "browser": "145.0.7632.6",
+    "reducedMotion": "reduce"
+  },
+  "after": {
+    "idle": {
+      "x": 22,
+      "y": 923.5,
+      "width": 36,
+      "height": 36,
+      "name": "Sign out",
+      "disabled": "false",
+      "busy": null,
+      "color": "rgb(166, 189, 207)",
+      "cursor": "pointer",
+      "icon": "lucide lucide-log-out size-5",
+      "animation": "none",
+      "dpr": 1
+    },
+    "pending": {
+      "x": 22,
+      "y": 923.5,
+      "width": 36,
+      "height": 36,
+      "name": "Signing out…",
+      "disabled": "true",
+      "busy": "true",
+      "color": "rgb(174, 213, 239)",
+      "cursor": "not-allowed",
+      "icon": "lucide lucide-loader-circle lucide-loader-2 size-5 animate-spin",
+      "animation": "spin",
+      "dpr": 1,
+      "hoverTooltip": [],
+      "focusTooltip": "Signing out…",
+      "repeatHoverTooltip": [
+        "Signing out…"
+      ],
+      "hoverState": "instant-open"
+    },
+    "failure": {
+      "x": 22,
+      "y": 888,
+      "width": 36,
+      "height": 36,
+      "name": "Sign out",
+      "disabled": "false",
+      "busy": null,
+      "color": "rgb(166, 189, 207)",
+      "cursor": "pointer",
+      "icon": "lucide lucide-log-out size-5",
+      "animation": "none",
+      "dpr": 1
+    },
+    "signOutCalls": 3,
+    "browser": "145.0.7632.6",
+    "reducedMotion": "reduce"
+  }
+}

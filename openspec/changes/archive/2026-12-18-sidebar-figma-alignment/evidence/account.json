@@ -1,0 +1,134 @@
+[
+  {
+    "collapsed": false,
+    "state": "checking",
+    "box": {
+      "x": 24,
+      "y": 939.5,
+      "width": 176,
+      "height": 20
+    },
+    "disabled": null
+  },
+  {
+    "collapsed": false,
+    "state": "lookup-error",
+    "box": {
+      "x": 24,
+      "y": 879.5,
+      "width": 176,
+      "height": 40
+    },
+    "disabled": null
+  },
+  {
+    "collapsed": false,
+    "state": "guest",
+    "box": {
+      "x": 24,
+      "y": 923.5,
+      "width": 176,
+      "height": 36
+    },
+    "disabled": null
+  },
+  {
+    "collapsed": false,
+    "state": "authenticated",
+    "box": {
+      "x": 24,
+      "y": 925.5,
+      "width": 32,
+      "height": 32
+    },
+    "disabled": null
+  },
+  {
+    "collapsed": false,
+    "state": "pending",
+    "box": {
+      "x": 72,
+      "y": 923.5,
+      "width": 128,
+      "height": 36
+    },
+    "disabled": "true"
+  },
+  {
+    "collapsed": false,
+    "state": "signout-error",
+    "box": {
+      "x": 24,
+      "y": 927.5,
+      "width": 176,
+      "height": 32
+    },
+    "disabled": null
+  },
+  {
+    "collapsed": true,
+    "state": "checking",
+    "box": {
+      "x": 35.15625,
+      "y": 943.5,
+      "width": 9.65625,
+      "height": 16
+    },
+    "disabled": null
+  },
+  {
+    "collapsed": true,
+    "state": "lookup-error",
+    "box": {
+      "x": 15.53125,
+      "y": 878.25,
+      "width": 48.953125,
+      "height": 41.25
+    },
+    "disabled": null
+  },
+  {
+    "collapsed": true,
+    "state": "guest",
+    "box": {
+      "x": 22,
+      "y": 923.5,
+      "width": 36,
+      "height": 36
+    },
+    "disabled": null
+  },
+  {
+    "collapsed": true,
+    "state": "authenticated",
+    "box": {
+      "x": 24,
+      "y": 883.5,
+      "width": 32,
+      "height": 32
+    },
+    "disabled": null
+  },
+  {
+    "collapsed": true,
+    "state": "pending",
+    "box": {
+      "x": 22,
+      "y": 923.5,
+      "width": 36,
+      "height": 36
+    },
+    "disabled": "true"
+  },
+  {
+    "collapsed": true,
+    "state": "signout-error",
+    "box": {
+      "x": 16,
+      "y": 932,
+      "width": 48,
+      "height": 27.5
+    },
+    "disabled": null
+  }
+]
