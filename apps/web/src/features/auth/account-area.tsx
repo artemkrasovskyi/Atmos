@@ -19,12 +19,18 @@ export function AccountArea({ collapsed }: { collapsed: boolean }) {
       aria-label="Account"
       data-testid="account-area"
       className={cn(
-        "flex w-full flex-col gap-2 border-t border-border pt-2 md:mt-auto md:pt-3",
-        collapsed && "md:items-center",
+        "flex w-full flex-col gap-2 border-t border-border pt-2 md:mt-auto md:w-auto md:border-sidebar-divider md:pt-3",
+        collapsed ? "md:mx-0 md:items-center md:border-t-0" : "md:mx-2",
       )}
     >
       {session.status === "checking" && (
-        <p role="status" className={cn("px-2 text-sm text-muted", collapsed && "md:px-0 md:text-center md:text-xs")}>
+        <p
+          role="status"
+          className={cn(
+            "px-2 text-sm text-muted md:text-sidebar-muted",
+            collapsed && "md:px-0 md:text-center md:text-xs",
+          )}
+        >
           <span className={collapsed ? "md:sr-only" : undefined}>Checking session…</span>
           {collapsed && (
             <span aria-hidden className="hidden md:inline">
@@ -66,7 +72,7 @@ export function AccountArea({ collapsed }: { collapsed: boolean }) {
               <IconButton
                 label="Sign in"
                 data-account-focus
-                className="hidden md:inline-flex"
+                className="hidden md:inline-flex md:text-sidebar-icon md:hover:bg-sidebar-active md:hover:text-sidebar-foreground"
                 onClick={(e) => account.openDialog("sign-in", e.currentTarget)}
               >
                 <LogIn aria-hidden className="size-5" />
@@ -74,7 +80,7 @@ export function AccountArea({ collapsed }: { collapsed: boolean }) {
               <IconButton
                 label="Sign up"
                 data-account-focus
-                className="hidden md:inline-flex"
+                className="hidden md:inline-flex md:text-sidebar-icon md:hover:bg-sidebar-active md:hover:text-sidebar-foreground"
                 onClick={(e) => account.openDialog("sign-up", e.currentTarget)}
               >
                 <UserPlus aria-hidden className="size-5" />
@@ -107,12 +113,18 @@ export function AccountArea({ collapsed }: { collapsed: boolean }) {
             <span
               data-testid="account-initials"
               aria-hidden
-              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-xs font-semibold text-accent"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-xs font-semibold text-accent md:size-8 md:bg-sidebar-avatar md:text-sidebar-active-foreground"
             >
               {session.user.initials}
             </span>
           </Tooltip>
-          <span data-testid="account-name" className={cn("min-w-0 flex-1 truncate text-sm", label)}>
+          <span
+            data-testid="account-name"
+            className={cn(
+              "min-w-0 flex-1 truncate text-sm md:text-[13px] md:font-medium md:text-sidebar-foreground",
+              label,
+            )}
+          >
             {session.user.name}
           </span>
           {collapsed && (
@@ -121,7 +133,7 @@ export function AccountArea({ collapsed }: { collapsed: boolean }) {
               data-account-focus
               aria-disabled={signingOut}
               onClick={() => !signingOut && account.signOut()}
-              className="hidden md:inline-flex"
+              className="hidden md:inline-flex md:text-sidebar-icon md:hover:bg-sidebar-active md:hover:text-sidebar-foreground"
             >
               <LogOut aria-hidden className="size-5" />
             </IconButton>
@@ -130,7 +142,10 @@ export function AccountArea({ collapsed }: { collapsed: boolean }) {
             variant="ghost"
             data-account-focus
             aria-disabled={signingOut}
-            className={cn(collapsed && "md:hidden")}
+            className={cn(
+              "md:text-sidebar-muted md:hover:bg-sidebar-active md:hover:text-sidebar-foreground",
+              collapsed && "md:hidden",
+            )}
             onClick={() => !signingOut && account.signOut()}
           >
             <LogOut aria-hidden className="size-4" />
@@ -162,7 +177,7 @@ export function AccountArea({ collapsed }: { collapsed: boolean }) {
       <p
         data-testid="account-demo-label"
         title="Demonstration only — no real accounts"
-        className={cn("px-2 text-[11px] text-muted md:px-0", collapsed && "md:text-center")}
+        className={cn("px-2 text-[11px] text-muted md:px-0 md:text-sidebar-muted", collapsed && "md:text-center")}
       >
         {collapsed ? (
           <>

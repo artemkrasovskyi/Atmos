@@ -1,5 +1,5 @@
 import { Link, Outlet } from "@tanstack/react-router";
-import { BarChart3, CloudSun, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { ChartLine, LayoutGrid, PanelLeftClose, PanelLeftOpen, Wind } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { useSidebarStore } from "../../store/sidebar";
 import { IconButton } from "../ui/icon-button";
@@ -9,10 +9,14 @@ import { AccountArea } from "../../features/auth/account-area";
 import { AuthDialog } from "../../features/auth/auth-dialog";
 import { WeatherConfirmationProvider } from "../../features/weather/weather-confirmation";
 
+// Mobile keeps the compact flow; desktop follows the pinned Light Map Focus references (SFA-TDEC-001).
 const itemClass =
-  "flex h-10 items-center gap-2 rounded-control px-2 md:gap-3 md:px-3 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-fg";
-// Collapsed (80px rail): every icon sits on one centered axis inside a 40px square.
-const collapsedItem = "md:size-10 md:justify-center md:gap-0 md:px-0";
+  "flex h-10 items-center gap-2 rounded-control px-2 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-fg " +
+  "md:h-[42px] md:gap-3 md:rounded-[10px] md:px-[14px] md:font-medium md:text-sidebar-muted md:hover:bg-sidebar-active/60 md:hover:text-sidebar-foreground " +
+  "md:[&[aria-current=page]]:bg-sidebar-active md:[&[aria-current=page]]:text-sidebar-active-foreground md:[&[aria-current=page]]:hover:bg-sidebar-active";
+// Collapsed (80px rail): 48 × 42 rows centered on the x=40 axis.
+const collapsedItem = "md:h-[42px] md:w-12 md:justify-center md:gap-0 md:px-0";
+const iconClass = "size-5 shrink-0 md:text-sidebar-icon";
 
 function Sidebar() {
   const collapsed = useSidebarStore((s) => s.collapsed);
@@ -24,22 +28,32 @@ function Sidebar() {
     <nav
       aria-label="Primary"
       className={cn(
-        "relative flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-surface p-2 md:flex-col md:border-b-0 md:border-r md:p-3",
-        collapsed ? "md:w-20 md:items-center" : "md:w-60",
+        "relative flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-surface p-2 md:flex-col md:flex-nowrap md:items-stretch md:overflow-y-auto md:border-b-0 md:bg-sidebar md:px-4 md:pt-6 md:pb-4",
+        collapsed ? "md:w-20 md:items-center" : "md:w-56",
       )}
     >
       <div
-        className={cn("flex items-center gap-2 px-1 md:mb-4", collapsed ? "md:flex-col md:px-0" : "md:justify-between")}
+        className={cn(
+          "flex items-center gap-2 px-1 md:mb-6 md:px-2",
+          collapsed ? "md:flex-col md:justify-center md:gap-2 md:px-0" : "md:h-10 md:justify-between",
+        )}
       >
-        <span className="flex items-center gap-2 text-base font-semibold">
-          <CloudSun aria-hidden className="size-5 text-accent" />
-          <span className={label}>Atmos</span>
+        <span className={cn("flex items-center gap-2 md:gap-3", collapsed && "md:justify-center")}>
+          <Wind aria-hidden className="size-5 text-accent md:size-8 md:text-sidebar-icon" />
+          <span
+            className={cn(
+              "text-base font-semibold md:text-[32px] md:leading-none md:tracking-[-0.02em] md:text-sidebar-foreground md:lowercase",
+              label,
+            )}
+          >
+            Atmos
+          </span>
         </span>
         <IconButton
           label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           aria-expanded={!collapsed}
           onClick={toggle}
-          className="hidden md:inline-flex"
+          className="hidden md:inline-flex md:text-sidebar-icon md:hover:bg-sidebar-active md:hover:text-sidebar-foreground"
         >
           {collapsed ? (
             <PanelLeftOpen aria-hidden className="size-5" />
@@ -50,37 +64,22 @@ function Sidebar() {
       </div>
       <ul
         className={cn(
-          "m-0 flex list-none flex-1 items-center justify-end gap-1 p-0 md:flex-none md:flex-col md:justify-start",
+          "m-0 flex list-none flex-1 items-center justify-end gap-1 p-0 md:flex-none md:flex-col md:justify-start md:gap-2",
           collapsed ? "md:items-center" : "md:items-stretch",
         )}
       >
         <li>
           <Tooltip label="Overview">
-            <Link
-              to="/"
-              activeOptions={{ exact: true }}
-              className={cn(
-                itemClass,
-                collapsed && collapsedItem,
-                "[&[aria-current=page]]:bg-surface-2 [&[aria-current=page]]:text-fg",
-              )}
-            >
-              <CloudSun aria-hidden className="size-5 shrink-0" />
+            <Link to="/" activeOptions={{ exact: true }} className={cn(itemClass, collapsed && collapsedItem)}>
+              <LayoutGrid aria-hidden className={iconClass} />
               <span className={label}>Overview</span>
             </Link>
           </Tooltip>
         </li>
         <li>
           <Tooltip label="Historical Analytics">
-            <Link
-              to="/analytics"
-              className={cn(
-                itemClass,
-                collapsed && collapsedItem,
-                "[&[aria-current=page]]:bg-surface-2 [&[aria-current=page]]:text-fg",
-              )}
-            >
-              <BarChart3 aria-hidden className="size-5 shrink-0" />
+            <Link to="/analytics" className={cn(itemClass, collapsed && collapsedItem)}>
+              <ChartLine aria-hidden className={iconClass} />
               <span className={label}>Historical Analytics</span>
             </Link>
           </Tooltip>

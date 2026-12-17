@@ -418,6 +418,147 @@ test.describe("layouts and sensitive data (AF-FE-AC-003, 004, 018)", () => {
   });
 });
 
+test.describe("sidebar Figma alignment (FFE-SHELL-008, 009)", () => {
+  test("desktop expanded and collapsed sidebar geometry, palette and states", async ({ page }) => {
+    await mockApp(page);
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+    await expectGuest(page);
+
+    const nav = page.getByRole("navigation", { name: "Primary" });
+    const overview = page.getByRole("link", { name: "Overview" });
+    const analytics = page.getByRole("link", { name: /Historical Analytics/ });
+    const record = (locator: typeof nav, props: string[]) =>
+      locator.evaluate((el, names) => {
+        const s = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        const out: Record<string, string | number> = { x: r.x, y: r.y, width: r.width, height: r.height };
+        for (const name of names) out[name] = s.getPropertyValue(name);
+        return out;
+      }, props);
+
+    const expandedNav = await record(nav, ["background-color"]);
+    expect(expandedNav).toMatchObject({ x: 0, y: 0, width: 224, height: 1000, "background-color": "rgb(21, 29, 41)" });
+
+    const overviewExpanded = await record(overview, ["background-color", "color", "border-radius", "padding-left"]);
+    expect(overviewExpanded).toMatchObject({
+      x: 16,
+      width: 192,
+      height: 42,
+      "background-color": "rgb(39, 53, 71)",
+      color: "rgb(174, 213, 239)",
+      "border-radius": "10px",
+      "padding-left": "14px",
+    });
+    await expect(overview).toHaveAttribute("aria-current", "page");
+    const analyticsExpanded = await record(analytics, ["background-color", "color"]);
+    expect(analyticsExpanded).toMatchObject({
+      x: 16,
+      y: (overviewExpanded.y as number) + 50,
+      width: 192,
+      height: 42,
+      "background-color": "rgba(0, 0, 0, 0)",
+      color: "rgb(150, 165, 182)",
+    });
+    await expect(analytics).not.toHaveAttribute("aria-current", "page");
+
+    const accountExpanded = await record(page.getByTestId("account-area"), ["border-top-width", "border-top-color"]);
+    expect(accountExpanded).toMatchObject({
+      x: 24,
+      width: 176,
+      "border-top-width": "1px",
+      "border-top-color": "rgb(50, 64, 82)",
+    });
+    expect((await page.getByText("Atmos", { exact: true }).evaluate((el) => getComputedStyle(el))).textTransform).toBe(
+      "lowercase",
+    );
+
+    // Hover and keyboard focus stay distinct; the current link keeps its treatment while hovered/focused.
+    await analytics.hover();
+    await expect.poll(() => analytics.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(237, 243, 248)");
+    expect(await analytics.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+    await overview.hover();
+    await expect.poll(() => overview.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(174, 213, 239)");
+    expect(await overview.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(39, 53, 71)");
+
+    await page.mouse.move(900, 900);
+    await analytics.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(analytics).toBeFocused();
+    expect(await analytics.evaluate((el) => el.matches(":focus-visible"))).toBe(true);
+    await expect.poll(() => analytics.evaluate((el) => getComputedStyle(el).outlineColor)).toBe("rgb(106, 165, 255)");
+    expect(await analytics.evaluate((el) => getComputedStyle(el).outlineWidth)).toBe("2px");
+
+    // Collapsed rail: 80 px, 48 × 42 rows and every control centered on x = 40 inside the rail.
+    await page.getByRole("button", { name: "Collapse sidebar" }).click();
+    const collapsedNav = await record(nav, []);
+    expect(collapsedNav).toMatchObject({ x: 0, width: 80 });
+    const overviewCollapsed = await record(overview, ["background-color", "color"]);
+    expect(overviewCollapsed).toMatchObject({
+      x: 16,
+      width: 48,
+      height: 42,
+      "background-color": "rgb(39, 53, 71)",
+      color: "rgb(174, 213, 239)",
+    });
+    const analyticsCollapsed = await record(analytics, []);
+    expect(analyticsCollapsed).toMatchObject({ x: 16, width: 48, height: 42 });
+    expect((overviewCollapsed.x as number) + (overviewCollapsed.width as number) / 2).toBe(40);
+    expect((analyticsCollapsed.x as number) + (analyticsCollapsed.width as number) / 2).toBe(40);
+    expect(await page.getByTestId("account-area").evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
+
+    for (const control of [
+      page.getByRole("button", { name: "Expand sidebar" }),
+      account(page).getByRole("button", { name: "Sign in" }),
+      account(page).getByRole("button", { name: "Sign up" }),
+    ]) {
+      const box = (await control.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(80);
+      expect(box.x + box.width / 2).toBe(40);
+    }
+    await expect(overview).toHaveAccessibleName("Overview");
+    await expect(analytics).toHaveAccessibleName("Historical Analytics");
+    await overview.hover();
+    await expect(page.getByRole("tooltip")).toHaveText("Overview");
+
+    // Navigating by keyboard preserves the collapsed preference across a reload.
+    await analytics.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("history-results")).toBeVisible();
+    await expect(analytics).toHaveAttribute("aria-current", "page");
+    await expect(overview).not.toHaveAttribute("aria-current", "page");
+    await expect.poll(() => analytics.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(39, 53, 71)");
+    await page.reload();
+    await expect(page.getByTestId("history-results")).toBeVisible();
+    expect((await record(nav, [])).width).toBe(80);
+    await expect(analytics).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
+  });
+
+  test("tablet and mobile layouts keep the sidebar within the viewport without overflow", async ({ page }) => {
+    await mockApp(page);
+    for (const [w, h] of [
+      [820, 1180],
+      [390, 844],
+    ] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      for (const path of ["/", "/analytics"]) {
+        await page.goto(path);
+        await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
+        await expect(page.getByRole("link", { name: "Overview" })).toBeVisible();
+        await expect(page.getByRole("link", { name: /Historical Analytics/ })).toBeVisible();
+        await expect(page.getByTestId("account-area")).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        const navBox = (await page.getByRole("navigation", { name: "Primary" }).boundingBox())!;
+        expect(navBox.x).toBeGreaterThanOrEqual(0);
+        expect(navBox.x + navBox.width).toBeLessThanOrEqual(w);
+      }
+    }
+  });
+});
+
 test.describe("visual captures (AF-FE-AC-020 evidence)", () => {
   test.skip(!CAPTURE_DIR, "E2E_CAPTURE_DIR not set");
   test("capture desktop, tablet and mobile states", async ({ page }) => {
