@@ -210,10 +210,10 @@ test.describe("dialogs and email forms (AF-FE-AC-003–009)", () => {
     for (let i = 0; i < 12; i++) {
       await page.keyboard.press("Tab");
       // The native modal makes the page behind inert: focus never lands in the shell or content.
-      expect(await page.evaluate(() => !document.activeElement?.closest("nav, main"))).toBe(true);
+      expect(await page.evaluate(() => !!document.activeElement?.closest("dialog"))).toBe(true);
     }
     await page.keyboard.press("Shift+Tab");
-    expect(await page.evaluate(() => !document.activeElement?.closest("nav, main"))).toBe(true);
+    expect(await page.evaluate(() => !!document.activeElement?.closest("dialog"))).toBe(true);
 
     await dialog(page).getByRole("button", { name: "Sign up" }).click();
     await expect(dialog(page).getByRole("heading", { name: "Create account" })).toBeVisible();

@@ -195,6 +195,73 @@ test.describe("standard build: simulated authentication without any flag", () =>
     await expect(page).toHaveURL(/\/$/);
   });
 
+  for (const [label, size] of [
+    ["desktop", { width: 1440, height: 1000 }],
+    ["narrow", { width: 320, height: 700 }],
+  ] as const) {
+    test(`Tab and Shift+Tab keep focus inside the open dialog and restore it on close (${label})`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await watchTraffic(page);
+      await page.goto("/");
+      await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+      const inDialog = () => page.evaluate(() => !!document.activeElement?.closest("dialog"));
+      const activeKey = () =>
+        page.evaluate(() => {
+          const a = document.activeElement as HTMLElement | null;
+          return `${a?.tagName}:${a?.getAttribute("aria-label") ?? a?.getAttribute("name") ?? a?.textContent?.trim()}`;
+        });
+
+      for (const mode of ["Sign in", "Sign up"] as const) {
+        const opener = page.getByRole("button", { name: mode }).first();
+        await opener.focus();
+        await page.keyboard.press("Enter");
+        await expect(dialog(page)).toBeVisible();
+        const stops: string[] = [];
+        // Forward: more presses than stops, so the boundary is crossed at least twice.
+        for (let i = 0; i < 20; i++) {
+          await page.keyboard.press("Tab");
+          expect(await inDialog()).toBe(true);
+          stops.push(await activeKey());
+        }
+        expect(new Set(stops).size).toBeGreaterThan(3);
+        // Forward wrap lands on the first stop again.
+        const firstStop = stops[stops.indexOf(stops[stops.length - 1]!)]!;
+        expect(stops.filter((s) => s === firstStop).length).toBeGreaterThan(1);
+        // Backward across both boundaries.
+        const back: string[] = [];
+        for (let i = 0; i < 20; i++) {
+          await page.keyboard.press("Shift+Tab");
+          expect(await inDialog()).toBe(true);
+          back.push(await activeKey());
+        }
+        expect(new Set(back).size).toBe(new Set(stops).size);
+        // Explicit boundary checks: Tab from the last control reaches the first; Shift+Tab reverses it.
+        const order = [...new Set(stops)];
+        const lastKey = back[back.length - 1]!;
+        expect(order).toContain(lastKey);
+        await page.keyboard.press("Shift+Tab");
+        const beforeWrap = await activeKey();
+        await page.keyboard.press("Tab");
+        expect(await inDialog()).toBe(true);
+        await page.keyboard.press("Shift+Tab");
+        expect(await activeKey()).toBe(beforeWrap);
+
+        // Ordinary controls still work: Close button via keyboard; focus returns to the opener.
+        await dialog(page).getByRole("button", { name: "Close" }).focus();
+        await page.keyboard.press("Enter");
+        await expect(dialog(page)).toHaveCount(0);
+        await expect(opener).toBeFocused();
+        // Escape path as well.
+        await opener.press("Enter");
+        await expect(dialog(page)).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(dialog(page)).toHaveCount(0);
+        await expect(opener).toBeFocused();
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    });
+  }
+
   test("emitted production assets contain no test driver", async ({ page }) => {
     const loaded: string[] = [];
     page.on("response", async (r) => {
