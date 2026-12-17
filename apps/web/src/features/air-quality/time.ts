@@ -15,11 +15,19 @@ interface LocalParts {
 const invalidZone = () =>
   new AirQualityError("invalid-time-zone", "The city's time zone could not be interpreted.");
 
+/** IANA identifiers start with a letter; reject ECMA-402 offset identifiers such as `+05:30`. */
+const assertIanaIdentifier = (timeZone: string) => {
+  if (typeof timeZone !== "string" || timeZone.length === 0 || /^[+-]/.test(timeZone)) {
+    throw invalidZone();
+  }
+};
+
 const formatCivil = (year: number, month: number, day: number): CivilDate =>
   `${pad(year, 4)}-${pad(month)}-${pad(day)}`;
 
 /** City-zone wall-clock parts for an instant, read through `Intl` only. No browser-zone fallback. */
 function localParts(instant: number, timeZone: string): LocalParts {
+  assertIanaIdentifier(timeZone);
   try {
     const date = new Date(instant);
     if (!Number.isFinite(date.getTime())) throw new Error("unusable instant");
@@ -70,17 +78,38 @@ export type ReferenceHour = { hour: string } | { error: AirQualityError };
  */
 export function referenceHourFor(timeZone: string, now: number = Date.now()): ReferenceHour {
   try {
-    const p = localParts(now, timeZone);
-    const wallHourStart = Date.UTC(p.year, p.month - 1, p.day, p.hour, 0, 0);
-    let instant = wallHourStart - zoneOffsetMs(now, timeZone);
-    // Refine once in case the offset at the wall-hour boundary differs from the offset at `now`.
-    for (let i = 0; i < 2; i++) {
-      const current = localParts(instant, timeZone);
-      const next = Date.UTC(current.year, current.month - 1, current.day, current.hour, 0, 0) - zoneOffsetMs(instant, timeZone);
-      if (next === instant) break;
-      instant = next;
+    const target = localParts(now, timeZone);
+    const targetOffset = zoneOffsetMs(now, timeZone);
+    const inTargetHour = (instant: number): boolean => {
+      const p = localParts(instant, timeZone);
+      if (
+        p.year !== target.year ||
+        p.month !== target.month ||
+        p.day !== target.day ||
+        p.hour !== target.hour
+      ) {
+        return false;
+      }
+      const wall = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+      const offset = wall - Math.trunc(instant / 1000) * 1000;
+      return offset === targetOffset;
+    };
+    // The current local hour occurrence is at most two hours long (fall-back hour) and starts
+    // within the last hour; search backward to the first instant of this occurrence. This also
+    // handles half-hour/quarter-hour offsets and a local hour start skipped by a spring shift.
+    let lo = now - 3 * HOUR_MS;
+    let hi = now;
+    for (let guard = 0; guard < 8 && inTargetHour(lo); guard++) {
+      hi = lo;
+      lo -= 3 * HOUR_MS;
     }
-    return { hour: new Date(instant).toISOString() };
+    if (!inTargetHour(hi)) return { error: invalidZone() };
+    while (hi - lo > 1) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (inTargetHour(mid)) hi = mid;
+      else lo = mid;
+    }
+    return { hour: new Date(hi).toISOString() };
   } catch (e) {
     return {
       error: e instanceof AirQualityError ? e : invalidZone(),
@@ -108,17 +137,20 @@ export function addCivilDays(date: CivilDate, days: number): CivilDate {
 export function startOfLocalDate(date: CivilDate, timeZone: string): number {
   const [year, month, day] = date.split("-").map(Number);
   const wall = Date.UTC(year, month - 1, day, 0, 0, 0);
-  let guess = wall;
-  try {
-    for (let i = 0; i < 4; i++) {
-      const next = wall - zoneOffsetMs(guess, timeZone);
-      if (next === guess) break;
-      guess = next;
-    }
-    return guess;
-  } catch {
-    throw invalidZone();
+  if (!Number.isFinite(wall)) throw invalidZone();
+  // First instant whose city-local date is at least `date`. This is local midnight normally and
+  // the actual first instant of the date when midnight is skipped by a spring transition
+  // (e.g. America/Santiago) — never a nonexistent wall time or the previous date.
+  let lo = wall - 16 * HOUR_MS;
+  let hi = wall + 16 * HOUR_MS;
+  for (let guard = 0; guard < 4 && localDate(lo, timeZone) >= date; guard++) lo -= 24 * HOUR_MS;
+  for (let guard = 0; guard < 4 && localDate(hi, timeZone) < date; guard++) hi += 24 * HOUR_MS;
+  while (hi - lo > 1) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (localDate(mid, timeZone) >= date) hi = mid;
+    else lo = mid;
   }
+  return hi;
 }
 
 /** Consecutive +1 h instants from the reference hour through the fourth city-local date. */
@@ -194,6 +226,7 @@ export function localHourLabel(instant: string | number, timeZone: string): stri
 /** Short city-local day label, e.g. `Fri 11 Dec`. */
 export function localDayLabel(instant: string | number, timeZone: string): string {
   const ms = instantMs(instant);
+  assertIanaIdentifier(timeZone);
   try {
     return new Intl.DateTimeFormat("en-GB", {
       timeZone,

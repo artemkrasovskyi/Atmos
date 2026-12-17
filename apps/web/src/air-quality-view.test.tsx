@@ -357,4 +357,33 @@ describe("AirQualityPage with a substituted source (AQF-REQ-001/006/007/009)", (
     expect(useLocationStore.getState().activeLocation).toBeUndefined();
     expect(stored()).toBeNull();
   });
+
+  it("renders complete Santiago spring-forward data as complete with 24 chart hours", async () => {
+    vi.setSystemTime(new Date("2025-09-06T16:30:00Z")); // Santiago 12:30 local -> 16:00Z reference hour
+    sourceMock.load = async (request) => syntheticAirQualityDataset(request.location, request.referenceHour);
+    const santiago = mkLocation(3871336, "Santiago", {
+      country: "Chile",
+      countryCode: "CL",
+      timeZone: "America/Santiago",
+    });
+    saved(santiago);
+    const router = createAppRouter(createMemoryHistory({ initialEntries: ["/air-quality"] }));
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByRole("heading", { name: "Air Quality" })).toBeTruthy();
+    await waitFor(() => expect(screen.getByTestId("aq-results").getAttribute("data-state")).toBe("complete"));
+    expect(screen.queryByTestId("aq-partial-notice")).toBeNull();
+    expect(screen.queryAllByTestId(/^aq-forecast-note-/)).toHaveLength(0);
+    expect(screen.getByTestId("aq-forecast-item-1").getAttribute("data-partial")).toBe("false");
+    expect(screen.getByTestId("aq-forecast-item-1").getAttribute("data-available")).toBe("true");
+    const rows = screen
+      .getByRole("table", { name: "European AQI hourly data", hidden: true })
+      .querySelectorAll("tbody tr");
+    expect(rows).toHaveLength(24);
+    expect([...rows].every((row) => row.querySelector("td")?.textContent !== "Unavailable")).toBe(true);
+    expect(weatherCalls).toHaveLength(0);
+  });
 });

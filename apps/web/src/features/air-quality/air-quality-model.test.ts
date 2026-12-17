@@ -4,6 +4,7 @@ import { mkLocation } from "../../test-utils/weather";
 import { aqiCategory } from "./aqi";
 import { chartWindow, dailyMaximums, datasetState, referenceHourSample } from "./aggregate";
 import { airQualityKey, airQualityQueryOptions } from "./air-quality-query";
+import { chartAxisTicks, chartRows } from "./chart-model";
 import { fixtureAirQualitySource, type AirQualityFixtureInstruction } from "./fixture-source";
 import { syntheticAirQualityDataset, syntheticAirQualitySource } from "./synthetic-source";
 import { hourlyInstants, localDate, referenceHourFor, type ReferenceHour } from "./time";
@@ -213,6 +214,39 @@ describe("daily maximums, chart window and dataset state (AQF-REQ-005/007, AC-01
     ]);
     expect(fallDays.every((d) => !d.partial)).toBe(true);
     expect(datasetState(fall)).toBe("complete");
+  });
+
+  it("treats complete Santiago spring-forward data as complete with real 23-hour day coverage and 24 chart hours", () => {
+    const santiago = mkLocation(3871336, "Santiago", {
+      country: "Chile",
+      countryCode: "CL",
+      timeZone: "America/Santiago",
+    });
+    const referenceHour = "2025-09-06T16:00:00.000Z"; // 12:00 local (-04)
+    const dataset = syntheticAirQualityDataset(santiago, referenceHour);
+    expect(dataset.hourly).toHaveLength(12 + 23 + 24 * 2);
+    expect(datasetState(dataset)).toBe("complete");
+    expect(dailyMaximums(dataset).map((d) => [d.date, d.expected, d.usable, d.partial, d.available])).toEqual([
+      ["2025-09-06", 12, 12, false, true],
+      ["2025-09-07", 23, 23, false, true],
+      ["2025-09-08", 24, 24, false, true],
+      ["2025-09-09", 24, 24, false, true],
+    ]);
+    const chart = chartWindow(dataset);
+    expect(chart).toHaveLength(24);
+    expect(chart.every((s) => s.europeanAqi !== null && s.pm2_5 !== null && s.pm10 !== null)).toBe(true);
+  });
+
+  it("keeps the local midnight date marker in explicit chart axis ticks", () => {
+    const dataset = syntheticAirQualityDataset(KYIV, hour); // 2026-12-11 12:00 Kyiv
+    const rows = chartRows(dataset);
+    const midnight = rows.find((row) => row.date === "2026-12-12" && row.hourLabel === "00:00")!;
+    expect(midnight).toBeTruthy();
+    expect(midnight.axisLabel).toContain("12 Dec");
+    expect(midnight.axisLabel).toContain("00:00");
+    const ticks = chartAxisTicks(rows);
+    expect(ticks).toEqual([rows[0].axisLabel, midnight.axisLabel, rows[rows.length - 1].axisLabel]);
+    expect(ticks.some((tick) => tick.includes("12 Dec") && tick.includes("00:00"))).toBe(true);
   });
 
   it("classifies complete, partial and empty datasets", () => {

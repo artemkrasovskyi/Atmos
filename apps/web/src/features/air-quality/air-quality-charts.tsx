@@ -1,7 +1,7 @@
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Panel } from "../../components/ui/panel";
 import { aqiCategory } from "./aqi";
-import { chartRows, type AirQualityChartRow } from "./chart-model";
+import { chartAxisTicks, chartRows, type AirQualityChartRow } from "./chart-model";
 import { formatAqiValue, formatConcentration } from "./format";
 import type { AirQualityDataset } from "./types";
 
@@ -122,6 +122,7 @@ function dotRenderer(rows: AirQualityChartRow[], key: "europeanAqi" | "pm2_5" | 
 
 export function AirQualityCharts({ dataset }: { dataset: AirQualityDataset }) {
   const rows = chartRows(dataset);
+  const axisTicks = chartAxisTicks(rows);
   const aqiHasData = rows.some((row) => row.europeanAqi !== null);
   const pmHasData = rows.some((row) => row.pm2_5 !== null || row.pm10 !== null);
   const maxValidAqi = rows.reduce((max, row) => (row.europeanAqi === null ? max : Math.max(max, row.europeanAqi)), 0);
@@ -131,11 +132,13 @@ export function AirQualityCharts({ dataset }: { dataset: AirQualityDataset }) {
       <CartesianGrid stroke={GRID} strokeDasharray="3 3" />
       <XAxis
         dataKey="axisLabel"
+        ticks={axisTicks}
+        interval={0}
         tick={TICK}
         tickLine={false}
         axisLine={{ stroke: GRID }}
-        interval="preserveStartEnd"
-        minTickGap={28}
+        tickMargin={6}
+        padding={{ left: 28, right: 16 }}
       />
     </>
   );

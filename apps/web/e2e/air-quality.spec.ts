@@ -36,10 +36,14 @@ type RouteHandler = (id: string, route: Route) => Promise<void> | void;
 
 async function mockApi(
   page: Page,
-  opts: { weather?: RouteHandler; search?: (q: string, route: Route) => Promise<void> | void } = {},
+  opts: {
+    weather?: RouteHandler;
+    search?: (q: string, route: Route) => Promise<void> | void;
+    now?: Date;
+  } = {},
 ) {
   const calls: Calls = { weather: [], search: [], city: [], other: [] };
-  await page.clock.install({ time: FIXED_NOW });
+  await page.clock.install({ time: opts.now ?? FIXED_NOW });
   await page.route(/^https:\/\/api\.mapbox\.com\/styles\/v1\/mapbox\/dark-v11/, (route) =>
     route.fulfill({
       json: {
@@ -756,6 +760,92 @@ test.describe("values, charts, accessibility and layout (AQF-REQ-003–007/010, 
     await expect(pmTip).toBeVisible();
     await expect(pmTip).toContainText(/PM2\.5: .*µg\/m³/);
     await expect(pmTip).toContainText(/PM10: .*µg\/m³/);
+    // Both axes show the local midnight date marker, not just hour-only ticks.
+    for (const id of ["aq-chart-aqi", "aq-chart-pm"] as const) {
+      const ticks = await chart(page, id).locator(".recharts-cartesian-axis-tick-value").allTextContents();
+      expect(
+        ticks.some((tick) => /Sat 12 Dec/.test(tick) && /00:00/.test(tick)),
+        `${id} midnight date marker: ${ticks.join(" | ")}`,
+      ).toBe(true);
+    }
+  });
+
+  test("complete Santiago spring-forward data renders as complete with 24 chart hours", async ({ page }) => {
+    const santiago = {
+      id: 3871336,
+      city: "Santiago",
+      country: "Chile",
+      countryCode: "CL",
+      timeZone: "America/Santiago",
+    };
+    await mockApi(page, { now: new Date("2025-09-06T16:30:00Z") });
+    const reqs = await controlAq(page);
+    await seed(page, santiago);
+    await page.goto("/air-quality");
+    await expect(results(page)).toHaveAttribute("data-state", "complete");
+    await expect(page.getByTestId("aq-partial-notice")).toHaveCount(0);
+    await expect(page.locator('[data-testid^="aq-forecast-note-"]')).toHaveCount(0);
+    await expect(page.getByTestId("aq-forecast-item-1")).toHaveAttribute("data-date", "2025-09-07");
+    await expect(page.getByTestId("aq-forecast-item-1")).toHaveAttribute("data-partial", "false");
+    await expect(page.getByTestId("aq-forecast-item-1")).toHaveAttribute("data-available", "true");
+    const rows = await aqTable(page)
+      .locator("tbody tr")
+      .evaluateAll((trs) => trs.map((tr) => tr.querySelector("td")?.textContent ?? ""));
+    expect(rows).toHaveLength(24);
+    expect(rows).not.toContain("Unavailable");
+    expect(reqs).toEqual([
+      { locationId: 3871336, timeZone: "America/Santiago", referenceHour: "2025-09-06T16:00:00.000Z" },
+    ]);
+  });
+
+  test("Australia/Lord_Howe half-hour spring transition uses the city-local reference hour and series", async ({
+    page,
+  }) => {
+    const lordHowe = {
+      id: 2160001,
+      city: "Lord Howe Island",
+      country: "Australia",
+      countryCode: "AU",
+      timeZone: "Australia/Lord_Howe",
+    };
+    await mockApi(page, { now: new Date("2025-10-04T15:45:00Z") }); // 02:45 local after 02:00->02:30 jump
+    const reqs = await controlAq(page);
+    await seed(page, lordHowe);
+    await page.goto("/air-quality");
+    await expect(results(page)).toHaveAttribute("data-city-id", "2160001");
+    await expect(results(page)).toHaveAttribute("data-state", "complete");
+    await expect(page.getByTestId("aq-reference-time")).toContainText("02:30");
+    await expect(page.getByTestId("aq-reference-time")).toContainText("5 Oct");
+    await expect(page.getByTestId("aq-forecast-item-0")).toHaveAttribute("data-date", "2025-10-05");
+    expect(reqs).toEqual([
+      { locationId: 2160001, timeZone: "Australia/Lord_Howe", referenceHour: "2025-10-04T15:30:00.000Z" },
+    ]);
+  });
+
+  test("a non-IANA offset time zone is rejected as invalid city time", async ({ page }) => {
+    const offsetCity = {
+      id: 5600,
+      city: "Offsetville",
+      country: "Testland",
+      countryCode: "TL",
+      timeZone: "+05:30",
+    };
+    await mockApi(page, {
+      search: (_q, route) => route.fulfill({ json: { locations: [offsetCity] } }),
+      weather: (_id, route) => route.fulfill({ json: { ...kyivWeather, location: offsetCity } }),
+    });
+    const reqs = await controlAq(page);
+    await seed(page, kyiv);
+    await page.goto("/air-quality");
+    await expect(results(page)).toHaveAttribute("data-city-id", "703448");
+    await search(page, "Offset");
+    await pick(page, /Offsetville/);
+    await expect(page.getByTestId("aq-invalid-zone")).toContainText("City time unavailable for Offsetville");
+    await expect(page.getByTestId("aq-current-context")).toContainText("Offsetville");
+    await expect(page.getByTestId("aq-retained-notice")).toContainText("Kyiv");
+    await expect(results(page)).toHaveAttribute("data-city-id", "703448");
+    expect(reqs.some((r) => r.locationId === 5600)).toBe(false);
+    expect(await stored(page)).toBe(5600);
   });
 
   test("a missing pollutant is Unavailable while an observed zero remains a measurement", async ({ page }) => {

@@ -125,3 +125,67 @@ describe("hourly instant series through the fourth city-local date", () => {
     ]);
   });
 });
+
+describe("review regressions — IANA validation and half-hour/midnight transitions", () => {
+  it("rejects ECMA-402 offset identifiers as non-IANA zones with no fallback", () => {
+    for (const zone of ["+05:30", "+0530", "+05", "-04:00", "-0400"]) {
+      const ref = referenceHourFor(zone, Date.parse("2026-12-11T10:30:00Z"));
+      expect("error" in ref && ref.error.kind).toBe("invalid-time-zone");
+      expect("error" in ref && ref.error).toBeInstanceOf(AirQualityError);
+      expect(() => localDate(Date.now(), zone)).toThrow(AirQualityError);
+      expect(() => localHourLabel(Date.now(), zone)).toThrow(AirQualityError);
+      expect(() => localDayLabel(Date.now(), zone)).toThrow(AirQualityError);
+      expect(() => startOfLocalDate("2026-12-11", zone)).toThrow(AirQualityError);
+      expect(() => hourlyInstants("2026-12-11T10:00:00.000Z", zone)).toThrow(AirQualityError);
+    }
+    // A real IANA link with a sign in its name stays accepted.
+    expect(referenceHourFor("Etc/GMT+5", Date.parse("2026-12-11T10:30:00Z"))).toEqual({
+      hour: "2026-12-11T10:00:00.000Z",
+    });
+  });
+
+  it("follows Australia/Lord_Howe at its half-hour spring transition for reference hour and series", () => {
+    const tz = "Australia/Lord_Howe";
+    const transition = Date.parse("2025-10-04T15:30:00Z"); // local 02:00 jumps to 02:30
+    // 02:45 local after the jump: the containing local hour starts at 02:30 local = 15:30Z.
+    const after = referenceHourFor(tz, transition + 15 * 60 * 1000);
+    expect(hourOf(after)).toBe("2025-10-04T15:30:00.000Z");
+    expect(localDate(hourOf(after), tz)).toBe("2025-10-05");
+    expect(localHour(hourOf(after), tz)).toBe(2);
+    expect(localHourLabel(hourOf(after), tz)).toBe("02:30");
+    const afterSeries = hourlyInstants(hourOf(after), tz);
+    expect(afterSeries.slice(0, 3).map((instant) => localHourLabel(instant, tz))).toEqual([
+      "02:30",
+      "03:30",
+      "04:30",
+    ]);
+    expect(afterSeries.slice(0, 3).map((instant) => localHour(instant, tz))).toEqual([2, 3, 4]);
+    // 01:45 local before the jump: hour starts at 01:00 local = 14:30Z; the series crosses the jump.
+    const before = referenceHourFor(tz, transition - 15 * 60 * 1000);
+    expect(hourOf(before)).toBe("2025-10-04T14:30:00.000Z");
+    expect(localHourLabel(hourOf(before), tz)).toBe("01:00");
+    const beforeSeries = hourlyInstants(hourOf(before), tz);
+    expect(beforeSeries.slice(0, 3).map((instant) => localHourLabel(instant, tz))).toEqual([
+      "01:00",
+      "02:30",
+      "03:30",
+    ]);
+  });
+
+  it("starts America/Santiago's spring-forward date at its real first hour, not a nonexistent midnight", () => {
+    const tz = "America/Santiago";
+    expect(new Date(startOfLocalDate("2025-09-07", tz)).toISOString()).toBe("2025-09-07T04:00:00.000Z");
+    const after = referenceHourFor(tz, Date.parse("2025-09-07T04:30:00Z")); // 01:30 local (-03)
+    expect(hourOf(after)).toBe("2025-09-07T04:00:00.000Z");
+    expect(localHourLabel(hourOf(after), tz)).toBe("01:00");
+    const before = referenceHourFor(tz, Date.parse("2025-09-07T03:45:00Z")); // 23:45 local (-04)
+    expect(hourOf(before)).toBe("2025-09-07T03:00:00.000Z");
+    expect(localHourLabel(hourOf(before), tz)).toBe("23:00");
+    expect(localDaySpans("2025-09-06T16:00:00.000Z", tz)).toEqual([
+      { date: "2025-09-06", expected: 12 },
+      { date: "2025-09-07", expected: 23 },
+      { date: "2025-09-08", expected: 24 },
+      { date: "2025-09-09", expected: 24 },
+    ]);
+  });
+});

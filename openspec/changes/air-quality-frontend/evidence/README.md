@@ -3,8 +3,18 @@
 - **Change:** `air-quality-frontend` (implemented tasks 1.1, 1.2, 1.3, 2.1, 2.2 and 3.1 only; 3.2 is left to an independent reviewer)
 - **Approved planning commit:** `2b2febcdd48e78d02fc9d8b7179593b6626eff4e` (parent `7d7d3204c259f1c7231efdbcfa9e354b8637a7a6`, base `844b24694eb6bbb0317d4483bfdab22626569b89`)
 - **Branch:** `orchestrator/sidebar-figma-tasks/root` (fast-forwarded from `1b08111` to `2b2febc` before implementation; no rebase/reset)
-- **Final implementation revision:** exact local commit SHA reported in the implementation handoff (`HEAD` of the branch containing this file)
+- **Previous reviewed commit:** `63e7efbe95cd6e64db1dcc471fd68496e1d8de47` (independent review returned FAIL on 4 findings; fixed in the review-fix commit)
+- **Final implementation revision:** exact local commit SHA reported in the review-fix handoff (`HEAD` of the branch containing this file; child of `63e7efb`)
 - **Scope:** frontend only; no Backend, shared contracts, new dependencies, infrastructure, specs, requirements, design, ownership or MANUAL changes
+
+## Independent review round 1 — fixes (all four findings)
+
+1. **AQF-AC-007 / AQF-TDEC-003 — Australia/Lord_Howe half-hour spring transition:** `time.ts` now finds the reference hour by locating the first instant of the current city-local hour occurrence (binary search on local date/hour plus the actual current UTC offset), so a local hour start skipped by a half-hour jump resolves to the real local clock start (`2025-10-04T15:30:00.000Z` = `02:30` local for `2025-10-04T15:45:00Z`), and the hourly instant series starts at that city-local hour and follows actual local clock labels (`02:30`, `03:30`, …; before the jump `01:00`, `02:30`, …). Regression: `time.test.ts` Lord Howe case; Playwright Lord Howe case.
+2. **AQF-AC-007 — midnight date marker on both chart axes:** `chart-model.ts` exposes `chartAxisTicks` (first hour, every local date change including midnight, last hour); both Recharts `XAxis` instances render those explicit ticks with `interval={0}` and axis padding so automatic tick thinning can no longer drop the midnight date marker. Regressions: `air-quality-model.test.ts` `chartAxisTicks` case; Playwright asserts both chart axes contain `Sat 12 Dec · 00:00` in the complete-data test.
+3. **AQF-AC-008 / AQF-TDEC-003 — non-IANA offset identifiers:** `time.ts` rejects identifiers starting with `+`/`-` before any `Intl` call (ECMA-402 accepts offsets such as `+05:30`), returning/throwing the typed `AirQualityError("invalid-time-zone")` with no fallback; real IANA links such as `Etc/GMT+5` remain accepted. Regressions: `time.test.ts` offset list (`+05:30`, `+0530`, `+05`, `-04:00`, `-0400`) plus valid `Etc/GMT+5`; Playwright `Offsetville` invalid-zone case.
+4. **AQF-AC-011 / AQF-AC-014 — America/Santiago spring-forward coverage/complete rendering:** `startOfLocalDate` now binary-searches the first instant whose city-local date is at least the requested date, so a nonexistent midnight (Santiago 2025-09-07 jumps `00:00` → `01:00` at `04:00Z`) starts at `04:00Z`; day durations/expected hours become `12, 23, 24, 24` (instead of miscomputing `24` for the 23-hour day), `datasetState` is `complete`, no partial notice/forecast note appears, and all 24 chart hours render with data. Regressions: `time.test.ts`, `air-quality-model.test.ts`, `air-quality-view.test.tsx` page render, and Playwright Santiago complete-data case.
+
+All previously passing criteria remain covered by the re-run suites below. **AQF-AC-020 stays OPEN/PENDING** (no approved Air Quality Figma reference).
 
 ## Tool versions
 
@@ -16,10 +26,10 @@
 Run on the final implementation content and re-run on the exact final commit after committing.
 
 1. `pnpm exec turbo run build typecheck lint test --filter=@atmos/web`
-   - **Outcome:** PASS — `Tasks: 5 successful, 5 total` (contracts build cache hit); `eslint .` clean; `tsc -p tsconfig.json --noEmit` clean; Vite production build transformed 3200 modules and completed (`dist/index.html`, CSS and JS assets emitted); `vitest run`: **25 test files passed, 278 tests passed**.
+   - **Outcome:** PASS — `Tasks: 5 successful, 5 total` (contracts build cache hit); `eslint .` clean; `tsc -p tsconfig.json --noEmit` clean; Vite production build transformed 3200 modules and completed (`dist/index.html`, CSS and JS assets emitted); `vitest run`: **25 test files passed, 284 tests passed** (including the six new review-regression tests).
    - Non-failing output: Vite chunk-size advisory (>500 kB, pre-existing); jsdom prints `Not implemented: Window's scrollTo()` from router navigation tests.
 2. `VITE_MAPBOX_ACCESS_TOKEN=<public pk token from the configured main workspace env> pnpm --filter @atmos/web e2e --reporter=list`
-   - **Outcome:** PASS — **102 tests, 91 passed, 11 skipped** (only the env-gated visual capture tests are skipped). Covers `air-quality.spec.ts` (25 passed), `analytics.spec.ts` (all passed), `authentication.spec.ts` (all passed) and `overview.spec.ts` including Wind & Air US AQI (all passed).
+   - **Outcome:** PASS — **105 tests, 94 passed, 11 skipped** (only the env-gated visual capture tests are skipped). Covers `air-quality.spec.ts` (28 passed; 25 original + 3 review regressions), `analytics.spec.ts` (all passed), `authentication.spec.ts` (all passed) and `overview.spec.ts` including Wind & Air US AQI (all passed).
    - Environment prerequisite: this worktree has no gitignored `apps/web/.env`, so a run without a token reports the map as "not configured" and the 3 existing Overview/Analytics map-marker tests fail. Supplying the configured public `VITE_MAPBOX_ACCESS_TOKEN` at build time (from `/Users/artemkrasovskyi/Workspace/Atmos/apps/web/.env`, value not recorded or committed) makes all 91 tests pass. This affects only the pre-existing Overview/Analytics map assertions; Air Quality tests pass without Mapbox.
 3. `pnpm --filter @atmos/web build && E2E_STANDARD=1 pnpm --filter @atmos/web e2e --reporter=list`
    - **Outcome:** PASS — standard production build completed (3200 modules; same chunk-size advisory); **8 of 8 standard-build smoke tests passed**.
@@ -42,13 +52,13 @@ Run on the final implementation content and re-run on the exact final commit aft
 ## V2 — Time, classification and aggregation
 
 - `aqi.test.ts` (21 tests): every boundary 0/20/21/40/41/60/61/80/81/100/101/large, null/undefined/negative/NaN/±Infinity → Unavailable, six-band upper-inclusive table, six-segment marker mapping and >100 clamp.
-- `time.test.ts` (8 tests): Kyiv reference hour (`2026-12-11T10:30Z` → `2026-12-11T10:00:00.000Z`); half-hour (`Asia/Kolkata`) and quarter-hour (`Asia/Eucla`) offsets; invalid zone returns/throws typed `invalid-time-zone` with no browser/UTC/Kyiv fallback; city vs browser date disagreement (Kyiv, Los Angeles, Kiritimati, UTC); +1 h series through fourth local date; Kyiv spring-forward (95 instants, skipped `03:00`, 23-hour day) and fall-back (97 instants, 25-hour day, repeated `03:00 (UTC+3)` / `03:00 (UTC+2)` distinguished); mid-day reference expected hours `12,24,24,24`.
-- `air-quality-model.test.ts` (16 tests): mid-day daily maximums/gaps/empty days; chart window 24 rows and overlap agreement with daily maxima and reference hour; 23/25-hour DST days; complete/partial/empty states; synthetic determinism, city separation, non-negative rounded values, PM2.5 ≤ PM10, current = reference-hour sample, complete coverage through the fourth date, >100 only for some city profiles; query identity keys, no-retry/refetch/no-poll policy, source substitution and safe error normalization; fixture ok/error, empty, per-field omit, forced AQI, current overrides, invalid zone and abort-ignoring late delivery.
-- `air-quality-view.test.tsx` custom source/page render confirms current AQI 42 → Moderate, marker, four forecast entries, six pollutant cards, both charts/tables and no Weather/API request.
+- `time.test.ts` (11 tests): Kyiv reference hour (`2026-12-11T10:30Z` → `2026-12-11T10:00:00.000Z`); half-hour (`Asia/Kolkata`) and quarter-hour (`Asia/Eucla`) offsets; invalid zone returns/throws typed `invalid-time-zone` with no browser/UTC/Kyiv fallback; city vs browser date disagreement (Kyiv, Los Angeles, Kiritimati, UTC); +1 h series through fourth local date; Kyiv spring-forward (95 instants, skipped `03:00`, 23-hour day) and fall-back (97 instants, 25-hour day, repeated `03:00 (UTC+3)` / `03:00 (UTC+2)` distinguished); mid-day reference expected hours `12,24,24,24`; **review regressions:** IANA-only offset rejection (`+05:30` etc., `Etc/GMT+5` accepted), Lord Howe half-hour spring reference/series, Santiago nonexistent-midnight date start/reference/expected hours.
+- `air-quality-model.test.ts` (18 tests): mid-day daily maximums/gaps/empty days; chart window 24 rows and overlap agreement with daily maxima and reference hour; 23/25-hour DST days; complete/partial/empty states; synthetic determinism, city separation, non-negative rounded values, PM2.5 ≤ PM10, current = reference-hour sample, complete coverage through the fourth date, >100 only for some city profiles; query identity keys, no-retry/refetch/no-poll policy, source substitution and safe error normalization; fixture ok/error, empty, per-field omit, forced AQI, current overrides, invalid zone and abort-ignoring late delivery; **review regressions:** Santiago complete 23-hour spring day with 24 chart hours; explicit chart axis ticks preserving midnight date marker.
+- `air-quality-view.test.tsx` custom source/page render confirms current AQI 42 → Moderate, marker, four forecast entries, six pollutant cards, both charts/tables and no Weather/API request; **review regression:** Santiago complete page render (`data-state="complete"`, no partial notice/forecast notes, 24 chart table rows with values).
 
 ## V3 — Air Quality browser behavior
 
-`air-quality.spec.ts` (25 tests run in gate 2; 5 additional capture tests run only with `E2E_AQ_EVIDENCE_DIR`):
+`air-quality.spec.ts` (28 tests run in gate 2; 5 additional capture tests run only with `E2E_AQ_EVIDENCE_DIR`):
 
 - Guest direct entry and sidebar entry by pointer and keyboard in expanded/collapsed sidebar with no document reload and `aria-current="page"`.
 - Default Kyiv with Weather unavailable; saved-city restore/reload; shared location confirmation, failure, both arrival orders, rapid B→C late results and pending navigation across all three routes.
@@ -58,14 +68,15 @@ Run on the final implementation content and re-run on the exact final commit aft
 - City-local Kiritimati reference date `Sat 12 Dec · 00:00` and first forecast date `2026-12-12` despite browser Europe/Kyiv date.
 - No horizontal overflow/clipping at 1440×1000 expanded and collapsed, 820×1180 and 390×844; desktop side-by-side geometry (current/forecast, six pollutant row, two chart row); visible focus outlines and accessible names.
 - Synthetic data label present in every state, including loading, partial, empty, error, pending and retained.
+- **Review regressions:** both chart axes visibly include the `Sat 12 Dec · 00:00` midnight date marker; complete Santiago spring-forward data renders `data-state="complete"` with no partial notice/forecast note and 24 chart table hours; Lord Howe half-hour spring transition shows `02:30` local reference time and `2025-10-04T15:30:00.000Z`; `+05:30` city zone is rejected as invalid city time with retained prior dataset and no source request.
 
 ## V4 — Visual evidence captures
 
-All PNGs are exact viewport captures (`fullPage: false`) produced by the gated capture test. Reference comparison against the approved Air Quality Figma node/export is **pending** (see AQF-AC-020 below); findings below are from the capture setup and automated DOM/layout assertions, not a fabricated Figma comparison.
+All PNGs are exact viewport captures (`fullPage: false`) produced by the gated capture test and regenerated after the review fixes (midnight date markers on both chart axes). Reference comparison against the approved Air Quality Figma node/export is **pending** (see AQF-AC-020 below); findings below are from the capture setup and automated DOM/layout assertions, not a fabricated Figma comparison.
 
 | File | Viewport | City / reference hour | Fixture instruction | Findings |
 | --- | --- | --- | --- | --- |
-| `complete-1440x1000-expanded.png` | 1440×1000 | Kyiv, saved active; `2026-12-11T10:00:00.000Z` = Fri 11 Dec 12:00 Europe/Kyiv | `outcome: ok` (complete synthetic) | Full workspace: current AQI card + 4-day forecast side by side, six pollutant cards in one row, two charts side by side; badge visible; no horizontal overflow. |
+| `complete-1440x1000-expanded.png` | 1440×1000 | Kyiv, saved active; `2026-12-11T10:00:00.000Z` = Fri 11 Dec 12:00 Europe/Kyiv | `outcome: ok` (complete synthetic) | Full workspace: current AQI card + 4-day forecast side by side, six pollutant cards in one row, two charts side by side; both axes include the `Sat 12 Dec · 00:00` midnight date marker; badge visible; no horizontal overflow. |
 | `complete-1440x1000-collapsed.png` | 1440×1000 | Same | Same | Sidebar collapsed to 80 px; all widgets remain within viewport with no horizontal overflow. |
 | `complete-820x1180.png` | 820×1180 | Same | Same | Tablet reflow; rows stack, pollutants 3 columns, charts 1 column; no horizontal overflow. |
 | `complete-390x844.png` | 390×844 | Same | Same | Phone reflow; pollutants 2 columns; header/search/badge visible; no horizontal overflow. |

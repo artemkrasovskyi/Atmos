@@ -38,3 +38,16 @@ export function chartRows(dataset: AirQualityDataset): AirQualityChartRow[] {
     };
   });
 }
+
+/**
+ * Axis ticks for the 24-hour chart window: first/last hours plus every local date change, so a
+ * midnight date marker is never dropped by automatic tick thinning.
+ */
+export function chartAxisTicks(rows: AirQualityChartRow[]): string[] {
+  if (rows.length === 0) return [];
+  const indices = new Set<number>([0, rows.length - 1]);
+  rows.forEach((row, index) => {
+    if (index > 0 && row.date !== rows[index - 1].date) indices.add(index);
+  });
+  return [...indices].sort((a, b) => a - b).map((index) => rows[index].axisLabel);
+}
