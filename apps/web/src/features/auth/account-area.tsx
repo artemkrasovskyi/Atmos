@@ -1,4 +1,4 @@
-import { LogIn, LogOut, UserPlus } from "lucide-react";
+import { LoaderCircle, LogIn, LogOut, UserPlus } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { Button } from "../../components/ui/button";
 import { IconButton } from "../../components/ui/icon-button";
@@ -129,13 +129,23 @@ export function AccountArea({ collapsed }: { collapsed: boolean }) {
           </span>
           {collapsed && (
             <IconButton
-              label="Sign out"
+              label={signingOut ? "Signing out…" : "Sign out"}
               data-account-focus
               aria-disabled={signingOut}
+              aria-busy={signingOut || undefined}
               onClick={() => !signingOut && account.signOut()}
-              className="hidden md:inline-flex md:text-sidebar-icon md:hover:bg-sidebar-active md:hover:text-sidebar-foreground"
+              className={cn(
+                "hidden md:inline-flex",
+                signingOut
+                  ? "md:cursor-not-allowed md:text-sidebar-active-foreground md:hover:bg-transparent md:hover:text-sidebar-active-foreground"
+                  : "md:text-sidebar-icon md:hover:bg-sidebar-active md:hover:text-sidebar-foreground",
+              )}
             >
-              <LogOut aria-hidden className="size-5" />
+              {signingOut ? (
+                <LoaderCircle aria-hidden className="size-5 animate-spin" />
+              ) : (
+                <LogOut aria-hidden className="size-5" />
+              )}
             </IconButton>
           )}
           <Button

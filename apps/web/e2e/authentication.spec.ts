@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
   account,
   callCounts,
@@ -535,6 +535,81 @@ test.describe("sidebar Figma alignment (FFE-SHELL-008, 009)", () => {
     expect((await record(nav, [])).width).toBe(80);
     await expect(analytics).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
+  });
+
+  test("collapsed pending sign-out is visually distinct from idle and keeps guarded behavior (VER-001, SFA-FE-AC-004)", async ({
+    page,
+  }) => {
+    await mockApp(page);
+    await page.goto("/");
+    await openSignIn(page);
+    await fillSignIn(page);
+    await submit(page, "Sign in").click();
+    await expectAuthenticated(page);
+    await page.getByRole("button", { name: "Collapse sidebar" }).click();
+
+    const describeSignOut = (locator: Locator) =>
+      locator.evaluate((el) => {
+        const style = getComputedStyle(el);
+        const icon = el.querySelector("svg");
+        const rect = el.getBoundingClientRect();
+        return {
+          ariaDisabled: el.getAttribute("aria-disabled"),
+          ariaBusy: el.getAttribute("aria-busy"),
+          color: style.color,
+          backgroundColor: style.backgroundColor,
+          opacity: style.opacity,
+          iconClass: icon?.getAttribute("class") ?? "",
+          spinning: Boolean(el.querySelector("svg.animate-spin")),
+          rect: { x: rect.x, width: rect.width, height: rect.height },
+        };
+      });
+
+    const signOut = account(page).getByRole("button", { name: "Sign out" });
+    await expect(signOut).toBeVisible();
+    const idle = await describeSignOut(signOut);
+    expect(idle.ariaDisabled).toBe("false");
+    expect(idle.spinning).toBe(false);
+
+    await queue(page, "signOut", { hold: true });
+    await signOut.click();
+    const pending = account(page).getByRole("button", { name: "Signing out…" });
+    await expect(pending).toBeVisible();
+    await expect(pending).toHaveAttribute("aria-disabled", "true");
+    await expect(pending).toHaveAttribute("aria-busy", "true");
+    await page.mouse.move(900, 900);
+    await expect.poll(() => pending.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(174, 213, 239)");
+    const waiting = await describeSignOut(pending);
+    expect(waiting.spinning).toBe(true);
+    expect(waiting.iconClass).not.toBe(idle.iconClass);
+    expect(waiting.color).not.toBe(idle.color);
+    expect(waiting.rect).toEqual(idle.rect);
+    expect(waiting.rect.x + waiting.rect.width / 2).toBe(40);
+
+    // Pending is guarded: a second click cannot issue another sign-out request.
+    await pending.click({ force: true });
+    await page.waitForTimeout(100);
+    expect((await callCounts(page)).signOut).toBe(1);
+    await release(page, "signOut");
+    await expectGuest(page);
+    expect((await callCounts(page)).signOut).toBe(1);
+
+    // Failure regression: pending decoration clears, error stays visible and retry succeeds.
+    await openSignIn(page);
+    await fillSignIn(page);
+    await submit(page, "Sign in").click();
+    await expect(account(page).getByRole("button", { name: "Sign out" })).toBeVisible();
+    await queue(page, "signOut", { outcome: "service-error" });
+    await account(page).getByRole("button", { name: "Sign out" }).click();
+    await expect(page.getByTestId("account-signout-error")).toBeVisible();
+    const retry = account(page).getByRole("button", { name: "Sign out" });
+    const failed = await describeSignOut(retry);
+    expect(failed.ariaDisabled).toBe("false");
+    expect(failed.spinning).toBe(false);
+    expect(failed.iconClass).toBe(idle.iconClass);
+    await retry.click();
+    await expectGuest(page);
+    expect((await callCounts(page)).signOut).toBe(3);
   });
 
   test("tablet and mobile layouts keep the sidebar within the viewport without overflow", async ({ page }) => {
