@@ -1,5 +1,5 @@
 import { Link, Outlet } from "@tanstack/react-router";
-import { ChartLine, LayoutGrid, PanelLeftClose, PanelLeftOpen, Wind } from "lucide-react";
+import { ChartLine, LayoutGrid, Leaf, PanelLeftClose, PanelLeftOpen, Wind } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { useSidebarStore } from "../../store/sidebar";
 import { IconButton } from "../ui/icon-button";
@@ -81,6 +81,14 @@ function Sidebar() {
             <Link to="/analytics" className={cn(itemClass, collapsed && collapsedItem)}>
               <ChartLine aria-hidden className={iconClass} />
               <span className={label}>Historical Analytics</span>
+            </Link>
+          </Tooltip>
+        </li>
+        <li>
+          <Tooltip label="Air Quality">
+            <Link to="/air-quality" className={cn(itemClass, collapsed && collapsedItem)}>
+              <Leaf aria-hidden className={iconClass} />
+              <span className={label}>Air Quality</span>
             </Link>
           </Tooltip>
         </li>

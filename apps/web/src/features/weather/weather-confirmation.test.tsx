@@ -8,6 +8,7 @@ import { createQueryClient } from "../../query/client";
 import { getApiClient } from "../../api/client";
 import { DEFAULT_LOCATION, useLocationStore } from "../../store/location";
 import { useHistoryShownStore } from "../../store/history-shown";
+import { useAirQualityShownStore } from "../../store/air-quality-shown";
 import { installWeatherAdapter, mkLocation, mkWeather, type WeatherCall } from "../../test-utils/weather";
 
 let calls: WeatherCall[];
@@ -19,6 +20,7 @@ beforeEach(() => {
   calls = installWeatherAdapter(getApiClient());
   useLocationStore.setState({ activeLocation: undefined, pendingCandidate: undefined, generation: 0 });
   useHistoryShownStore.setState({ data: undefined, any: undefined });
+  useAirQualityShownStore.setState({ data: undefined, any: undefined });
 });
 
 const mountAt = (path: string) => {
@@ -238,5 +240,43 @@ describe("single request ownership through navigation", () => {
     await waitFor(() => expect(ids()).toEqual([703448])); // Overview confirms the initial default
     await resolve(703448, mkLocation(703448, "Kyiv"));
     await waitFor(() => expect(stored()).toBe(703448));
+  });
+});
+
+describe("Weather confirmation from Air Quality (AQF-TDEC-001, AQF-AC-003–006)", () => {
+  const atAirQuality = async () => {
+    const router = mountAt("/air-quality");
+    await waitFor(() => expect(router.state.location.pathname).toBe("/air-quality"));
+    return router;
+  };
+
+  it("opens the default Kyiv on Air Quality without a Weather request or persistence", async () => {
+    await atAirQuality();
+    expect(calls).toHaveLength(0);
+    expect(useLocationStore.getState().activeLocation).toBeUndefined();
+    expect(stored()).toBeNull();
+  });
+
+  it("confirms and persists a candidate selected on Air Quality only after matching Weather", async () => {
+    saved(A);
+    await atAirQuality();
+    expect(calls).toHaveLength(0);
+    await select(B);
+    await waitFor(() => expect(ids()).toEqual([2]));
+    expect(useLocationStore.getState().activeLocation?.id).toBe(1);
+    expect(stored()).toBe(1);
+    await act(async () => calls[0].resolve(mkWeather(C)));
+    expect(useLocationStore.getState().activeLocation?.id).toBe(1);
+    expect(useLocationStore.getState().pendingCandidate?.id).toBe(2);
+    expect(stored()).toBe(1);
+    await select(C);
+    await waitFor(() => expect(ids()).toEqual([2, 3]));
+    await resolve(2, B); // obsolete generation
+    expect(useLocationStore.getState().activeLocation?.id).toBe(1);
+    expect(stored()).toBe(1);
+    await resolve(3, C);
+    await waitFor(() => expect(stored()).toBe(3));
+    expect(useLocationStore.getState().activeLocation?.id).toBe(3);
+    expect(useLocationStore.getState().pendingCandidate).toBeUndefined();
   });
 });

@@ -7,6 +7,7 @@ import { weatherQueryOptions } from "../../query/weather";
 
 export const OVERVIEW_PATH = "/";
 export const ANALYTICS_PATH = "/analytics";
+export const AIR_QUALITY_PATH = "/air-quality";
 
 interface WeatherConfirmation {
   /** The city awaiting real Weather confirmation (a pending candidate, or Kyiv on Overview's first visit). */
@@ -17,7 +18,7 @@ interface WeatherConfirmation {
 const Context = createContext<WeatherConfirmation | null>(null);
 
 /**
- * The single owner of Weather confirmation for both routes. A pending candidate (or Kyiv on a
+ * The single owner of Weather confirmation for all supported routes. A pending candidate (or Kyiv on a
  * first Overview visit) becomes active only after its own valid Weather succeeds for the current
  * selection generation, whichever route started it. Mounted once above the router outlet, so a
  * pending selection keeps one in-flight request and one commit effect through navigation.
@@ -30,8 +31,8 @@ export function WeatherConfirmationProvider({ children }: { children: ReactNode 
   const generation = useLocationStore((s) => s.generation);
   const confirmLocation = useLocationStore((s) => s.confirmLocation);
 
-  const supported = pathname === OVERVIEW_PATH || pathname === ANALYTICS_PATH;
-  // Only Overview confirms the initial default. Analytics can show Kyiv history without it.
+  const supported = pathname === OVERVIEW_PATH || pathname === ANALYTICS_PATH || pathname === AIR_QUALITY_PATH;
+  // Only Overview confirms the initial default. Analytics and Air Quality can show Kyiv without it.
   const initialDefault = pathname === OVERVIEW_PATH && !active ? DEFAULT_LOCATION : undefined;
   const target = supported ? (pending ?? initialDefault) : undefined;
   const targetQuery = useQuery(weatherQueryOptions(target?.id));

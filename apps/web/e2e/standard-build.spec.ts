@@ -4,15 +4,20 @@ import { account, dialog, expectAuthenticated, expectGuest, marker } from "./aut
 import kyivWeather from "./fixtures/weather-kyiv.json" with { type: "json" };
 import kyivCity from "./fixtures/city-kyiv.json" with { type: "json" };
 
-// Runs against the standard production build (`pnpm build`, no `--mode e2e`). Proves both routes
-// open and that test-only history controls are not reachable there: a control function is
+// Runs against the standard production build (`pnpm build`, no `--mode e2e`). Proves the routes
+// open and that test-only history/Air Quality controls are not reachable there: control functions are
 // registered on the page, yet the app must never call it.
 test("standard build opens both routes with deterministic synthetic history and no fixture controls", async ({
   page,
 }) => {
   let controlCalls = 0;
+  let aqControlCalls = 0;
   await page.exposeFunction("__atmosHistoryFixture", () => {
     controlCalls += 1;
+    return { outcome: "error" };
+  });
+  await page.exposeFunction("__atmosAirQualityFixture", () => {
+    aqControlCalls += 1;
     return { outcome: "error" };
   });
   const seen: string[] = [];
@@ -39,6 +44,17 @@ test("standard build opens both routes with deterministic synthetic history and 
   await expect(page.getByTestId("history-results")).toBeVisible();
   expect(await page.getByTestId("kpi-temperature-value").textContent()).toBe(first);
   expect(controlCalls).toBe(0);
+  await page.getByRole("link", { name: "Air Quality" }).click();
+  await expect(page.getByRole("heading", { name: "Air Quality" })).toBeVisible();
+  await expect(page.getByTestId("aq-results")).toBeVisible();
+  await expect(page.getByTestId("aq-synthetic-label")).toContainText("Synthetic");
+  await expect(page.getByTestId("aq-error")).toHaveCount(0);
+  expect(aqControlCalls).toBe(0);
+  const firstAqi = await page.getByTestId("aq-current-value").textContent();
+  await page.goto("/air-quality");
+  await expect(page.getByTestId("aq-results")).toBeVisible();
+  expect(await page.getByTestId("aq-current-value").textContent()).toBe(firstAqi);
+  expect(aqControlCalls).toBe(0);
   expect(seen.filter((p) => !/\/weather\/(weather|city|cities)$/.test(p))).toEqual([]);
   // No fixture control UI or storage.
   await expect(page.getByText(/fixture/i)).toHaveCount(0);
@@ -277,6 +293,7 @@ test.describe("standard build: simulated authentication without any flag", () =>
     for (const src of all) {
       expect(src).not.toContain("__atmosAuthFixture");
       expect(src).not.toContain("VITE_AUTH_MOCK_ENABLED");
+      expect(src).not.toContain("__atmosAirQualityFixture");
     }
     expect(files.some((f) => /fixture-driver/.test(f))).toBe(false);
   });

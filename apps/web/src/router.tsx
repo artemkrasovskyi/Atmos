@@ -1,6 +1,7 @@
 import { createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
 import { AppShell } from "./components/layout/app-shell";
 import { HistoricalAnalyticsPage } from "./features/history/analytics-page";
+import { AirQualityPage } from "./features/air-quality/air-quality-page";
 import { NotFoundPage, OverviewPage, RouteError } from "./components/layout/route-states";
 
 const rootRoute = createRootRoute({ component: AppShell });
@@ -13,10 +14,16 @@ const analyticsRoute = createRoute({
   component: HistoricalAnalyticsPage,
 });
 
+const airQualityRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/air-quality",
+  component: AirQualityPage,
+});
+
 // Catch-all keeps the shell visible for unknown URLs.
 const notFoundRoute = createRoute({ getParentRoute: () => rootRoute, path: "$", component: NotFoundPage });
 
-export const routeTree = rootRoute.addChildren([indexRoute, analyticsRoute, notFoundRoute]);
+export const routeTree = rootRoute.addChildren([indexRoute, analyticsRoute, airQualityRoute, notFoundRoute]);
 
 export const createAppRouter = (history?: Parameters<typeof createRouter>[0]["history"]) =>
   createRouter({ routeTree, history, defaultErrorComponent: RouteError });
