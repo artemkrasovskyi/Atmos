@@ -1,0 +1,5493 @@
+{
+  "meta": {
+    "implementationSha": "f87091fa0d7b804e7751ca3c5fb03e4f630ea864",
+    "capturedAtUtc": "2026-12-17T13:52:15.249Z",
+    "capturedAtEuropeKyiv": "17 dec. 2026 15:52:15 EET",
+    "playwrightVersion": "1.58.1",
+    "browserVersion": "145.0.7632.6",
+    "viewport": {
+      "width": 1440,
+      "height": 1000,
+      "deviceScaleFactor": 1
+    },
+    "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "fixtureBuild": "vite build --mode e2e; local fixture API + mocked Mapbox style; placeholder public token pk.evidence-placeholder baked in only to enable the map fixture tests",
+    "referenceChecksums": {
+      "expanded": "de769c6178b32aec7f345151dfc2567b69bd7417a1656589a4424778ad2cdb99",
+      "collapsed": "7ca42a40795e76ab61d117bbd14b79db8cf36980e969c5a97cf794f5cde1cfd9"
+    },
+    "externalRequestsDuringCapture": []
+  },
+  "reference": {
+    "expanded": {
+      "node": "3:272",
+      "file": "figma-expanded.png",
+      "sha256": "de769c6178b32aec7f345151dfc2567b69bd7417a1656589a4424778ad2cdb99",
+      "crop": "reference-expanded-sidebar.png",
+      "cropSize": [
+        224,
+        1000
+      ],
+      "panelWidth": 224,
+      "surfaceSample": "#151D29",
+      "activeRowBoundsInclusive": [
+        16,
+        138,
+        207,
+        179
+      ],
+      "activeRowWidth": 192,
+      "activeRowHeight": 42,
+      "activeRadiusCornerFillStart": [
+        [
+          138,
+          25
+        ],
+        [
+          139,
+          22
+        ],
+        [
+          140,
+          20
+        ],
+        [
+          141,
+          19
+        ],
+        [
+          142,
+          18
+        ],
+        [
+          143,
+          18
+        ],
+        [
+          144,
+          17
+        ],
+        [
+          145,
+          17
+        ],
+        [
+          146,
+          17
+        ],
+        [
+          147,
+          16
+        ],
+        [
+          148,
+          16
+        ]
+      ],
+      "activeFill": "#273547",
+      "separators": [
+        {
+          "y": 358,
+          "x0": 24,
+          "x1": 199,
+          "width": 176
+        },
+        {
+          "y": 895,
+          "x0": 24,
+          "x1": 199,
+          "width": 176
+        }
+      ],
+      "brandMarkBrightBbox": [
+        26,
+        32,
+        54,
+        57
+      ],
+      "activeIconBrightBbox": [
+        32,
+        151,
+        47,
+        166
+      ],
+      "brandWordmarkBrightBbox": [
+        69,
+        32,
+        156,
+        52
+      ],
+      "row1ActiveLabelBrightBbox": [
+        63,
+        153,
+        121,
+        162
+      ],
+      "row2InactiveIconBbox": [
+        32,
+        201,
+        47,
+        216
+      ],
+      "row2InactiveLabelBbox": [
+        63,
+        203,
+        145,
+        215
+      ],
+      "row2InactiveLabelColor": "#96A5B6",
+      "activeLabelColor": "#AED5EF",
+      "brandMarkColor": "#A6BDCF",
+      "brandWordmarkColor": "#EDF3F8",
+      "accountAvatarSample": "#3C566C",
+      "accountInitialsColor": "#AED5EF",
+      "accountNameSample": "#D2D8DE",
+      "accountSubSample": "#778293",
+      "separatorExpanded": {
+        "y": 895,
+        "x0": 24,
+        "x1": 199,
+        "width": 176,
+        "color": "#324052"
+      },
+      "omittedMockupSeparator": {
+        "y": 358,
+        "x0": 24,
+        "x1": 199,
+        "width": 176,
+        "color": "#324052",
+        "note": "favorites group separator; omitted per SFA-DEC-002"
+      },
+      "iconColorSample": "#A6BDCF"
+    },
+    "collapsed": {
+      "node": "3:1385",
+      "file": "figma-collapsed.png",
+      "sha256": "7ca42a40795e76ab61d117bbd14b79db8cf36980e969c5a97cf794f5cde1cfd9",
+      "crop": "reference-collapsed-sidebar.png",
+      "cropSize": [
+        80,
+        1000
+      ],
+      "panelWidth": 80,
+      "surfaceSample": "#151D29",
+      "activeRowBoundsInclusive": [
+        16,
+        138,
+        63,
+        179
+      ],
+      "activeRowWidth": 48,
+      "activeRowHeight": 42,
+      "activeRadiusCornerFillStart": [
+        [
+          138,
+          25
+        ],
+        [
+          139,
+          22
+        ],
+        [
+          140,
+          20
+        ],
+        [
+          141,
+          19
+        ],
+        [
+          142,
+          18
+        ],
+        [
+          143,
+          18
+        ],
+        [
+          144,
+          17
+        ],
+        [
+          145,
+          17
+        ],
+        [
+          146,
+          17
+        ],
+        [
+          147,
+          16
+        ],
+        [
+          148,
+          16
+        ]
+      ],
+      "activeFill": "#273547",
+      "separators": [],
+      "brandMarkBrightBbox": [
+        26,
+        32,
+        54,
+        57
+      ],
+      "activeIconBrightBbox": [
+        32,
+        151,
+        47,
+        166
+      ],
+      "iconColorSample": "#A6BDCF"
+    }
+  },
+  "candidate": {
+    "overviewExpanded": {
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "dpr": 1,
+        "scrollWidth": 1440,
+        "noHorizontalOverflow": true
+      },
+      "nav": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 224,
+          "height": 1000,
+          "right": 224,
+          "bottom": 1000,
+          "centerX": 112,
+          "centerY": 500
+        },
+        "backgroundColor": "rgb(21, 29, 41)",
+        "paddingTop": "24px",
+        "paddingBottom": "16px",
+        "paddingLeft": "16px",
+        "paddingRight": "16px",
+        "overflowY": "auto",
+        "scrollHeight": 1000,
+        "clientHeight": 1000
+      },
+      "brandIcon": {
+        "rect": {
+          "x": 24,
+          "y": 28,
+          "width": 32,
+          "height": 32,
+          "right": 56,
+          "bottom": 60,
+          "centerX": 40,
+          "centerY": 44
+        },
+        "color": "rgb(166, 189, 207)",
+        "width": "32px",
+        "height": "32px"
+      },
+      "brandText": {
+        "rect": {
+          "x": 68,
+          "y": 28,
+          "width": 87.46875,
+          "height": 32,
+          "right": 155.46875,
+          "bottom": 60,
+          "centerX": 111.734375,
+          "centerY": 44
+        },
+        "text": "Atmos",
+        "color": "rgb(237, 243, 248)",
+        "fontSize": "32px",
+        "fontWeight": "600",
+        "lineHeight": "32px",
+        "letterSpacing": "-0.64px",
+        "textTransform": "lowercase",
+        "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+      },
+      "links": [
+        {
+          "name": "Overview",
+          "current": "page",
+          "rect": {
+            "x": 16,
+            "y": 96,
+            "width": 192,
+            "height": 42,
+            "right": 208,
+            "bottom": 138,
+            "centerX": 112,
+            "centerY": 117
+          },
+          "backgroundColor": "rgb(39, 53, 71)",
+          "color": "rgb(174, 213, 239)",
+          "borderRadius": "10px",
+          "paddingLeft": "14px",
+          "paddingRight": "14px",
+          "columnGap": "12px",
+          "rowGap": "12px",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "lineHeight": "20px",
+          "outlineStyle": "none",
+          "outlineWidth": "0px",
+          "outlineColor": "rgb(174, 213, 239)",
+          "outlineOffset": "0px",
+          "focusVisible": false,
+          "icon": {
+            "rect": {
+              "x": 30,
+              "y": 107,
+              "width": 20,
+              "height": 20,
+              "right": 50,
+              "bottom": 127,
+              "centerX": 40,
+              "centerY": 117
+            },
+            "color": "rgb(166, 189, 207)",
+            "width": "20px",
+            "height": "20px"
+          },
+          "label": {
+            "rect": {
+              "x": 62,
+              "y": 107,
+              "width": 61.671875,
+              "height": 20,
+              "right": 123.671875,
+              "bottom": 127,
+              "centerX": 92.8359375,
+              "centerY": 117
+            },
+            "color": "rgb(174, 213, 239)",
+            "fontSize": "14px",
+            "fontWeight": "500"
+          }
+        },
+        {
+          "name": "Historical Analytics",
+          "current": null,
+          "rect": {
+            "x": 16,
+            "y": 146,
+            "width": 192,
+            "height": 42,
+            "right": 208,
+            "bottom": 188,
+            "centerX": 112,
+            "centerY": 167
+          },
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(150, 165, 182)",
+          "borderRadius": "10px",
+          "paddingLeft": "14px",
+          "paddingRight": "14px",
+          "columnGap": "12px",
+          "rowGap": "12px",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "lineHeight": "20px",
+          "outlineStyle": "none",
+          "outlineWidth": "0px",
+          "outlineColor": "rgb(150, 165, 182)",
+          "outlineOffset": "0px",
+          "focusVisible": false,
+          "icon": {
+            "rect": {
+              "x": 30,
+              "y": 157,
+              "width": 20,
+              "height": 20,
+              "right": 50,
+              "bottom": 177,
+              "centerX": 40,
+              "centerY": 167
+            },
+            "color": "rgb(166, 189, 207)",
+            "width": "20px",
+            "height": "20px"
+          },
+          "label": {
+            "rect": {
+              "x": 62,
+              "y": 157,
+              "width": 127.03125,
+              "height": 20,
+              "right": 189.03125,
+              "bottom": 177,
+              "centerX": 125.515625,
+              "centerY": 167
+            },
+            "color": "rgb(150, 165, 182)",
+            "fontSize": "14px",
+            "fontWeight": "500"
+          }
+        }
+      ],
+      "toggle": {
+        "rect": {
+          "x": 164,
+          "y": 26,
+          "width": 36,
+          "height": 36,
+          "right": 200,
+          "bottom": 62,
+          "centerX": 182,
+          "centerY": 44
+        },
+        "label": "Collapse sidebar",
+        "ariaExpanded": "true",
+        "color": "rgb(166, 189, 207)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "account": {
+        "rect": {
+          "x": 24,
+          "y": 866.5,
+          "width": 176,
+          "height": 117.5,
+          "right": 200,
+          "bottom": 984,
+          "centerX": 112,
+          "centerY": 925.25
+        },
+        "borderTopWidth": "1px",
+        "borderTopColor": "rgb(50, 64, 82)",
+        "marginLeft": "8px",
+        "marginRight": "8px",
+        "paddingTop": "12px"
+      },
+      "demoLabel": {
+        "rect": {
+          "x": 24,
+          "y": 967.5,
+          "width": 176,
+          "height": 16.5,
+          "right": 200,
+          "bottom": 984,
+          "centerX": 112,
+          "centerY": 975.75
+        },
+        "text": "Demo mode — not real sign-in",
+        "color": "rgb(150, 165, 182)",
+        "fontSize": "11px"
+      },
+      "buttons": [
+        {
+          "name": "Sign in",
+          "ariaDisabled": null,
+          "rect": {
+            "x": 24,
+            "y": 879.5,
+            "width": 176,
+            "height": 36,
+            "right": 200,
+            "bottom": 915.5,
+            "centerX": 112,
+            "centerY": 897.5
+          },
+          "backgroundColor": "rgb(106, 165, 255)",
+          "color": "rgb(7, 16, 31)",
+          "opacity": "1"
+        },
+        {
+          "name": "Sign up",
+          "ariaDisabled": null,
+          "rect": {
+            "x": 24,
+            "y": 923.5,
+            "width": 176,
+            "height": 36,
+            "right": 200,
+            "bottom": 959.5,
+            "centerX": 112,
+            "centerY": 941.5
+          },
+          "backgroundColor": "rgb(23, 34, 58)",
+          "color": "rgb(230, 236, 247)",
+          "opacity": "1"
+        }
+      ],
+      "status": null,
+      "alerts": []
+    },
+    "interactions": {
+      "hoverInactive": {
+        "backgroundColor": "oklab(0.324715 -0.00964919 -0.0360022 / 0.6)",
+        "color": "rgb(237, 243, 248)"
+      },
+      "hoverActive": {
+        "backgroundColor": "rgb(39, 53, 71)",
+        "color": "rgb(174, 213, 239)"
+      },
+      "focusInactive": {
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "rgb(106, 165, 255)",
+        "outlineOffset": "2px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "color": "rgb(150, 165, 182)"
+      },
+      "focusActive": {
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "rgb(106, 165, 255)",
+        "outlineOffset": "2px",
+        "backgroundColor": "rgb(39, 53, 71)",
+        "color": "rgb(174, 213, 239)"
+      },
+      "collapsedFocusActive": {
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "rgb(106, 165, 255)",
+        "outlineOffset": "2px",
+        "backgroundColor": "rgb(39, 53, 71)",
+        "color": "rgb(174, 213, 239)"
+      },
+      "collapsedTooltip": "Overview",
+      "analyticsHoverInactive": {
+        "backgroundColor": "oklab(0.324715 -0.00964919 -0.0360022 / 0.6)",
+        "color": "rgb(237, 243, 248)"
+      },
+      "analyticsFocusInactive": {
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "rgb(106, 165, 255)",
+        "outlineOffset": "2px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "color": "rgb(150, 165, 182)"
+      },
+      "analyticsHoverActive": {
+        "backgroundColor": "rgb(39, 53, 71)",
+        "color": "rgb(174, 213, 239)"
+      },
+      "analyticsFocusActive": {
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "rgb(106, 165, 255)",
+        "outlineOffset": "2px",
+        "backgroundColor": "rgb(39, 53, 71)",
+        "color": "rgb(174, 213, 239)"
+      }
+    },
+    "overviewCollapsed": {
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "dpr": 1,
+        "scrollWidth": 1440,
+        "noHorizontalOverflow": true
+      },
+      "nav": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 80,
+          "height": 1000,
+          "right": 80,
+          "bottom": 1000,
+          "centerX": 40,
+          "centerY": 500
+        },
+        "backgroundColor": "rgb(21, 29, 41)",
+        "paddingTop": "24px",
+        "paddingBottom": "16px",
+        "paddingLeft": "16px",
+        "paddingRight": "16px",
+        "overflowY": "auto",
+        "scrollHeight": 1000,
+        "clientHeight": 1000
+      },
+      "brandIcon": {
+        "rect": {
+          "x": 24,
+          "y": 24,
+          "width": 32,
+          "height": 32,
+          "right": 56,
+          "bottom": 56,
+          "centerX": 40,
+          "centerY": 40
+        },
+        "color": "rgb(166, 189, 207)",
+        "width": "32px",
+        "height": "32px"
+      },
+      "brandText": {
+        "rect": {
+          "x": 39.5,
+          "y": 39.5,
+          "width": 1,
+          "height": 1,
+          "right": 40.5,
+          "bottom": 40.5,
+          "centerX": 40,
+          "centerY": 40
+        },
+        "text": "Atmos",
+        "color": "rgb(237, 243, 248)",
+        "fontSize": "32px",
+        "fontWeight": "600",
+        "lineHeight": "32px",
+        "letterSpacing": "-0.64px",
+        "textTransform": "lowercase",
+        "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+      },
+      "links": [
+        {
+          "name": "Overview",
+          "current": "page",
+          "rect": {
+            "x": 16,
+            "y": 132,
+            "width": 48,
+            "height": 42,
+            "right": 64,
+            "bottom": 174,
+            "centerX": 40,
+            "centerY": 153
+          },
+          "backgroundColor": "rgb(39, 53, 71)",
+          "color": "rgb(174, 213, 239)",
+          "borderRadius": "10px",
+          "paddingLeft": "0px",
+          "paddingRight": "0px",
+          "columnGap": "0px",
+          "rowGap": "0px",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "lineHeight": "20px",
+          "outlineStyle": "none",
+          "outlineWidth": "0px",
+          "outlineColor": "rgb(174, 213, 239)",
+          "outlineOffset": "0px",
+          "focusVisible": false,
+          "icon": {
+            "rect": {
+              "x": 30,
+              "y": 143,
+              "width": 20,
+              "height": 20,
+              "right": 50,
+              "bottom": 163,
+              "centerX": 40,
+              "centerY": 153
+            },
+            "color": "rgb(166, 189, 207)",
+            "width": "20px",
+            "height": "20px"
+          },
+          "label": {
+            "rect": {
+              "x": 39.5,
+              "y": 152.5,
+              "width": 1,
+              "height": 1,
+              "right": 40.5,
+              "bottom": 153.5,
+              "centerX": 40,
+              "centerY": 153
+            },
+            "color": "rgb(174, 213, 239)",
+            "fontSize": "14px",
+            "fontWeight": "500"
+          }
+        },
+        {
+          "name": "Historical Analytics",
+          "current": null,
+          "rect": {
+            "x": 16,
+            "y": 182,
+            "width": 48,
+            "height": 42,
+            "right": 64,
+            "bottom": 224,
+            "centerX": 40,
+            "centerY": 203
+          },
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(150, 165, 182)",
+          "borderRadius": "10px",
+          "paddingLeft": "0px",
+          "paddingRight": "0px",
+          "columnGap": "0px",
+          "rowGap": "0px",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "lineHeight": "20px",
+          "outlineStyle": "none",
+          "outlineWidth": "0px",
+          "outlineColor": "rgb(150, 165, 182)",
+          "outlineOffset": "0px",
+          "focusVisible": false,
+          "icon": {
+            "rect": {
+              "x": 30,
+              "y": 193,
+              "width": 20,
+              "height": 20,
+              "right": 50,
+              "bottom": 213,
+              "centerX": 40,
+              "centerY": 203
+            },
+            "color": "rgb(166, 189, 207)",
+            "width": "20px",
+            "height": "20px"
+          },
+          "label": {
+            "rect": {
+              "x": 39.5,
+              "y": 202.5,
+              "width": 1,
+              "height": 1,
+              "right": 40.5,
+              "bottom": 203.5,
+              "centerX": 40,
+              "centerY": 203
+            },
+            "color": "rgb(150, 165, 182)",
+            "fontSize": "14px",
+            "fontWeight": "500"
+          }
+        }
+      ],
+      "toggle": {
+        "rect": {
+          "x": 22,
+          "y": 64,
+          "width": 36,
+          "height": 36,
+          "right": 58,
+          "bottom": 100,
+          "centerX": 40,
+          "centerY": 82
+        },
+        "label": "Expand sidebar",
+        "ariaExpanded": "false",
+        "color": "rgb(166, 189, 207)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "account": {
+        "rect": {
+          "x": 22,
+          "y": 867.5,
+          "width": 36,
+          "height": 116.5,
+          "right": 58,
+          "bottom": 984,
+          "centerX": 40,
+          "centerY": 925.75
+        },
+        "borderTopWidth": "0px",
+        "borderTopColor": "rgb(50, 64, 82)",
+        "marginLeft": "0px",
+        "marginRight": "0px",
+        "paddingTop": "12px"
+      },
+      "demoLabel": {
+        "rect": {
+          "x": 24.6875,
+          "y": 967.5,
+          "width": 30.609375,
+          "height": 16.5,
+          "right": 55.296875,
+          "bottom": 984,
+          "centerX": 39.9921875,
+          "centerY": 975.75
+        },
+        "text": "Demo modeDemo",
+        "color": "rgb(150, 165, 182)",
+        "fontSize": "11px"
+      },
+      "buttons": [
+        {
+          "name": "Sign in",
+          "ariaDisabled": null,
+          "rect": {
+            "x": 22,
+            "y": 879.5,
+            "width": 36,
+            "height": 36,
+            "right": 58,
+            "bottom": 915.5,
+            "centerX": 40,
+            "centerY": 897.5
+          },
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(166, 189, 207)",
+          "opacity": "1"
+        },
+        {
+          "name": "Sign up",
+          "ariaDisabled": null,
+          "rect": {
+            "x": 22,
+            "y": 923.5,
+            "width": 36,
+            "height": 36,
+            "right": 58,
+            "bottom": 959.5,
+            "centerX": 40,
+            "centerY": 941.5
+          },
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(166, 189, 207)",
+          "opacity": "1"
+        }
+      ],
+      "status": null,
+      "alerts": []
+    },
+    "analyticsCollapsed": {
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "dpr": 1,
+        "scrollWidth": 1440,
+        "noHorizontalOverflow": true
+      },
+      "nav": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 80,
+          "height": 1000,
+          "right": 80,
+          "bottom": 1000,
+          "centerX": 40,
+          "centerY": 500
+        },
+        "backgroundColor": "rgb(21, 29, 41)",
+        "paddingTop": "24px",
+        "paddingBottom": "16px",
+        "paddingLeft": "16px",
+        "paddingRight": "16px",
+        "overflowY": "auto",
+        "scrollHeight": 1000,
+        "clientHeight": 1000
+      },
+      "brandIcon": {
+        "rect": {
+          "x": 24,
+          "y": 24,
+          "width": 32,
+          "height": 32,
+          "right": 56,
+          "bottom": 56,
+          "centerX": 40,
+          "centerY": 40
+        },
+        "color": "rgb(166, 189, 207)",
+        "width": "32px",
+        "height": "32px"
+      },
+      "brandText": {
+        "rect": {
+          "x": 39.5,
+          "y": 39.5,
+          "width": 1,
+          "height": 1,
+          "right": 40.5,
+          "bottom": 40.5,
+          "centerX": 40,
+          "centerY": 40
+        },
+        "text": "Atmos",
+        "color": "rgb(237, 243, 248)",
+        "fontSize": "32px",
+        "fontWeight": "600",
+        "lineHeight": "32px",
+        "letterSpacing": "-0.64px",
+        "textTransform": "lowercase",
+        "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+      },
+      "links": [
+        {
+          "name": "Overview",
+          "current": null,
+          "rect": {
+            "x": 16,
+            "y": 132,
+            "width": 48,
+            "height": 42,
+            "right": 64,
+            "bottom": 174,
+            "centerX": 40,
+            "centerY": 153
+          },
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(150, 165, 182)",
+          "borderRadius": "10px",
+          "paddingLeft": "0px",
+          "paddingRight": "0px",
+          "columnGap": "0px",
+          "rowGap": "0px",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "lineHeight": "20px",
+          "outlineStyle": "none",
+          "outlineWidth": "0px",
+          "outlineColor": "rgb(150, 165, 182)",
+          "outlineOffset": "0px",
+          "focusVisible": false,
+          "icon": {
+            "rect": {
+              "x": 30,
+              "y": 143,
+              "width": 20,
+              "height": 20,
+              "right": 50,
+              "bottom": 163,
+              "centerX": 40,
+              "centerY": 153
+            },
+            "color": "rgb(166, 189, 207)",
+            "width": "20px",
+            "height": "20px"
+          },
+          "label": {
+            "rect": {
+              "x": 39.5,
+              "y": 152.5,
+              "width": 1,
+              "height": 1,
+              "right": 40.5,
+              "bottom": 153.5,
+              "centerX": 40,
+              "centerY": 153
+            },
+            "color": "rgb(150, 165, 182)",
+            "fontSize": "14px",
+            "fontWeight": "500"
+          }
+        },
+        {
+          "name": "Historical Analytics",
+          "current": "page",
+          "rect": {
+            "x": 16,
+            "y": 182,
+            "width": 48,
+            "height": 42,
+            "right": 64,
+            "bottom": 224,
+            "centerX": 40,
+            "centerY": 203
+          },
+          "backgroundColor": "rgb(39, 53, 71)",
+          "color": "rgb(174, 213, 239)",
+          "borderRadius": "10px",
+          "paddingLeft": "0px",
+          "paddingRight": "0px",
+          "columnGap": "0px",
+          "rowGap": "0px",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "lineHeight": "20px",
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "outlineColor": "rgb(106, 165, 255)",
+          "outlineOffset": "2px",
+          "focusVisible": true,
+          "icon": {
+            "rect": {
+              "x": 30,
+              "y": 193,
+              "width": 20,
+              "height": 20,
+              "right": 50,
+              "bottom": 213,
+              "centerX": 40,
+              "centerY": 203
+            },
+            "color": "rgb(166, 189, 207)",
+            "width": "20px",
+            "height": "20px"
+          },
+          "label": {
+            "rect": {
+              "x": 39.5,
+              "y": 202.5,
+              "width": 1,
+              "height": 1,
+              "right": 40.5,
+              "bottom": 203.5,
+              "centerX": 40,
+              "centerY": 203
+            },
+            "color": "rgb(174, 213, 239)",
+            "fontSize": "14px",
+            "fontWeight": "500"
+          }
+        }
+      ],
+      "toggle": {
+        "rect": {
+          "x": 22,
+          "y": 64,
+          "width": 36,
+          "height": 36,
+          "right": 58,
+          "bottom": 100,
+          "centerX": 40,
+          "centerY": 82
+        },
+        "label": "Expand sidebar",
+        "ariaExpanded": "false",
+        "color": "rgb(166, 189, 207)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "account": {
+        "rect": {
+          "x": 22,
+          "y": 867.5,
+          "width": 36,
+          "height": 116.5,
+          "right": 58,
+          "bottom": 984,
+          "centerX": 40,
+          "centerY": 925.75
+        },
+        "borderTopWidth": "0px",
+        "borderTopColor": "rgb(50, 64, 82)",
+        "marginLeft": "0px",
+        "marginRight": "0px",
+        "paddingTop": "12px"
+      },
+      "demoLabel": {
+        "rect": {
+          "x": 24.6875,
+          "y": 967.5,
+          "width": 30.609375,
+          "height": 16.5,
+          "right": 55.296875,
+          "bottom": 984,
+          "centerX": 39.9921875,
+          "centerY": 975.75
+        },
+        "text": "Demo modeDemo",
+        "color": "rgb(150, 165, 182)",
+        "fontSize": "11px"
+      },
+      "buttons": [
+        {
+          "name": "Sign in",
+          "ariaDisabled": null,
+          "rect": {
+            "x": 22,
+            "y": 879.5,
+            "width": 36,
+            "height": 36,
+            "right": 58,
+            "bottom": 915.5,
+            "centerX": 40,
+            "centerY": 897.5
+          },
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(166, 189, 207)",
+          "opacity": "1"
+        },
+        {
+          "name": "Sign up",
+          "ariaDisabled": null,
+          "rect": {
+            "x": 22,
+            "y": 923.5,
+            "width": 36,
+            "height": 36,
+            "right": 58,
+            "bottom": 959.5,
+            "centerX": 40,
+            "centerY": 941.5
+          },
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(166, 189, 207)",
+          "opacity": "1"
+        }
+      ],
+      "status": null,
+      "alerts": []
+    },
+    "persistence": {
+      "reloadedCollapsedWidth": 80,
+      "currentAfterReload": [
+        {
+          "name": "Overview",
+          "current": null
+        },
+        {
+          "name": "Historical Analytics",
+          "current": "page"
+        }
+      ]
+    },
+    "analyticsExpanded": {
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "dpr": 1,
+        "scrollWidth": 1440,
+        "noHorizontalOverflow": true
+      },
+      "nav": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 224,
+          "height": 1000,
+          "right": 224,
+          "bottom": 1000,
+          "centerX": 112,
+          "centerY": 500
+        },
+        "backgroundColor": "rgb(21, 29, 41)",
+        "paddingTop": "24px",
+        "paddingBottom": "16px",
+        "paddingLeft": "16px",
+        "paddingRight": "16px",
+        "overflowY": "auto",
+        "scrollHeight": 1000,
+        "clientHeight": 1000
+      },
+      "brandIcon": {
+        "rect": {
+          "x": 24,
+          "y": 28,
+          "width": 32,
+          "height": 32,
+          "right": 56,
+          "bottom": 60,
+          "centerX": 40,
+          "centerY": 44
+        },
+        "color": "rgb(166, 189, 207)",
+        "width": "32px",
+        "height": "32px"
+      },
+      "brandText": {
+        "rect": {
+          "x": 68,
+          "y": 28,
+          "width": 87.46875,
+          "height": 32,
+          "right": 155.46875,
+          "bottom": 60,
+          "centerX": 111.734375,
+          "centerY": 44
+        },
+        "text": "Atmos",
+        "color": "rgb(237, 243, 248)",
+        "fontSize": "32px",
+        "fontWeight": "600",
+        "lineHeight": "32px",
+        "letterSpacing": "-0.64px",
+        "textTransform": "lowercase",
+        "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+      },
+      "links": [
+        {
+          "name": "Overview",
+          "current": null,
+          "rect": {
+            "x": 16,
+            "y": 96,
+            "width": 192,
+            "height": 42,
+            "right": 208,
+            "bottom": 138,
+            "centerX": 112,
+            "centerY": 117
+          },
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(150, 165, 182)",
+          "borderRadius": "10px",
+          "paddingLeft": "14px",
+          "paddingRight": "14px",
+          "columnGap": "12px",
+          "rowGap": "12px",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "lineHeight": "20px",
+          "outlineStyle": "none",
+          "outlineWidth": "0px",
+          "outlineColor": "rgb(150, 165, 182)",
+          "outlineOffset": "0px",
+          "focusVisible": false,
+          "icon": {
+            "rect": {
+              "x": 30,
+              "y": 107,
+              "width": 20,
+              "height": 20,
+              "right": 50,
+              "bottom": 127,
+              "centerX": 40,
+              "centerY": 117
+            },
+            "color": "rgb(166, 189, 207)",
+            "width": "20px",
+            "height": "20px"
+          },
+          "label": {
+            "rect": {
+              "x": 62,
+              "y": 107,
+              "width": 61.671875,
+              "height": 20,
+              "right": 123.671875,
+              "bottom": 127,
+              "centerX": 92.8359375,
+              "centerY": 117
+            },
+            "color": "rgb(150, 165, 182)",
+            "fontSize": "14px",
+            "fontWeight": "500"
+          }
+        },
+        {
+          "name": "Historical Analytics",
+          "current": "page",
+          "rect": {
+            "x": 16,
+            "y": 146,
+            "width": 192,
+            "height": 42,
+            "right": 208,
+            "bottom": 188,
+            "centerX": 112,
+            "centerY": 167
+          },
+          "backgroundColor": "rgb(39, 53, 71)",
+          "color": "rgb(174, 213, 239)",
+          "borderRadius": "10px",
+          "paddingLeft": "14px",
+          "paddingRight": "14px",
+          "columnGap": "12px",
+          "rowGap": "12px",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "lineHeight": "20px",
+          "outlineStyle": "none",
+          "outlineWidth": "0px",
+          "outlineColor": "rgb(174, 213, 239)",
+          "outlineOffset": "0px",
+          "focusVisible": false,
+          "icon": {
+            "rect": {
+              "x": 30,
+              "y": 157,
+              "width": 20,
+              "height": 20,
+              "right": 50,
+              "bottom": 177,
+              "centerX": 40,
+              "centerY": 167
+            },
+            "color": "rgb(166, 189, 207)",
+            "width": "20px",
+            "height": "20px"
+          },
+          "label": {
+            "rect": {
+              "x": 62,
+              "y": 157,
+              "width": 127.03125,
+              "height": 20,
+              "right": 189.03125,
+              "bottom": 177,
+              "centerX": 125.515625,
+              "centerY": 167
+            },
+            "color": "rgb(174, 213, 239)",
+            "fontSize": "14px",
+            "fontWeight": "500"
+          }
+        }
+      ],
+      "toggle": {
+        "rect": {
+          "x": 164,
+          "y": 26,
+          "width": 36,
+          "height": 36,
+          "right": 200,
+          "bottom": 62,
+          "centerX": 182,
+          "centerY": 44
+        },
+        "label": "Collapse sidebar",
+        "ariaExpanded": "true",
+        "color": "rgb(166, 189, 207)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "account": {
+        "rect": {
+          "x": 24,
+          "y": 866.5,
+          "width": 176,
+          "height": 117.5,
+          "right": 200,
+          "bottom": 984,
+          "centerX": 112,
+          "centerY": 925.25
+        },
+        "borderTopWidth": "1px",
+        "borderTopColor": "rgb(50, 64, 82)",
+        "marginLeft": "8px",
+        "marginRight": "8px",
+        "paddingTop": "12px"
+      },
+      "demoLabel": {
+        "rect": {
+          "x": 24,
+          "y": 967.5,
+          "width": 176,
+          "height": 16.5,
+          "right": 200,
+          "bottom": 984,
+          "centerX": 112,
+          "centerY": 975.75
+        },
+        "text": "Demo mode — not real sign-in",
+        "color": "rgb(150, 165, 182)",
+        "fontSize": "11px"
+      },
+      "buttons": [
+        {
+          "name": "Sign in",
+          "ariaDisabled": null,
+          "rect": {
+            "x": 24,
+            "y": 879.5,
+            "width": 176,
+            "height": 36,
+            "right": 200,
+            "bottom": 915.5,
+            "centerX": 112,
+            "centerY": 897.5
+          },
+          "backgroundColor": "rgb(106, 165, 255)",
+          "color": "rgb(7, 16, 31)",
+          "opacity": "1"
+        },
+        {
+          "name": "Sign up",
+          "ariaDisabled": null,
+          "rect": {
+            "x": 24,
+            "y": 923.5,
+            "width": 176,
+            "height": 36,
+            "right": 200,
+            "bottom": 959.5,
+            "centerX": 112,
+            "centerY": 941.5
+          },
+          "backgroundColor": "rgb(23, 34, 58)",
+          "color": "rgb(230, 236, 247)",
+          "opacity": "1"
+        }
+      ],
+      "status": null,
+      "alerts": []
+    },
+    "interactionCaptureNotes": {
+      "overviewExpandedCrops": [
+        "app-overview-expanded-sidebar.png",
+        "app-overview-expanded-hover-inactive.png",
+        "app-overview-expanded-hover-active.png",
+        "app-overview-expanded-focus-inactive.png",
+        "app-overview-expanded-focus-active.png"
+      ],
+      "overviewCollapsedCrops": [
+        "app-overview-collapsed-sidebar.png",
+        "app-overview-collapsed-focus-active.png",
+        "app-overview-collapsed-hover-active.png",
+        "app-overview-collapsed-hover-tooltip.png"
+      ],
+      "analyticsExpandedCrops": [
+        "app-analytics-expanded-sidebar.png",
+        "app-analytics-expanded-hover-inactive.png",
+        "app-analytics-expanded-focus-inactive.png"
+      ],
+      "analyticsCollapsedCrops": [
+        "app-analytics-collapsed-sidebar.png"
+      ]
+    },
+    "responsive": [
+      {
+        "width": 820,
+        "height": 1180,
+        "route": "/",
+        "state": "expanded",
+        "viewport": {
+          "width": 820,
+          "height": 1180,
+          "dpr": 1,
+          "scrollWidth": 820,
+          "noHorizontalOverflow": true
+        },
+        "nav": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 224,
+            "height": 1180,
+            "right": 224,
+            "bottom": 1180,
+            "centerX": 112,
+            "centerY": 590
+          },
+          "backgroundColor": "rgb(21, 29, 41)",
+          "paddingTop": "24px",
+          "paddingBottom": "16px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "overflowY": "auto",
+          "scrollHeight": 1180,
+          "clientHeight": 1180
+        },
+        "brandIcon": {
+          "rect": {
+            "x": 24,
+            "y": 28,
+            "width": 32,
+            "height": 32,
+            "right": 56,
+            "bottom": 60,
+            "centerX": 40,
+            "centerY": 44
+          },
+          "color": "rgb(166, 189, 207)",
+          "width": "32px",
+          "height": "32px"
+        },
+        "brandText": {
+          "rect": {
+            "x": 68,
+            "y": 28,
+            "width": 87.46875,
+            "height": 32,
+            "right": 155.46875,
+            "bottom": 60,
+            "centerX": 111.734375,
+            "centerY": 44
+          },
+          "text": "Atmos",
+          "color": "rgb(237, 243, 248)",
+          "fontSize": "32px",
+          "fontWeight": "600",
+          "lineHeight": "32px",
+          "letterSpacing": "-0.64px",
+          "textTransform": "lowercase",
+          "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+        },
+        "links": [
+          {
+            "name": "Overview",
+            "current": "page",
+            "rect": {
+              "x": 16,
+              "y": 96,
+              "width": 192,
+              "height": 42,
+              "right": 208,
+              "bottom": 138,
+              "centerX": 112,
+              "centerY": 117
+            },
+            "backgroundColor": "rgb(39, 53, 71)",
+            "color": "rgb(174, 213, 239)",
+            "borderRadius": "10px",
+            "paddingLeft": "14px",
+            "paddingRight": "14px",
+            "columnGap": "12px",
+            "rowGap": "12px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(174, 213, 239)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 107,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 127,
+                "centerX": 40,
+                "centerY": 117
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 62,
+                "y": 107,
+                "width": 61.671875,
+                "height": 20,
+                "right": 123.671875,
+                "bottom": 127,
+                "centerX": 92.8359375,
+                "centerY": 117
+              },
+              "color": "rgb(174, 213, 239)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          },
+          {
+            "name": "Historical Analytics",
+            "current": null,
+            "rect": {
+              "x": 16,
+              "y": 146,
+              "width": 192,
+              "height": 42,
+              "right": 208,
+              "bottom": 188,
+              "centerX": 112,
+              "centerY": 167
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(150, 165, 182)",
+            "borderRadius": "10px",
+            "paddingLeft": "14px",
+            "paddingRight": "14px",
+            "columnGap": "12px",
+            "rowGap": "12px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(150, 165, 182)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 157,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 177,
+                "centerX": 40,
+                "centerY": 167
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 62,
+                "y": 157,
+                "width": 127.03125,
+                "height": 20,
+                "right": 189.03125,
+                "bottom": 177,
+                "centerX": 125.515625,
+                "centerY": 167
+              },
+              "color": "rgb(150, 165, 182)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          }
+        ],
+        "toggle": {
+          "rect": {
+            "x": 164,
+            "y": 26,
+            "width": 36,
+            "height": 36,
+            "right": 200,
+            "bottom": 62,
+            "centerX": 182,
+            "centerY": 44
+          },
+          "label": "Collapse sidebar",
+          "ariaExpanded": "true",
+          "color": "rgb(166, 189, 207)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "account": {
+          "rect": {
+            "x": 24,
+            "y": 1046.5,
+            "width": 176,
+            "height": 117.5,
+            "right": 200,
+            "bottom": 1164,
+            "centerX": 112,
+            "centerY": 1105.25
+          },
+          "borderTopWidth": "1px",
+          "borderTopColor": "rgb(50, 64, 82)",
+          "marginLeft": "8px",
+          "marginRight": "8px",
+          "paddingTop": "12px"
+        },
+        "demoLabel": {
+          "rect": {
+            "x": 24,
+            "y": 1147.5,
+            "width": 176,
+            "height": 16.5,
+            "right": 200,
+            "bottom": 1164,
+            "centerX": 112,
+            "centerY": 1155.75
+          },
+          "text": "Demo mode — not real sign-in",
+          "color": "rgb(150, 165, 182)",
+          "fontSize": "11px"
+        },
+        "buttons": [
+          {
+            "name": "Sign in",
+            "ariaDisabled": null,
+            "rect": {
+              "x": 24,
+              "y": 1059.5,
+              "width": 176,
+              "height": 36,
+              "right": 200,
+              "bottom": 1095.5,
+              "centerX": 112,
+              "centerY": 1077.5
+            },
+            "backgroundColor": "rgb(106, 165, 255)",
+            "color": "rgb(7, 16, 31)",
+            "opacity": "1"
+          },
+          {
+            "name": "Sign up",
+            "ariaDisabled": null,
+            "rect": {
+              "x": 24,
+              "y": 1103.5,
+              "width": 176,
+              "height": 36,
+              "right": 200,
+              "bottom": 1139.5,
+              "centerX": 112,
+              "centerY": 1121.5
+            },
+            "backgroundColor": "rgb(23, 34, 58)",
+            "color": "rgb(230, 236, 247)",
+            "opacity": "1"
+          }
+        ],
+        "status": null,
+        "alerts": []
+      },
+      {
+        "width": 820,
+        "height": 1180,
+        "route": "/",
+        "state": "collapsed",
+        "viewport": {
+          "width": 820,
+          "height": 1180,
+          "dpr": 1,
+          "scrollWidth": 820,
+          "noHorizontalOverflow": true
+        },
+        "nav": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 80,
+            "height": 1180,
+            "right": 80,
+            "bottom": 1180,
+            "centerX": 40,
+            "centerY": 590
+          },
+          "backgroundColor": "rgb(21, 29, 41)",
+          "paddingTop": "24px",
+          "paddingBottom": "16px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "overflowY": "auto",
+          "scrollHeight": 1180,
+          "clientHeight": 1180
+        },
+        "brandIcon": {
+          "rect": {
+            "x": 24,
+            "y": 24,
+            "width": 32,
+            "height": 32,
+            "right": 56,
+            "bottom": 56,
+            "centerX": 40,
+            "centerY": 40
+          },
+          "color": "rgb(166, 189, 207)",
+          "width": "32px",
+          "height": "32px"
+        },
+        "brandText": {
+          "rect": {
+            "x": 39.5,
+            "y": 39.5,
+            "width": 1,
+            "height": 1,
+            "right": 40.5,
+            "bottom": 40.5,
+            "centerX": 40,
+            "centerY": 40
+          },
+          "text": "Atmos",
+          "color": "rgb(237, 243, 248)",
+          "fontSize": "32px",
+          "fontWeight": "600",
+          "lineHeight": "32px",
+          "letterSpacing": "-0.64px",
+          "textTransform": "lowercase",
+          "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+        },
+        "links": [
+          {
+            "name": "Overview",
+            "current": "page",
+            "rect": {
+              "x": 16,
+              "y": 132,
+              "width": 48,
+              "height": 42,
+              "right": 64,
+              "bottom": 174,
+              "centerX": 40,
+              "centerY": 153
+            },
+            "backgroundColor": "rgb(39, 53, 71)",
+            "color": "rgb(174, 213, 239)",
+            "borderRadius": "10px",
+            "paddingLeft": "0px",
+            "paddingRight": "0px",
+            "columnGap": "0px",
+            "rowGap": "0px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(174, 213, 239)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 143,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 163,
+                "centerX": 40,
+                "centerY": 153
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 39.5,
+                "y": 152.5,
+                "width": 1,
+                "height": 1,
+                "right": 40.5,
+                "bottom": 153.5,
+                "centerX": 40,
+                "centerY": 153
+              },
+              "color": "rgb(174, 213, 239)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          },
+          {
+            "name": "Historical Analytics",
+            "current": null,
+            "rect": {
+              "x": 16,
+              "y": 182,
+              "width": 48,
+              "height": 42,
+              "right": 64,
+              "bottom": 224,
+              "centerX": 40,
+              "centerY": 203
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(150, 165, 182)",
+            "borderRadius": "10px",
+            "paddingLeft": "0px",
+            "paddingRight": "0px",
+            "columnGap": "0px",
+            "rowGap": "0px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(150, 165, 182)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 193,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 213,
+                "centerX": 40,
+                "centerY": 203
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 39.5,
+                "y": 202.5,
+                "width": 1,
+                "height": 1,
+                "right": 40.5,
+                "bottom": 203.5,
+                "centerX": 40,
+                "centerY": 203
+              },
+              "color": "rgb(150, 165, 182)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          }
+        ],
+        "toggle": {
+          "rect": {
+            "x": 22,
+            "y": 64,
+            "width": 36,
+            "height": 36,
+            "right": 58,
+            "bottom": 100,
+            "centerX": 40,
+            "centerY": 82
+          },
+          "label": "Expand sidebar",
+          "ariaExpanded": "false",
+          "color": "rgb(166, 189, 207)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "account": {
+          "rect": {
+            "x": 22,
+            "y": 1047.5,
+            "width": 36,
+            "height": 116.5,
+            "right": 58,
+            "bottom": 1164,
+            "centerX": 40,
+            "centerY": 1105.75
+          },
+          "borderTopWidth": "0px",
+          "borderTopColor": "rgb(50, 64, 82)",
+          "marginLeft": "0px",
+          "marginRight": "0px",
+          "paddingTop": "12px"
+        },
+        "demoLabel": {
+          "rect": {
+            "x": 24.6875,
+            "y": 1147.5,
+            "width": 30.609375,
+            "height": 16.5,
+            "right": 55.296875,
+            "bottom": 1164,
+            "centerX": 39.9921875,
+            "centerY": 1155.75
+          },
+          "text": "Demo modeDemo",
+          "color": "rgb(150, 165, 182)",
+          "fontSize": "11px"
+        },
+        "buttons": [
+          {
+            "name": "Sign in",
+            "ariaDisabled": null,
+            "rect": {
+              "x": 22,
+              "y": 1059.5,
+              "width": 36,
+              "height": 36,
+              "right": 58,
+              "bottom": 1095.5,
+              "centerX": 40,
+              "centerY": 1077.5
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(166, 189, 207)",
+            "opacity": "1"
+          },
+          {
+            "name": "Sign up",
+            "ariaDisabled": null,
+            "rect": {
+              "x": 22,
+              "y": 1103.5,
+              "width": 36,
+              "height": 36,
+              "right": 58,
+              "bottom": 1139.5,
+              "centerX": 40,
+              "centerY": 1121.5
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(166, 189, 207)",
+            "opacity": "1"
+          }
+        ],
+        "status": null,
+        "alerts": []
+      },
+      {
+        "width": 820,
+        "height": 1180,
+        "route": "/analytics",
+        "state": "expanded",
+        "viewport": {
+          "width": 820,
+          "height": 1180,
+          "dpr": 1,
+          "scrollWidth": 820,
+          "noHorizontalOverflow": true
+        },
+        "nav": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 224,
+            "height": 1180,
+            "right": 224,
+            "bottom": 1180,
+            "centerX": 112,
+            "centerY": 590
+          },
+          "backgroundColor": "rgb(21, 29, 41)",
+          "paddingTop": "24px",
+          "paddingBottom": "16px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "overflowY": "auto",
+          "scrollHeight": 1180,
+          "clientHeight": 1180
+        },
+        "brandIcon": {
+          "rect": {
+            "x": 24,
+            "y": 28,
+            "width": 32,
+            "height": 32,
+            "right": 56,
+            "bottom": 60,
+            "centerX": 40,
+            "centerY": 44
+          },
+          "color": "rgb(166, 189, 207)",
+          "width": "32px",
+          "height": "32px"
+        },
+        "brandText": {
+          "rect": {
+            "x": 68,
+            "y": 28,
+            "width": 87.46875,
+            "height": 32,
+            "right": 155.46875,
+            "bottom": 60,
+            "centerX": 111.734375,
+            "centerY": 44
+          },
+          "text": "Atmos",
+          "color": "rgb(237, 243, 248)",
+          "fontSize": "32px",
+          "fontWeight": "600",
+          "lineHeight": "32px",
+          "letterSpacing": "-0.64px",
+          "textTransform": "lowercase",
+          "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+        },
+        "links": [
+          {
+            "name": "Overview",
+            "current": null,
+            "rect": {
+              "x": 16,
+              "y": 96,
+              "width": 192,
+              "height": 42,
+              "right": 208,
+              "bottom": 138,
+              "centerX": 112,
+              "centerY": 117
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(150, 165, 182)",
+            "borderRadius": "10px",
+            "paddingLeft": "14px",
+            "paddingRight": "14px",
+            "columnGap": "12px",
+            "rowGap": "12px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(150, 165, 182)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 107,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 127,
+                "centerX": 40,
+                "centerY": 117
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 62,
+                "y": 107,
+                "width": 61.671875,
+                "height": 20,
+                "right": 123.671875,
+                "bottom": 127,
+                "centerX": 92.8359375,
+                "centerY": 117
+              },
+              "color": "rgb(150, 165, 182)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          },
+          {
+            "name": "Historical Analytics",
+            "current": "page",
+            "rect": {
+              "x": 16,
+              "y": 146,
+              "width": 192,
+              "height": 42,
+              "right": 208,
+              "bottom": 188,
+              "centerX": 112,
+              "centerY": 167
+            },
+            "backgroundColor": "rgb(39, 53, 71)",
+            "color": "rgb(174, 213, 239)",
+            "borderRadius": "10px",
+            "paddingLeft": "14px",
+            "paddingRight": "14px",
+            "columnGap": "12px",
+            "rowGap": "12px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(174, 213, 239)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 157,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 177,
+                "centerX": 40,
+                "centerY": 167
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 62,
+                "y": 157,
+                "width": 127.03125,
+                "height": 20,
+                "right": 189.03125,
+                "bottom": 177,
+                "centerX": 125.515625,
+                "centerY": 167
+              },
+              "color": "rgb(174, 213, 239)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          }
+        ],
+        "toggle": {
+          "rect": {
+            "x": 164,
+            "y": 26,
+            "width": 36,
+            "height": 36,
+            "right": 200,
+            "bottom": 62,
+            "centerX": 182,
+            "centerY": 44
+          },
+          "label": "Collapse sidebar",
+          "ariaExpanded": "true",
+          "color": "rgb(166, 189, 207)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "account": {
+          "rect": {
+            "x": 24,
+            "y": 1046.5,
+            "width": 176,
+            "height": 117.5,
+            "right": 200,
+            "bottom": 1164,
+            "centerX": 112,
+            "centerY": 1105.25
+          },
+          "borderTopWidth": "1px",
+          "borderTopColor": "rgb(50, 64, 82)",
+          "marginLeft": "8px",
+          "marginRight": "8px",
+          "paddingTop": "12px"
+        },
+        "demoLabel": {
+          "rect": {
+            "x": 24,
+            "y": 1147.5,
+            "width": 176,
+            "height": 16.5,
+            "right": 200,
+            "bottom": 1164,
+            "centerX": 112,
+            "centerY": 1155.75
+          },
+          "text": "Demo mode — not real sign-in",
+          "color": "rgb(150, 165, 182)",
+          "fontSize": "11px"
+        },
+        "buttons": [
+          {
+            "name": "Sign in",
+            "ariaDisabled": null,
+            "rect": {
+              "x": 24,
+              "y": 1059.5,
+              "width": 176,
+              "height": 36,
+              "right": 200,
+              "bottom": 1095.5,
+              "centerX": 112,
+              "centerY": 1077.5
+            },
+            "backgroundColor": "rgb(106, 165, 255)",
+            "color": "rgb(7, 16, 31)",
+            "opacity": "1"
+          },
+          {
+            "name": "Sign up",
+            "ariaDisabled": null,
+            "rect": {
+              "x": 24,
+              "y": 1103.5,
+              "width": 176,
+              "height": 36,
+              "right": 200,
+              "bottom": 1139.5,
+              "centerX": 112,
+              "centerY": 1121.5
+            },
+            "backgroundColor": "rgb(23, 34, 58)",
+            "color": "rgb(230, 236, 247)",
+            "opacity": "1"
+          }
+        ],
+        "status": null,
+        "alerts": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "route": "/",
+        "state": "expanded",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "dpr": 1,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true
+        },
+        "nav": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 134.5,
+            "right": 390,
+            "bottom": 134.5,
+            "centerX": 195,
+            "centerY": 67.25
+          },
+          "backgroundColor": "rgb(17, 26, 44)",
+          "paddingTop": "8px",
+          "paddingBottom": "8px",
+          "paddingLeft": "8px",
+          "paddingRight": "8px",
+          "overflowY": "visible",
+          "scrollHeight": 134,
+          "clientHeight": 134
+        },
+        "brandIcon": {
+          "rect": {
+            "x": 12,
+            "y": 18,
+            "width": 20,
+            "height": 20,
+            "right": 32,
+            "bottom": 38,
+            "centerX": 22,
+            "centerY": 28
+          },
+          "color": "rgb(106, 165, 255)",
+          "width": "20px",
+          "height": "20px"
+        },
+        "brandText": {
+          "rect": {
+            "x": 40,
+            "y": 16,
+            "width": 48.890625,
+            "height": 24,
+            "right": 88.890625,
+            "bottom": 40,
+            "centerX": 64.4453125,
+            "centerY": 28
+          },
+          "text": "Atmos",
+          "color": "rgb(230, 236, 247)",
+          "fontSize": "16px",
+          "fontWeight": "600",
+          "lineHeight": "24px",
+          "letterSpacing": "normal",
+          "textTransform": "none",
+          "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+        },
+        "links": [
+          {
+            "name": "Overview",
+            "current": "page",
+            "rect": {
+              "x": 106.421875,
+              "y": 8,
+              "width": 104.203125,
+              "height": 40,
+              "right": 210.625,
+              "bottom": 48,
+              "centerX": 158.5234375,
+              "centerY": 28
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(154, 168, 194)",
+            "borderRadius": "8px",
+            "paddingLeft": "8px",
+            "paddingRight": "8px",
+            "columnGap": "8px",
+            "rowGap": "8px",
+            "fontSize": "14px",
+            "fontWeight": "400",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(154, 168, 194)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 114.421875,
+                "y": 18,
+                "width": 20,
+                "height": 20,
+                "right": 134.421875,
+                "bottom": 38,
+                "centerX": 124.421875,
+                "centerY": 28
+              },
+              "color": "rgb(154, 168, 194)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 142.421875,
+                "y": 18,
+                "width": 60.203125,
+                "height": 20,
+                "right": 202.625,
+                "bottom": 38,
+                "centerX": 172.5234375,
+                "centerY": 28
+              },
+              "color": "rgb(154, 168, 194)",
+              "fontSize": "14px",
+              "fontWeight": "400"
+            }
+          },
+          {
+            "name": "Historical Analytics",
+            "current": null,
+            "rect": {
+              "x": 214.625,
+              "y": 8,
+              "width": 167.375,
+              "height": 40,
+              "right": 382,
+              "bottom": 48,
+              "centerX": 298.3125,
+              "centerY": 28
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(154, 168, 194)",
+            "borderRadius": "8px",
+            "paddingLeft": "8px",
+            "paddingRight": "8px",
+            "columnGap": "8px",
+            "rowGap": "8px",
+            "fontSize": "14px",
+            "fontWeight": "400",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(154, 168, 194)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 222.625,
+                "y": 18,
+                "width": 20,
+                "height": 20,
+                "right": 242.625,
+                "bottom": 38,
+                "centerX": 232.625,
+                "centerY": 28
+              },
+              "color": "rgb(154, 168, 194)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 250.625,
+                "y": 18,
+                "width": 123.375,
+                "height": 20,
+                "right": 374,
+                "bottom": 38,
+                "centerX": 312.3125,
+                "centerY": 28
+              },
+              "color": "rgb(154, 168, 194)",
+              "fontSize": "14px",
+              "fontWeight": "400"
+            }
+          }
+        ],
+        "toggle": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0,
+            "centerX": 0,
+            "centerY": 0
+          },
+          "label": "Collapse sidebar",
+          "ariaExpanded": "true",
+          "color": "rgb(154, 168, 194)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "account": {
+          "rect": {
+            "x": 8,
+            "y": 56,
+            "width": 374,
+            "height": 69.5,
+            "right": 382,
+            "bottom": 125.5,
+            "centerX": 195,
+            "centerY": 90.75
+          },
+          "borderTopWidth": "1px",
+          "borderTopColor": "rgb(36, 51, 80)",
+          "marginLeft": "0px",
+          "marginRight": "0px",
+          "paddingTop": "8px"
+        },
+        "demoLabel": {
+          "rect": {
+            "x": 8,
+            "y": 109,
+            "width": 374,
+            "height": 16.5,
+            "right": 382,
+            "bottom": 125.5,
+            "centerX": 195,
+            "centerY": 117.25
+          },
+          "text": "Demo mode — not real sign-in",
+          "color": "rgb(154, 168, 194)",
+          "fontSize": "11px"
+        },
+        "buttons": [
+          {
+            "name": "Sign in",
+            "ariaDisabled": null,
+            "rect": {
+              "x": 8,
+              "y": 65,
+              "width": 100.625,
+              "height": 36,
+              "right": 108.625,
+              "bottom": 101,
+              "centerX": 58.3125,
+              "centerY": 83
+            },
+            "backgroundColor": "rgb(106, 165, 255)",
+            "color": "rgb(7, 16, 31)",
+            "opacity": "1"
+          },
+          {
+            "name": "Sign up",
+            "ariaDisabled": null,
+            "rect": {
+              "x": 116.625,
+              "y": 65,
+              "width": 107.6875,
+              "height": 36,
+              "right": 224.3125,
+              "bottom": 101,
+              "centerX": 170.46875,
+              "centerY": 83
+            },
+            "backgroundColor": "rgb(23, 34, 58)",
+            "color": "rgb(230, 236, 247)",
+            "opacity": "1"
+          }
+        ],
+        "status": null,
+        "alerts": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "route": "/analytics",
+        "state": "expanded",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "dpr": 1,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true
+        },
+        "nav": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 134.5,
+            "right": 390,
+            "bottom": 134.5,
+            "centerX": 195,
+            "centerY": 67.25
+          },
+          "backgroundColor": "rgb(17, 26, 44)",
+          "paddingTop": "8px",
+          "paddingBottom": "8px",
+          "paddingLeft": "8px",
+          "paddingRight": "8px",
+          "overflowY": "visible",
+          "scrollHeight": 134,
+          "clientHeight": 134
+        },
+        "brandIcon": {
+          "rect": {
+            "x": 12,
+            "y": 18,
+            "width": 20,
+            "height": 20,
+            "right": 32,
+            "bottom": 38,
+            "centerX": 22,
+            "centerY": 28
+          },
+          "color": "rgb(106, 165, 255)",
+          "width": "20px",
+          "height": "20px"
+        },
+        "brandText": {
+          "rect": {
+            "x": 40,
+            "y": 16,
+            "width": 48.890625,
+            "height": 24,
+            "right": 88.890625,
+            "bottom": 40,
+            "centerX": 64.4453125,
+            "centerY": 28
+          },
+          "text": "Atmos",
+          "color": "rgb(230, 236, 247)",
+          "fontSize": "16px",
+          "fontWeight": "600",
+          "lineHeight": "24px",
+          "letterSpacing": "normal",
+          "textTransform": "none",
+          "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+        },
+        "links": [
+          {
+            "name": "Overview",
+            "current": null,
+            "rect": {
+              "x": 106.421875,
+              "y": 8,
+              "width": 104.203125,
+              "height": 40,
+              "right": 210.625,
+              "bottom": 48,
+              "centerX": 158.5234375,
+              "centerY": 28
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(154, 168, 194)",
+            "borderRadius": "8px",
+            "paddingLeft": "8px",
+            "paddingRight": "8px",
+            "columnGap": "8px",
+            "rowGap": "8px",
+            "fontSize": "14px",
+            "fontWeight": "400",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(154, 168, 194)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 114.421875,
+                "y": 18,
+                "width": 20,
+                "height": 20,
+                "right": 134.421875,
+                "bottom": 38,
+                "centerX": 124.421875,
+                "centerY": 28
+              },
+              "color": "rgb(154, 168, 194)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 142.421875,
+                "y": 18,
+                "width": 60.203125,
+                "height": 20,
+                "right": 202.625,
+                "bottom": 38,
+                "centerX": 172.5234375,
+                "centerY": 28
+              },
+              "color": "rgb(154, 168, 194)",
+              "fontSize": "14px",
+              "fontWeight": "400"
+            }
+          },
+          {
+            "name": "Historical Analytics",
+            "current": "page",
+            "rect": {
+              "x": 214.625,
+              "y": 8,
+              "width": 167.375,
+              "height": 40,
+              "right": 382,
+              "bottom": 48,
+              "centerX": 298.3125,
+              "centerY": 28
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(154, 168, 194)",
+            "borderRadius": "8px",
+            "paddingLeft": "8px",
+            "paddingRight": "8px",
+            "columnGap": "8px",
+            "rowGap": "8px",
+            "fontSize": "14px",
+            "fontWeight": "400",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(154, 168, 194)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 222.625,
+                "y": 18,
+                "width": 20,
+                "height": 20,
+                "right": 242.625,
+                "bottom": 38,
+                "centerX": 232.625,
+                "centerY": 28
+              },
+              "color": "rgb(154, 168, 194)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 250.625,
+                "y": 18,
+                "width": 123.375,
+                "height": 20,
+                "right": 374,
+                "bottom": 38,
+                "centerX": 312.3125,
+                "centerY": 28
+              },
+              "color": "rgb(154, 168, 194)",
+              "fontSize": "14px",
+              "fontWeight": "400"
+            }
+          }
+        ],
+        "toggle": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0,
+            "centerX": 0,
+            "centerY": 0
+          },
+          "label": "Collapse sidebar",
+          "ariaExpanded": "true",
+          "color": "rgb(154, 168, 194)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "account": {
+          "rect": {
+            "x": 8,
+            "y": 56,
+            "width": 374,
+            "height": 69.5,
+            "right": 382,
+            "bottom": 125.5,
+            "centerX": 195,
+            "centerY": 90.75
+          },
+          "borderTopWidth": "1px",
+          "borderTopColor": "rgb(36, 51, 80)",
+          "marginLeft": "0px",
+          "marginRight": "0px",
+          "paddingTop": "8px"
+        },
+        "demoLabel": {
+          "rect": {
+            "x": 8,
+            "y": 109,
+            "width": 374,
+            "height": 16.5,
+            "right": 382,
+            "bottom": 125.5,
+            "centerX": 195,
+            "centerY": 117.25
+          },
+          "text": "Demo mode — not real sign-in",
+          "color": "rgb(154, 168, 194)",
+          "fontSize": "11px"
+        },
+        "buttons": [
+          {
+            "name": "Sign in",
+            "ariaDisabled": null,
+            "rect": {
+              "x": 8,
+              "y": 65,
+              "width": 100.625,
+              "height": 36,
+              "right": 108.625,
+              "bottom": 101,
+              "centerX": 58.3125,
+              "centerY": 83
+            },
+            "backgroundColor": "rgb(106, 165, 255)",
+            "color": "rgb(7, 16, 31)",
+            "opacity": "1"
+          },
+          {
+            "name": "Sign up",
+            "ariaDisabled": null,
+            "rect": {
+              "x": 116.625,
+              "y": 65,
+              "width": 107.6875,
+              "height": 36,
+              "right": 224.3125,
+              "bottom": 101,
+              "centerX": 170.46875,
+              "centerY": 83
+            },
+            "backgroundColor": "rgb(23, 34, 58)",
+            "color": "rgb(230, 236, 247)",
+            "opacity": "1"
+          }
+        ],
+        "status": null,
+        "alerts": []
+      }
+    ],
+    "accountStates": {
+      "authenticatedExpanded": {
+        "viewport": {
+          "width": 1440,
+          "height": 1000,
+          "dpr": 1,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        },
+        "nav": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 224,
+            "height": 1000,
+            "right": 224,
+            "bottom": 1000,
+            "centerX": 112,
+            "centerY": 500
+          },
+          "backgroundColor": "rgb(21, 29, 41)",
+          "paddingTop": "24px",
+          "paddingBottom": "16px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "overflowY": "auto",
+          "scrollHeight": 1000,
+          "clientHeight": 1000
+        },
+        "brandIcon": {
+          "rect": {
+            "x": 24,
+            "y": 28,
+            "width": 32,
+            "height": 32,
+            "right": 56,
+            "bottom": 60,
+            "centerX": 40,
+            "centerY": 44
+          },
+          "color": "rgb(166, 189, 207)",
+          "width": "32px",
+          "height": "32px"
+        },
+        "brandText": {
+          "rect": {
+            "x": 68,
+            "y": 28,
+            "width": 87.46875,
+            "height": 32,
+            "right": 155.46875,
+            "bottom": 60,
+            "centerX": 111.734375,
+            "centerY": 44
+          },
+          "text": "Atmos",
+          "color": "rgb(237, 243, 248)",
+          "fontSize": "32px",
+          "fontWeight": "600",
+          "lineHeight": "32px",
+          "letterSpacing": "-0.64px",
+          "textTransform": "lowercase",
+          "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+        },
+        "links": [
+          {
+            "name": "Overview",
+            "current": "page",
+            "rect": {
+              "x": 16,
+              "y": 96,
+              "width": 192,
+              "height": 42,
+              "right": 208,
+              "bottom": 138,
+              "centerX": 112,
+              "centerY": 117
+            },
+            "backgroundColor": "rgb(39, 53, 71)",
+            "color": "rgb(174, 213, 239)",
+            "borderRadius": "10px",
+            "paddingLeft": "14px",
+            "paddingRight": "14px",
+            "columnGap": "12px",
+            "rowGap": "12px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(174, 213, 239)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 107,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 127,
+                "centerX": 40,
+                "centerY": 117
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 62,
+                "y": 107,
+                "width": 61.671875,
+                "height": 20,
+                "right": 123.671875,
+                "bottom": 127,
+                "centerX": 92.8359375,
+                "centerY": 117
+              },
+              "color": "rgb(174, 213, 239)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          },
+          {
+            "name": "Historical Analytics",
+            "current": null,
+            "rect": {
+              "x": 16,
+              "y": 146,
+              "width": 192,
+              "height": 42,
+              "right": 208,
+              "bottom": 188,
+              "centerX": 112,
+              "centerY": 167
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(150, 165, 182)",
+            "borderRadius": "10px",
+            "paddingLeft": "14px",
+            "paddingRight": "14px",
+            "columnGap": "12px",
+            "rowGap": "12px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(150, 165, 182)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 157,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 177,
+                "centerX": 40,
+                "centerY": 167
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 62,
+                "y": 157,
+                "width": 127.03125,
+                "height": 20,
+                "right": 189.03125,
+                "bottom": 177,
+                "centerX": 125.515625,
+                "centerY": 167
+              },
+              "color": "rgb(150, 165, 182)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          }
+        ],
+        "toggle": {
+          "rect": {
+            "x": 164,
+            "y": 26,
+            "width": 36,
+            "height": 36,
+            "right": 200,
+            "bottom": 62,
+            "centerX": 182,
+            "centerY": 44
+          },
+          "label": "Collapse sidebar",
+          "ariaExpanded": "true",
+          "color": "rgb(166, 189, 207)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "account": {
+          "rect": {
+            "x": 24,
+            "y": 910.5,
+            "width": 176,
+            "height": 73.5,
+            "right": 200,
+            "bottom": 984,
+            "centerX": 112,
+            "centerY": 947.25
+          },
+          "borderTopWidth": "1px",
+          "borderTopColor": "rgb(50, 64, 82)",
+          "marginLeft": "8px",
+          "marginRight": "8px",
+          "paddingTop": "12px"
+        },
+        "demoLabel": {
+          "rect": {
+            "x": 24,
+            "y": 967.5,
+            "width": 176,
+            "height": 16.5,
+            "right": 200,
+            "bottom": 984,
+            "centerX": 112,
+            "centerY": 975.75
+          },
+          "text": "Demo mode — not real sign-in",
+          "color": "rgb(150, 165, 182)",
+          "fontSize": "11px"
+        },
+        "buttons": [
+          {
+            "name": "Sign out",
+            "ariaDisabled": "false",
+            "rect": {
+              "x": 89.453125,
+              "y": 923.5,
+              "width": 110.546875,
+              "height": 36,
+              "right": 200,
+              "bottom": 959.5,
+              "centerX": 144.7265625,
+              "centerY": 941.5
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(150, 165, 182)",
+            "opacity": "1"
+          }
+        ],
+        "status": null,
+        "alerts": []
+      },
+      "authenticatedCollapsed": {
+        "viewport": {
+          "width": 1440,
+          "height": 1000,
+          "dpr": 1,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        },
+        "nav": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 80,
+            "height": 1000,
+            "right": 80,
+            "bottom": 1000,
+            "centerX": 40,
+            "centerY": 500
+          },
+          "backgroundColor": "rgb(21, 29, 41)",
+          "paddingTop": "24px",
+          "paddingBottom": "16px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "overflowY": "auto",
+          "scrollHeight": 1000,
+          "clientHeight": 1000
+        },
+        "brandIcon": {
+          "rect": {
+            "x": 24,
+            "y": 24,
+            "width": 32,
+            "height": 32,
+            "right": 56,
+            "bottom": 56,
+            "centerX": 40,
+            "centerY": 40
+          },
+          "color": "rgb(166, 189, 207)",
+          "width": "32px",
+          "height": "32px"
+        },
+        "brandText": {
+          "rect": {
+            "x": 39.5,
+            "y": 39.5,
+            "width": 1,
+            "height": 1,
+            "right": 40.5,
+            "bottom": 40.5,
+            "centerX": 40,
+            "centerY": 40
+          },
+          "text": "Atmos",
+          "color": "rgb(237, 243, 248)",
+          "fontSize": "32px",
+          "fontWeight": "600",
+          "lineHeight": "32px",
+          "letterSpacing": "-0.64px",
+          "textTransform": "lowercase",
+          "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+        },
+        "links": [
+          {
+            "name": "Overview",
+            "current": "page",
+            "rect": {
+              "x": 16,
+              "y": 132,
+              "width": 48,
+              "height": 42,
+              "right": 64,
+              "bottom": 174,
+              "centerX": 40,
+              "centerY": 153
+            },
+            "backgroundColor": "rgb(39, 53, 71)",
+            "color": "rgb(174, 213, 239)",
+            "borderRadius": "10px",
+            "paddingLeft": "0px",
+            "paddingRight": "0px",
+            "columnGap": "0px",
+            "rowGap": "0px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(174, 213, 239)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 143,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 163,
+                "centerX": 40,
+                "centerY": 153
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 39.5,
+                "y": 152.5,
+                "width": 1,
+                "height": 1,
+                "right": 40.5,
+                "bottom": 153.5,
+                "centerX": 40,
+                "centerY": 153
+              },
+              "color": "rgb(174, 213, 239)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          },
+          {
+            "name": "Historical Analytics",
+            "current": null,
+            "rect": {
+              "x": 16,
+              "y": 182,
+              "width": 48,
+              "height": 42,
+              "right": 64,
+              "bottom": 224,
+              "centerX": 40,
+              "centerY": 203
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(150, 165, 182)",
+            "borderRadius": "10px",
+            "paddingLeft": "0px",
+            "paddingRight": "0px",
+            "columnGap": "0px",
+            "rowGap": "0px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(150, 165, 182)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 193,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 213,
+                "centerX": 40,
+                "centerY": 203
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 39.5,
+                "y": 202.5,
+                "width": 1,
+                "height": 1,
+                "right": 40.5,
+                "bottom": 203.5,
+                "centerX": 40,
+                "centerY": 203
+              },
+              "color": "rgb(150, 165, 182)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          }
+        ],
+        "toggle": {
+          "rect": {
+            "x": 22,
+            "y": 64,
+            "width": 36,
+            "height": 36,
+            "right": 58,
+            "bottom": 100,
+            "centerX": 40,
+            "centerY": 82
+          },
+          "label": "Expand sidebar",
+          "ariaExpanded": "false",
+          "color": "rgb(166, 189, 207)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "account": {
+          "rect": {
+            "x": 22,
+            "y": 871.5,
+            "width": 36,
+            "height": 112.5,
+            "right": 58,
+            "bottom": 984,
+            "centerX": 40,
+            "centerY": 927.75
+          },
+          "borderTopWidth": "0px",
+          "borderTopColor": "rgb(50, 64, 82)",
+          "marginLeft": "0px",
+          "marginRight": "0px",
+          "paddingTop": "12px"
+        },
+        "demoLabel": {
+          "rect": {
+            "x": 24.6875,
+            "y": 967.5,
+            "width": 30.609375,
+            "height": 16.5,
+            "right": 55.296875,
+            "bottom": 984,
+            "centerX": 39.9921875,
+            "centerY": 975.75
+          },
+          "text": "Demo modeDemo",
+          "color": "rgb(150, 165, 182)",
+          "fontSize": "11px"
+        },
+        "buttons": [
+          {
+            "name": "Sign out",
+            "ariaDisabled": "false",
+            "rect": {
+              "x": 22,
+              "y": 923.5,
+              "width": 36,
+              "height": 36,
+              "right": 58,
+              "bottom": 959.5,
+              "centerX": 40,
+              "centerY": 941.5
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(166, 189, 207)",
+            "opacity": "1"
+          }
+        ],
+        "status": null,
+        "alerts": []
+      },
+      "checkingExpanded": {
+        "viewport": {
+          "width": 1440,
+          "height": 1000,
+          "dpr": 1,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        },
+        "nav": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 224,
+            "height": 1000,
+            "right": 224,
+            "bottom": 1000,
+            "centerX": 112,
+            "centerY": 500
+          },
+          "backgroundColor": "rgb(21, 29, 41)",
+          "paddingTop": "24px",
+          "paddingBottom": "16px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "overflowY": "auto",
+          "scrollHeight": 1000,
+          "clientHeight": 1000
+        },
+        "brandIcon": {
+          "rect": {
+            "x": 24,
+            "y": 28,
+            "width": 32,
+            "height": 32,
+            "right": 56,
+            "bottom": 60,
+            "centerX": 40,
+            "centerY": 44
+          },
+          "color": "rgb(166, 189, 207)",
+          "width": "32px",
+          "height": "32px"
+        },
+        "brandText": {
+          "rect": {
+            "x": 68,
+            "y": 28,
+            "width": 87.46875,
+            "height": 32,
+            "right": 155.46875,
+            "bottom": 60,
+            "centerX": 111.734375,
+            "centerY": 44
+          },
+          "text": "Atmos",
+          "color": "rgb(237, 243, 248)",
+          "fontSize": "32px",
+          "fontWeight": "600",
+          "lineHeight": "32px",
+          "letterSpacing": "-0.64px",
+          "textTransform": "lowercase",
+          "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+        },
+        "links": [
+          {
+            "name": "Overview",
+            "current": "page",
+            "rect": {
+              "x": 16,
+              "y": 96,
+              "width": 192,
+              "height": 42,
+              "right": 208,
+              "bottom": 138,
+              "centerX": 112,
+              "centerY": 117
+            },
+            "backgroundColor": "rgb(39, 53, 71)",
+            "color": "rgb(174, 213, 239)",
+            "borderRadius": "10px",
+            "paddingLeft": "14px",
+            "paddingRight": "14px",
+            "columnGap": "12px",
+            "rowGap": "12px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(174, 213, 239)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 107,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 127,
+                "centerX": 40,
+                "centerY": 117
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 62,
+                "y": 107,
+                "width": 61.671875,
+                "height": 20,
+                "right": 123.671875,
+                "bottom": 127,
+                "centerX": 92.8359375,
+                "centerY": 117
+              },
+              "color": "rgb(174, 213, 239)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          },
+          {
+            "name": "Historical Analytics",
+            "current": null,
+            "rect": {
+              "x": 16,
+              "y": 146,
+              "width": 192,
+              "height": 42,
+              "right": 208,
+              "bottom": 188,
+              "centerX": 112,
+              "centerY": 167
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(150, 165, 182)",
+            "borderRadius": "10px",
+            "paddingLeft": "14px",
+            "paddingRight": "14px",
+            "columnGap": "12px",
+            "rowGap": "12px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(150, 165, 182)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 157,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 177,
+                "centerX": 40,
+                "centerY": 167
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 62,
+                "y": 157,
+                "width": 127.03125,
+                "height": 20,
+                "right": 189.03125,
+                "bottom": 177,
+                "centerX": 125.515625,
+                "centerY": 167
+              },
+              "color": "rgb(150, 165, 182)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          }
+        ],
+        "toggle": {
+          "rect": {
+            "x": 164,
+            "y": 26,
+            "width": 36,
+            "height": 36,
+            "right": 200,
+            "bottom": 62,
+            "centerX": 182,
+            "centerY": 44
+          },
+          "label": "Collapse sidebar",
+          "ariaExpanded": "true",
+          "color": "rgb(166, 189, 207)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "account": {
+          "rect": {
+            "x": 24,
+            "y": 926.5,
+            "width": 176,
+            "height": 57.5,
+            "right": 200,
+            "bottom": 984,
+            "centerX": 112,
+            "centerY": 955.25
+          },
+          "borderTopWidth": "1px",
+          "borderTopColor": "rgb(50, 64, 82)",
+          "marginLeft": "8px",
+          "marginRight": "8px",
+          "paddingTop": "12px"
+        },
+        "demoLabel": {
+          "rect": {
+            "x": 24,
+            "y": 967.5,
+            "width": 176,
+            "height": 16.5,
+            "right": 200,
+            "bottom": 984,
+            "centerX": 112,
+            "centerY": 975.75
+          },
+          "text": "Demo mode — not real sign-in",
+          "color": "rgb(150, 165, 182)",
+          "fontSize": "11px"
+        },
+        "buttons": [],
+        "status": {
+          "text": "Checking session…",
+          "rect": {
+            "x": 24,
+            "y": 939.5,
+            "width": 176,
+            "height": 20,
+            "right": 200,
+            "bottom": 959.5,
+            "centerX": 112,
+            "centerY": 949.5
+          },
+          "color": "rgb(150, 165, 182)",
+          "fontSize": "14px"
+        },
+        "alerts": []
+      },
+      "checkingCollapsed": {
+        "viewport": {
+          "width": 1440,
+          "height": 1000,
+          "dpr": 1,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        },
+        "nav": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 80,
+            "height": 1000,
+            "right": 80,
+            "bottom": 1000,
+            "centerX": 40,
+            "centerY": 500
+          },
+          "backgroundColor": "rgb(21, 29, 41)",
+          "paddingTop": "24px",
+          "paddingBottom": "16px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "overflowY": "auto",
+          "scrollHeight": 1000,
+          "clientHeight": 1000
+        },
+        "brandIcon": {
+          "rect": {
+            "x": 24,
+            "y": 24,
+            "width": 32,
+            "height": 32,
+            "right": 56,
+            "bottom": 56,
+            "centerX": 40,
+            "centerY": 40
+          },
+          "color": "rgb(166, 189, 207)",
+          "width": "32px",
+          "height": "32px"
+        },
+        "brandText": {
+          "rect": {
+            "x": 39.5,
+            "y": 39.5,
+            "width": 1,
+            "height": 1,
+            "right": 40.5,
+            "bottom": 40.5,
+            "centerX": 40,
+            "centerY": 40
+          },
+          "text": "Atmos",
+          "color": "rgb(237, 243, 248)",
+          "fontSize": "32px",
+          "fontWeight": "600",
+          "lineHeight": "32px",
+          "letterSpacing": "-0.64px",
+          "textTransform": "lowercase",
+          "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+        },
+        "links": [
+          {
+            "name": "Overview",
+            "current": "page",
+            "rect": {
+              "x": 16,
+              "y": 132,
+              "width": 48,
+              "height": 42,
+              "right": 64,
+              "bottom": 174,
+              "centerX": 40,
+              "centerY": 153
+            },
+            "backgroundColor": "rgb(39, 53, 71)",
+            "color": "rgb(174, 213, 239)",
+            "borderRadius": "10px",
+            "paddingLeft": "0px",
+            "paddingRight": "0px",
+            "columnGap": "0px",
+            "rowGap": "0px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(174, 213, 239)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 143,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 163,
+                "centerX": 40,
+                "centerY": 153
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 39.5,
+                "y": 152.5,
+                "width": 1,
+                "height": 1,
+                "right": 40.5,
+                "bottom": 153.5,
+                "centerX": 40,
+                "centerY": 153
+              },
+              "color": "rgb(174, 213, 239)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          },
+          {
+            "name": "Historical Analytics",
+            "current": null,
+            "rect": {
+              "x": 16,
+              "y": 182,
+              "width": 48,
+              "height": 42,
+              "right": 64,
+              "bottom": 224,
+              "centerX": 40,
+              "centerY": 203
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(150, 165, 182)",
+            "borderRadius": "10px",
+            "paddingLeft": "0px",
+            "paddingRight": "0px",
+            "columnGap": "0px",
+            "rowGap": "0px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(150, 165, 182)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 193,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 213,
+                "centerX": 40,
+                "centerY": 203
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 39.5,
+                "y": 202.5,
+                "width": 1,
+                "height": 1,
+                "right": 40.5,
+                "bottom": 203.5,
+                "centerX": 40,
+                "centerY": 203
+              },
+              "color": "rgb(150, 165, 182)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          }
+        ],
+        "toggle": {
+          "rect": {
+            "x": 22,
+            "y": 64,
+            "width": 36,
+            "height": 36,
+            "right": 58,
+            "bottom": 100,
+            "centerX": 40,
+            "centerY": 82
+          },
+          "label": "Expand sidebar",
+          "ariaExpanded": "false",
+          "color": "rgb(166, 189, 207)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "account": {
+          "rect": {
+            "x": 24.6875,
+            "y": 931.5,
+            "width": 30.609375,
+            "height": 52.5,
+            "right": 55.296875,
+            "bottom": 984,
+            "centerX": 39.9921875,
+            "centerY": 957.75
+          },
+          "borderTopWidth": "0px",
+          "borderTopColor": "rgb(50, 64, 82)",
+          "marginLeft": "0px",
+          "marginRight": "0px",
+          "paddingTop": "12px"
+        },
+        "demoLabel": {
+          "rect": {
+            "x": 24.6875,
+            "y": 967.5,
+            "width": 30.609375,
+            "height": 16.5,
+            "right": 55.296875,
+            "bottom": 984,
+            "centerX": 39.9921875,
+            "centerY": 975.75
+          },
+          "text": "Demo modeDemo",
+          "color": "rgb(150, 165, 182)",
+          "fontSize": "11px"
+        },
+        "buttons": [],
+        "status": {
+          "text": "Checking session……",
+          "rect": {
+            "x": 35.15625,
+            "y": 943.5,
+            "width": 9.65625,
+            "height": 16,
+            "right": 44.8125,
+            "bottom": 959.5,
+            "centerX": 39.984375,
+            "centerY": 951.5
+          },
+          "color": "rgb(150, 165, 182)",
+          "fontSize": "12px"
+        },
+        "alerts": []
+      },
+      "lookupErrorExpanded": {
+        "viewport": {
+          "width": 1440,
+          "height": 1000,
+          "dpr": 1,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        },
+        "nav": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 224,
+            "height": 1000,
+            "right": 224,
+            "bottom": 1000,
+            "centerX": 112,
+            "centerY": 500
+          },
+          "backgroundColor": "rgb(21, 29, 41)",
+          "paddingTop": "24px",
+          "paddingBottom": "16px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "overflowY": "auto",
+          "scrollHeight": 1000,
+          "clientHeight": 1000
+        },
+        "brandIcon": {
+          "rect": {
+            "x": 24,
+            "y": 28,
+            "width": 32,
+            "height": 32,
+            "right": 56,
+            "bottom": 60,
+            "centerX": 40,
+            "centerY": 44
+          },
+          "color": "rgb(166, 189, 207)",
+          "width": "32px",
+          "height": "32px"
+        },
+        "brandText": {
+          "rect": {
+            "x": 68,
+            "y": 28,
+            "width": 87.46875,
+            "height": 32,
+            "right": 155.46875,
+            "bottom": 60,
+            "centerX": 111.734375,
+            "centerY": 44
+          },
+          "text": "Atmos",
+          "color": "rgb(237, 243, 248)",
+          "fontSize": "32px",
+          "fontWeight": "600",
+          "lineHeight": "32px",
+          "letterSpacing": "-0.64px",
+          "textTransform": "lowercase",
+          "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+        },
+        "links": [
+          {
+            "name": "Overview",
+            "current": "page",
+            "rect": {
+              "x": 16,
+              "y": 96,
+              "width": 192,
+              "height": 42,
+              "right": 208,
+              "bottom": 138,
+              "centerX": 112,
+              "centerY": 117
+            },
+            "backgroundColor": "rgb(39, 53, 71)",
+            "color": "rgb(174, 213, 239)",
+            "borderRadius": "10px",
+            "paddingLeft": "14px",
+            "paddingRight": "14px",
+            "columnGap": "12px",
+            "rowGap": "12px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(174, 213, 239)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 107,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 127,
+                "centerX": 40,
+                "centerY": 117
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 62,
+                "y": 107,
+                "width": 61.671875,
+                "height": 20,
+                "right": 123.671875,
+                "bottom": 127,
+                "centerX": 92.8359375,
+                "centerY": 117
+              },
+              "color": "rgb(174, 213, 239)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          },
+          {
+            "name": "Historical Analytics",
+            "current": null,
+            "rect": {
+              "x": 16,
+              "y": 146,
+              "width": 192,
+              "height": 42,
+              "right": 208,
+              "bottom": 188,
+              "centerX": 112,
+              "centerY": 167
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(150, 165, 182)",
+            "borderRadius": "10px",
+            "paddingLeft": "14px",
+            "paddingRight": "14px",
+            "columnGap": "12px",
+            "rowGap": "12px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(150, 165, 182)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 157,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 177,
+                "centerX": 40,
+                "centerY": 167
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 62,
+                "y": 157,
+                "width": 127.03125,
+                "height": 20,
+                "right": 189.03125,
+                "bottom": 177,
+                "centerX": 125.515625,
+                "centerY": 167
+              },
+              "color": "rgb(150, 165, 182)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          }
+        ],
+        "toggle": {
+          "rect": {
+            "x": 164,
+            "y": 26,
+            "width": 36,
+            "height": 36,
+            "right": 200,
+            "bottom": 62,
+            "centerX": 182,
+            "centerY": 44
+          },
+          "label": "Collapse sidebar",
+          "ariaExpanded": "true",
+          "color": "rgb(166, 189, 207)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "account": {
+          "rect": {
+            "x": 24,
+            "y": 866.5,
+            "width": 176,
+            "height": 117.5,
+            "right": 200,
+            "bottom": 984,
+            "centerX": 112,
+            "centerY": 925.25
+          },
+          "borderTopWidth": "1px",
+          "borderTopColor": "rgb(50, 64, 82)",
+          "marginLeft": "8px",
+          "marginRight": "8px",
+          "paddingTop": "12px"
+        },
+        "demoLabel": {
+          "rect": {
+            "x": 24,
+            "y": 967.5,
+            "width": 176,
+            "height": 16.5,
+            "right": 200,
+            "bottom": 984,
+            "centerX": 112,
+            "centerY": 975.75
+          },
+          "text": "Demo mode — not real sign-in",
+          "color": "rgb(150, 165, 182)",
+          "fontSize": "11px"
+        },
+        "buttons": [
+          {
+            "name": "Retry session check",
+            "ariaDisabled": null,
+            "rect": {
+              "x": 24,
+              "y": 923.5,
+              "width": 176,
+              "height": 36,
+              "right": 200,
+              "bottom": 959.5,
+              "centerX": 112,
+              "centerY": 941.5
+            },
+            "backgroundColor": "rgb(23, 34, 58)",
+            "color": "rgb(230, 236, 247)",
+            "opacity": "1"
+          }
+        ],
+        "status": null,
+        "alerts": [
+          {
+            "testId": null,
+            "role": "alert",
+            "text": "Couldn't check your session.Retry",
+            "rect": {
+              "x": 24,
+              "y": 879.5,
+              "width": 176,
+              "height": 80,
+              "right": 200,
+              "bottom": 959.5,
+              "centerX": 112,
+              "centerY": 919.5
+            },
+            "color": "rgb(230, 236, 247)",
+            "fontSize": "14px",
+            "lineHeight": "20px"
+          },
+          {
+            "testId": "account-session-error",
+            "role": null,
+            "text": "Couldn't check your session.",
+            "rect": {
+              "x": 24,
+              "y": 879.5,
+              "width": 176,
+              "height": 40,
+              "right": 200,
+              "bottom": 919.5,
+              "centerX": 112,
+              "centerY": 899.5
+            },
+            "color": "rgb(255, 138, 138)",
+            "fontSize": "14px",
+            "lineHeight": "20px"
+          }
+        ]
+      },
+      "lookupErrorCollapsed": {
+        "viewport": {
+          "width": 1440,
+          "height": 1000,
+          "dpr": 1,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        },
+        "nav": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 80,
+            "height": 1000,
+            "right": 80,
+            "bottom": 1000,
+            "centerX": 40,
+            "centerY": 500
+          },
+          "backgroundColor": "rgb(21, 29, 41)",
+          "paddingTop": "24px",
+          "paddingBottom": "16px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "overflowY": "auto",
+          "scrollHeight": 1000,
+          "clientHeight": 1000
+        },
+        "brandIcon": {
+          "rect": {
+            "x": 24,
+            "y": 24,
+            "width": 32,
+            "height": 32,
+            "right": 56,
+            "bottom": 56,
+            "centerX": 40,
+            "centerY": 40
+          },
+          "color": "rgb(166, 189, 207)",
+          "width": "32px",
+          "height": "32px"
+        },
+        "brandText": {
+          "rect": {
+            "x": 39.5,
+            "y": 39.5,
+            "width": 1,
+            "height": 1,
+            "right": 40.5,
+            "bottom": 40.5,
+            "centerX": 40,
+            "centerY": 40
+          },
+          "text": "Atmos",
+          "color": "rgb(237, 243, 248)",
+          "fontSize": "32px",
+          "fontWeight": "600",
+          "lineHeight": "32px",
+          "letterSpacing": "-0.64px",
+          "textTransform": "lowercase",
+          "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+        },
+        "links": [
+          {
+            "name": "Overview",
+            "current": "page",
+            "rect": {
+              "x": 16,
+              "y": 132,
+              "width": 48,
+              "height": 42,
+              "right": 64,
+              "bottom": 174,
+              "centerX": 40,
+              "centerY": 153
+            },
+            "backgroundColor": "rgb(39, 53, 71)",
+            "color": "rgb(174, 213, 239)",
+            "borderRadius": "10px",
+            "paddingLeft": "0px",
+            "paddingRight": "0px",
+            "columnGap": "0px",
+            "rowGap": "0px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(174, 213, 239)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 143,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 163,
+                "centerX": 40,
+                "centerY": 153
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 39.5,
+                "y": 152.5,
+                "width": 1,
+                "height": 1,
+                "right": 40.5,
+                "bottom": 153.5,
+                "centerX": 40,
+                "centerY": 153
+              },
+              "color": "rgb(174, 213, 239)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          },
+          {
+            "name": "Historical Analytics",
+            "current": null,
+            "rect": {
+              "x": 16,
+              "y": 182,
+              "width": 48,
+              "height": 42,
+              "right": 64,
+              "bottom": 224,
+              "centerX": 40,
+              "centerY": 203
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(150, 165, 182)",
+            "borderRadius": "10px",
+            "paddingLeft": "0px",
+            "paddingRight": "0px",
+            "columnGap": "0px",
+            "rowGap": "0px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(150, 165, 182)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 193,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 213,
+                "centerX": 40,
+                "centerY": 203
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 39.5,
+                "y": 202.5,
+                "width": 1,
+                "height": 1,
+                "right": 40.5,
+                "bottom": 203.5,
+                "centerX": 40,
+                "centerY": 203
+              },
+              "color": "rgb(150, 165, 182)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          }
+        ],
+        "toggle": {
+          "rect": {
+            "x": 22,
+            "y": 64,
+            "width": 36,
+            "height": 36,
+            "right": 58,
+            "bottom": 100,
+            "centerX": 40,
+            "centerY": 82
+          },
+          "label": "Expand sidebar",
+          "ariaExpanded": "false",
+          "color": "rgb(166, 189, 207)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "account": {
+          "rect": {
+            "x": 15.53125,
+            "y": 866.25,
+            "width": 48.953125,
+            "height": 117.75,
+            "right": 64.484375,
+            "bottom": 984,
+            "centerX": 40.0078125,
+            "centerY": 925.125
+          },
+          "borderTopWidth": "0px",
+          "borderTopColor": "rgb(50, 64, 82)",
+          "marginLeft": "0px",
+          "marginRight": "0px",
+          "paddingTop": "12px"
+        },
+        "demoLabel": {
+          "rect": {
+            "x": 24.703125,
+            "y": 967.5,
+            "width": 30.609375,
+            "height": 16.5,
+            "right": 55.3125,
+            "bottom": 984,
+            "centerX": 40.0078125,
+            "centerY": 975.75
+          },
+          "text": "Demo modeDemo",
+          "color": "rgb(150, 165, 182)",
+          "fontSize": "11px"
+        },
+        "buttons": [
+          {
+            "name": "Retry session check",
+            "ariaDisabled": null,
+            "rect": {
+              "x": 15.53125,
+              "y": 923.5,
+              "width": 48.953125,
+              "height": 36,
+              "right": 64.484375,
+              "bottom": 959.5,
+              "centerX": 40.0078125,
+              "centerY": 941.5
+            },
+            "backgroundColor": "rgb(23, 34, 58)",
+            "color": "rgb(230, 236, 247)",
+            "opacity": "1"
+          }
+        ],
+        "status": null,
+        "alerts": [
+          {
+            "testId": null,
+            "role": "alert",
+            "text": "Couldn't check your session.Session check failedRetry",
+            "rect": {
+              "x": 15.53125,
+              "y": 878.25,
+              "width": 48.953125,
+              "height": 81.25,
+              "right": 64.484375,
+              "bottom": 959.5,
+              "centerX": 40.0078125,
+              "centerY": 918.875
+            },
+            "color": "rgb(230, 236, 247)",
+            "fontSize": "14px",
+            "lineHeight": "20px"
+          },
+          {
+            "testId": "account-session-error",
+            "role": null,
+            "text": "Couldn't check your session.Session check failed",
+            "rect": {
+              "x": 15.53125,
+              "y": 878.25,
+              "width": 48.953125,
+              "height": 41.25,
+              "right": 64.484375,
+              "bottom": 919.5,
+              "centerX": 40.0078125,
+              "centerY": 898.875
+            },
+            "color": "rgb(255, 138, 138)",
+            "fontSize": "14px",
+            "lineHeight": "20px"
+          }
+        ]
+      },
+      "signoutPendingExpanded": {
+        "viewport": {
+          "width": 1440,
+          "height": 1000,
+          "dpr": 1,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        },
+        "nav": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 224,
+            "height": 1000,
+            "right": 224,
+            "bottom": 1000,
+            "centerX": 112,
+            "centerY": 500
+          },
+          "backgroundColor": "rgb(21, 29, 41)",
+          "paddingTop": "24px",
+          "paddingBottom": "16px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "overflowY": "auto",
+          "scrollHeight": 1000,
+          "clientHeight": 1000
+        },
+        "brandIcon": {
+          "rect": {
+            "x": 24,
+            "y": 28,
+            "width": 32,
+            "height": 32,
+            "right": 56,
+            "bottom": 60,
+            "centerX": 40,
+            "centerY": 44
+          },
+          "color": "rgb(166, 189, 207)",
+          "width": "32px",
+          "height": "32px"
+        },
+        "brandText": {
+          "rect": {
+            "x": 68,
+            "y": 28,
+            "width": 87.46875,
+            "height": 32,
+            "right": 155.46875,
+            "bottom": 60,
+            "centerX": 111.734375,
+            "centerY": 44
+          },
+          "text": "Atmos",
+          "color": "rgb(237, 243, 248)",
+          "fontSize": "32px",
+          "fontWeight": "600",
+          "lineHeight": "32px",
+          "letterSpacing": "-0.64px",
+          "textTransform": "lowercase",
+          "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+        },
+        "links": [
+          {
+            "name": "Overview",
+            "current": "page",
+            "rect": {
+              "x": 16,
+              "y": 96,
+              "width": 192,
+              "height": 42,
+              "right": 208,
+              "bottom": 138,
+              "centerX": 112,
+              "centerY": 117
+            },
+            "backgroundColor": "rgb(39, 53, 71)",
+            "color": "rgb(174, 213, 239)",
+            "borderRadius": "10px",
+            "paddingLeft": "14px",
+            "paddingRight": "14px",
+            "columnGap": "12px",
+            "rowGap": "12px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(174, 213, 239)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 107,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 127,
+                "centerX": 40,
+                "centerY": 117
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 62,
+                "y": 107,
+                "width": 61.671875,
+                "height": 20,
+                "right": 123.671875,
+                "bottom": 127,
+                "centerX": 92.8359375,
+                "centerY": 117
+              },
+              "color": "rgb(174, 213, 239)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          },
+          {
+            "name": "Historical Analytics",
+            "current": null,
+            "rect": {
+              "x": 16,
+              "y": 146,
+              "width": 192,
+              "height": 42,
+              "right": 208,
+              "bottom": 188,
+              "centerX": 112,
+              "centerY": 167
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(150, 165, 182)",
+            "borderRadius": "10px",
+            "paddingLeft": "14px",
+            "paddingRight": "14px",
+            "columnGap": "12px",
+            "rowGap": "12px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(150, 165, 182)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 157,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 177,
+                "centerX": 40,
+                "centerY": 167
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 62,
+                "y": 157,
+                "width": 127.03125,
+                "height": 20,
+                "right": 189.03125,
+                "bottom": 177,
+                "centerX": 125.515625,
+                "centerY": 167
+              },
+              "color": "rgb(150, 165, 182)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          }
+        ],
+        "toggle": {
+          "rect": {
+            "x": 164,
+            "y": 26,
+            "width": 36,
+            "height": 36,
+            "right": 200,
+            "bottom": 62,
+            "centerX": 182,
+            "centerY": 44
+          },
+          "label": "Collapse sidebar",
+          "ariaExpanded": "true",
+          "color": "rgb(166, 189, 207)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "account": {
+          "rect": {
+            "x": 24,
+            "y": 910.5,
+            "width": 176,
+            "height": 73.5,
+            "right": 200,
+            "bottom": 984,
+            "centerX": 112,
+            "centerY": 947.25
+          },
+          "borderTopWidth": "1px",
+          "borderTopColor": "rgb(50, 64, 82)",
+          "marginLeft": "8px",
+          "marginRight": "8px",
+          "paddingTop": "12px"
+        },
+        "demoLabel": {
+          "rect": {
+            "x": 24,
+            "y": 967.5,
+            "width": 176,
+            "height": 16.5,
+            "right": 200,
+            "bottom": 984,
+            "centerX": 112,
+            "centerY": 975.75
+          },
+          "text": "Demo mode — not real sign-in",
+          "color": "rgb(150, 165, 182)",
+          "fontSize": "11px"
+        },
+        "buttons": [
+          {
+            "name": "Signing out…",
+            "ariaDisabled": "true",
+            "rect": {
+              "x": 72,
+              "y": 923.5,
+              "width": 128,
+              "height": 36,
+              "right": 200,
+              "bottom": 959.5,
+              "centerX": 136,
+              "centerY": 941.5
+            },
+            "backgroundColor": "rgb(39, 53, 71)",
+            "color": "rgb(237, 243, 248)",
+            "opacity": "1"
+          }
+        ],
+        "status": null,
+        "alerts": []
+      },
+      "signoutPendingCollapsed": {
+        "viewport": {
+          "width": 1440,
+          "height": 1000,
+          "dpr": 1,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        },
+        "nav": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 80,
+            "height": 1000,
+            "right": 80,
+            "bottom": 1000,
+            "centerX": 40,
+            "centerY": 500
+          },
+          "backgroundColor": "rgb(21, 29, 41)",
+          "paddingTop": "24px",
+          "paddingBottom": "16px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "overflowY": "auto",
+          "scrollHeight": 1000,
+          "clientHeight": 1000
+        },
+        "brandIcon": {
+          "rect": {
+            "x": 24,
+            "y": 24,
+            "width": 32,
+            "height": 32,
+            "right": 56,
+            "bottom": 56,
+            "centerX": 40,
+            "centerY": 40
+          },
+          "color": "rgb(166, 189, 207)",
+          "width": "32px",
+          "height": "32px"
+        },
+        "brandText": {
+          "rect": {
+            "x": 39.5,
+            "y": 39.5,
+            "width": 1,
+            "height": 1,
+            "right": 40.5,
+            "bottom": 40.5,
+            "centerX": 40,
+            "centerY": 40
+          },
+          "text": "Atmos",
+          "color": "rgb(237, 243, 248)",
+          "fontSize": "32px",
+          "fontWeight": "600",
+          "lineHeight": "32px",
+          "letterSpacing": "-0.64px",
+          "textTransform": "lowercase",
+          "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+        },
+        "links": [
+          {
+            "name": "Overview",
+            "current": "page",
+            "rect": {
+              "x": 16,
+              "y": 132,
+              "width": 48,
+              "height": 42,
+              "right": 64,
+              "bottom": 174,
+              "centerX": 40,
+              "centerY": 153
+            },
+            "backgroundColor": "rgb(39, 53, 71)",
+            "color": "rgb(174, 213, 239)",
+            "borderRadius": "10px",
+            "paddingLeft": "0px",
+            "paddingRight": "0px",
+            "columnGap": "0px",
+            "rowGap": "0px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(174, 213, 239)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 143,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 163,
+                "centerX": 40,
+                "centerY": 153
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 39.5,
+                "y": 152.5,
+                "width": 1,
+                "height": 1,
+                "right": 40.5,
+                "bottom": 153.5,
+                "centerX": 40,
+                "centerY": 153
+              },
+              "color": "rgb(174, 213, 239)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          },
+          {
+            "name": "Historical Analytics",
+            "current": null,
+            "rect": {
+              "x": 16,
+              "y": 182,
+              "width": 48,
+              "height": 42,
+              "right": 64,
+              "bottom": 224,
+              "centerX": 40,
+              "centerY": 203
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(150, 165, 182)",
+            "borderRadius": "10px",
+            "paddingLeft": "0px",
+            "paddingRight": "0px",
+            "columnGap": "0px",
+            "rowGap": "0px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(150, 165, 182)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 193,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 213,
+                "centerX": 40,
+                "centerY": 203
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 39.5,
+                "y": 202.5,
+                "width": 1,
+                "height": 1,
+                "right": 40.5,
+                "bottom": 203.5,
+                "centerX": 40,
+                "centerY": 203
+              },
+              "color": "rgb(150, 165, 182)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          }
+        ],
+        "toggle": {
+          "rect": {
+            "x": 22,
+            "y": 64,
+            "width": 36,
+            "height": 36,
+            "right": 58,
+            "bottom": 100,
+            "centerX": 40,
+            "centerY": 82
+          },
+          "label": "Expand sidebar",
+          "ariaExpanded": "false",
+          "color": "rgb(166, 189, 207)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "account": {
+          "rect": {
+            "x": 22,
+            "y": 871.5,
+            "width": 36,
+            "height": 112.5,
+            "right": 58,
+            "bottom": 984,
+            "centerX": 40,
+            "centerY": 927.75
+          },
+          "borderTopWidth": "0px",
+          "borderTopColor": "rgb(50, 64, 82)",
+          "marginLeft": "0px",
+          "marginRight": "0px",
+          "paddingTop": "12px"
+        },
+        "demoLabel": {
+          "rect": {
+            "x": 24.6875,
+            "y": 967.5,
+            "width": 30.609375,
+            "height": 16.5,
+            "right": 55.296875,
+            "bottom": 984,
+            "centerX": 39.9921875,
+            "centerY": 975.75
+          },
+          "text": "Demo modeDemo",
+          "color": "rgb(150, 165, 182)",
+          "fontSize": "11px"
+        },
+        "buttons": [
+          {
+            "name": "Sign out",
+            "ariaDisabled": "true",
+            "rect": {
+              "x": 22,
+              "y": 923.5,
+              "width": 36,
+              "height": 36,
+              "right": 58,
+              "bottom": 959.5,
+              "centerX": 40,
+              "centerY": 941.5
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(166, 189, 207)",
+            "opacity": "1"
+          }
+        ],
+        "status": null,
+        "alerts": []
+      },
+      "signoutFailureExpanded": {
+        "viewport": {
+          "width": 1440,
+          "height": 1000,
+          "dpr": 1,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        },
+        "nav": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 224,
+            "height": 1000,
+            "right": 224,
+            "bottom": 1000,
+            "centerX": 112,
+            "centerY": 500
+          },
+          "backgroundColor": "rgb(21, 29, 41)",
+          "paddingTop": "24px",
+          "paddingBottom": "16px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "overflowY": "auto",
+          "scrollHeight": 1000,
+          "clientHeight": 1000
+        },
+        "brandIcon": {
+          "rect": {
+            "x": 24,
+            "y": 28,
+            "width": 32,
+            "height": 32,
+            "right": 56,
+            "bottom": 60,
+            "centerX": 40,
+            "centerY": 44
+          },
+          "color": "rgb(166, 189, 207)",
+          "width": "32px",
+          "height": "32px"
+        },
+        "brandText": {
+          "rect": {
+            "x": 68,
+            "y": 28,
+            "width": 87.46875,
+            "height": 32,
+            "right": 155.46875,
+            "bottom": 60,
+            "centerX": 111.734375,
+            "centerY": 44
+          },
+          "text": "Atmos",
+          "color": "rgb(237, 243, 248)",
+          "fontSize": "32px",
+          "fontWeight": "600",
+          "lineHeight": "32px",
+          "letterSpacing": "-0.64px",
+          "textTransform": "lowercase",
+          "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+        },
+        "links": [
+          {
+            "name": "Overview",
+            "current": "page",
+            "rect": {
+              "x": 16,
+              "y": 96,
+              "width": 192,
+              "height": 42,
+              "right": 208,
+              "bottom": 138,
+              "centerX": 112,
+              "centerY": 117
+            },
+            "backgroundColor": "rgb(39, 53, 71)",
+            "color": "rgb(174, 213, 239)",
+            "borderRadius": "10px",
+            "paddingLeft": "14px",
+            "paddingRight": "14px",
+            "columnGap": "12px",
+            "rowGap": "12px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(174, 213, 239)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 107,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 127,
+                "centerX": 40,
+                "centerY": 117
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 62,
+                "y": 107,
+                "width": 61.671875,
+                "height": 20,
+                "right": 123.671875,
+                "bottom": 127,
+                "centerX": 92.8359375,
+                "centerY": 117
+              },
+              "color": "rgb(174, 213, 239)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          },
+          {
+            "name": "Historical Analytics",
+            "current": null,
+            "rect": {
+              "x": 16,
+              "y": 146,
+              "width": 192,
+              "height": 42,
+              "right": 208,
+              "bottom": 188,
+              "centerX": 112,
+              "centerY": 167
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(150, 165, 182)",
+            "borderRadius": "10px",
+            "paddingLeft": "14px",
+            "paddingRight": "14px",
+            "columnGap": "12px",
+            "rowGap": "12px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(150, 165, 182)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 157,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 177,
+                "centerX": 40,
+                "centerY": 167
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 62,
+                "y": 157,
+                "width": 127.03125,
+                "height": 20,
+                "right": 189.03125,
+                "bottom": 177,
+                "centerX": 125.515625,
+                "centerY": 167
+              },
+              "color": "rgb(150, 165, 182)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          }
+        ],
+        "toggle": {
+          "rect": {
+            "x": 164,
+            "y": 26,
+            "width": 36,
+            "height": 36,
+            "right": 200,
+            "bottom": 62,
+            "centerX": 182,
+            "centerY": 44
+          },
+          "label": "Collapse sidebar",
+          "ariaExpanded": "true",
+          "color": "rgb(166, 189, 207)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "account": {
+          "rect": {
+            "x": 24,
+            "y": 870.5,
+            "width": 176,
+            "height": 113.5,
+            "right": 200,
+            "bottom": 984,
+            "centerX": 112,
+            "centerY": 927.25
+          },
+          "borderTopWidth": "1px",
+          "borderTopColor": "rgb(50, 64, 82)",
+          "marginLeft": "8px",
+          "marginRight": "8px",
+          "paddingTop": "12px"
+        },
+        "demoLabel": {
+          "rect": {
+            "x": 24,
+            "y": 967.5,
+            "width": 176,
+            "height": 16.5,
+            "right": 200,
+            "bottom": 984,
+            "centerX": 112,
+            "centerY": 975.75
+          },
+          "text": "Demo mode — not real sign-in",
+          "color": "rgb(150, 165, 182)",
+          "fontSize": "11px"
+        },
+        "buttons": [
+          {
+            "name": "Retry sign out",
+            "ariaDisabled": "false",
+            "rect": {
+              "x": 72,
+              "y": 883.5,
+              "width": 128,
+              "height": 36,
+              "right": 200,
+              "bottom": 919.5,
+              "centerX": 136,
+              "centerY": 901.5
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(150, 165, 182)",
+            "opacity": "1"
+          }
+        ],
+        "status": null,
+        "alerts": [
+          {
+            "testId": "account-signout-error",
+            "role": "alert",
+            "text": "Couldn't sign you out. Please try again.",
+            "rect": {
+              "x": 24,
+              "y": 927.5,
+              "width": 176,
+              "height": 32,
+              "right": 200,
+              "bottom": 959.5,
+              "centerX": 112,
+              "centerY": 943.5
+            },
+            "color": "rgb(255, 138, 138)",
+            "fontSize": "12px",
+            "lineHeight": "16px"
+          }
+        ]
+      },
+      "signoutFailureCollapsed": {
+        "viewport": {
+          "width": 1440,
+          "height": 1000,
+          "dpr": 1,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        },
+        "nav": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 80,
+            "height": 1000,
+            "right": 80,
+            "bottom": 1000,
+            "centerX": 40,
+            "centerY": 500
+          },
+          "backgroundColor": "rgb(21, 29, 41)",
+          "paddingTop": "24px",
+          "paddingBottom": "16px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "overflowY": "auto",
+          "scrollHeight": 1000,
+          "clientHeight": 1000
+        },
+        "brandIcon": {
+          "rect": {
+            "x": 24,
+            "y": 24,
+            "width": 32,
+            "height": 32,
+            "right": 56,
+            "bottom": 56,
+            "centerX": 40,
+            "centerY": 40
+          },
+          "color": "rgb(166, 189, 207)",
+          "width": "32px",
+          "height": "32px"
+        },
+        "brandText": {
+          "rect": {
+            "x": 39.5,
+            "y": 39.5,
+            "width": 1,
+            "height": 1,
+            "right": 40.5,
+            "bottom": 40.5,
+            "centerX": 40,
+            "centerY": 40
+          },
+          "text": "Atmos",
+          "color": "rgb(237, 243, 248)",
+          "fontSize": "32px",
+          "fontWeight": "600",
+          "lineHeight": "32px",
+          "letterSpacing": "-0.64px",
+          "textTransform": "lowercase",
+          "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+        },
+        "links": [
+          {
+            "name": "Overview",
+            "current": "page",
+            "rect": {
+              "x": 16,
+              "y": 132,
+              "width": 48,
+              "height": 42,
+              "right": 64,
+              "bottom": 174,
+              "centerX": 40,
+              "centerY": 153
+            },
+            "backgroundColor": "rgb(39, 53, 71)",
+            "color": "rgb(174, 213, 239)",
+            "borderRadius": "10px",
+            "paddingLeft": "0px",
+            "paddingRight": "0px",
+            "columnGap": "0px",
+            "rowGap": "0px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(174, 213, 239)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 143,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 163,
+                "centerX": 40,
+                "centerY": 153
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 39.5,
+                "y": 152.5,
+                "width": 1,
+                "height": 1,
+                "right": 40.5,
+                "bottom": 153.5,
+                "centerX": 40,
+                "centerY": 153
+              },
+              "color": "rgb(174, 213, 239)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          },
+          {
+            "name": "Historical Analytics",
+            "current": null,
+            "rect": {
+              "x": 16,
+              "y": 182,
+              "width": 48,
+              "height": 42,
+              "right": 64,
+              "bottom": 224,
+              "centerX": 40,
+              "centerY": 203
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(150, 165, 182)",
+            "borderRadius": "10px",
+            "paddingLeft": "0px",
+            "paddingRight": "0px",
+            "columnGap": "0px",
+            "rowGap": "0px",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "outlineStyle": "none",
+            "outlineWidth": "0px",
+            "outlineColor": "rgb(150, 165, 182)",
+            "outlineOffset": "0px",
+            "focusVisible": false,
+            "icon": {
+              "rect": {
+                "x": 30,
+                "y": 193,
+                "width": 20,
+                "height": 20,
+                "right": 50,
+                "bottom": 213,
+                "centerX": 40,
+                "centerY": 203
+              },
+              "color": "rgb(166, 189, 207)",
+              "width": "20px",
+              "height": "20px"
+            },
+            "label": {
+              "rect": {
+                "x": 39.5,
+                "y": 202.5,
+                "width": 1,
+                "height": 1,
+                "right": 40.5,
+                "bottom": 203.5,
+                "centerX": 40,
+                "centerY": 203
+              },
+              "color": "rgb(150, 165, 182)",
+              "fontSize": "14px",
+              "fontWeight": "500"
+            }
+          }
+        ],
+        "toggle": {
+          "rect": {
+            "x": 22,
+            "y": 64,
+            "width": 36,
+            "height": 36,
+            "right": 58,
+            "bottom": 100,
+            "centerX": 40,
+            "centerY": 82
+          },
+          "label": "Expand sidebar",
+          "ariaExpanded": "false",
+          "color": "rgb(166, 189, 207)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "account": {
+          "rect": {
+            "x": 16,
+            "y": 836,
+            "width": 48,
+            "height": 148,
+            "right": 64,
+            "bottom": 984,
+            "centerX": 40,
+            "centerY": 910
+          },
+          "borderTopWidth": "0px",
+          "borderTopColor": "rgb(50, 64, 82)",
+          "marginLeft": "0px",
+          "marginRight": "0px",
+          "paddingTop": "12px"
+        },
+        "demoLabel": {
+          "rect": {
+            "x": 24.6875,
+            "y": 967.5,
+            "width": 30.609375,
+            "height": 16.5,
+            "right": 55.296875,
+            "bottom": 984,
+            "centerX": 39.9921875,
+            "centerY": 975.75
+          },
+          "text": "Demo modeDemo",
+          "color": "rgb(150, 165, 182)",
+          "fontSize": "11px"
+        },
+        "buttons": [
+          {
+            "name": "Sign out",
+            "ariaDisabled": "false",
+            "rect": {
+              "x": 22,
+              "y": 888,
+              "width": 36,
+              "height": 36,
+              "right": 58,
+              "bottom": 924,
+              "centerX": 40,
+              "centerY": 906
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(166, 189, 207)",
+            "opacity": "1"
+          }
+        ],
+        "status": null,
+        "alerts": [
+          {
+            "testId": "account-signout-error",
+            "role": "alert",
+            "text": "Couldn't sign you out. Please try again.Sign out failed",
+            "rect": {
+              "x": 16,
+              "y": 932,
+              "width": 48,
+              "height": 27.5,
+              "right": 64,
+              "bottom": 959.5,
+              "centerX": 40,
+              "centerY": 945.75
+            },
+            "color": "rgb(255, 138, 138)",
+            "fontSize": "11px",
+            "lineHeight": "13.75px"
+          }
+        ]
+      }
+    },
+    "rasterChecks": {
+      "expanded": {
+        "file": "app-overview-expanded-sidebar.png",
+        "size": [
+          224,
+          1000
+        ],
+        "surfaceSample": "#151D29",
+        "activeFill": "#273547",
+        "activeRowBoundsInclusive": [
+          16,
+          96,
+          207,
+          137
+        ],
+        "activeRowWidth": 192,
+        "activeRowHeight": 42,
+        "separatorBoundsInclusive": [
+          24,
+          867,
+          199,
+          867
+        ],
+        "separatorWidth": 176
+      },
+      "collapsed": {
+        "file": "app-overview-collapsed-sidebar.png",
+        "size": [
+          80,
+          1000
+        ],
+        "surfaceSample": "#151D29",
+        "activeFill": "#273547",
+        "activeRowBoundsInclusive": [
+          16,
+          132,
+          63,
+          173
+        ],
+        "activeRowWidth": 48,
+        "activeRowHeight": 42,
+        "separatorBoundsInclusive": null,
+        "separatorWidth": null
+      }
+    }
+  },
+  "interactionsChecklist": {
+    "currentRouteSemantics": "Overview and Historical Analytics expose aria-current=\"page\" on the active route; inactive link has no aria-current (tested + measured)",
+    "activeTreatment": "Active link uses #273547 fill and #AED5EF text in both modes; stays active while hovered/focused",
+    "inactiveHover": "Inactive link changes color to #EDF3F8 with 60% #273547 backdrop",
+    "keyboardFocus": "Shared 2px solid #6AA5FF outline with 2px offset on keyboard focus; visible on active and inactive links in both modes",
+    "applicableDisabled": "Pending sign-out keeps button/icon in place, changes label to \"Signing out…\" and sets aria-disabled=\"true\"",
+    "collapseToggle": "Expanded header toggle; centered under brand in collapsed rail; 36×36 within 80px rail; persists across reload",
+    "navigationAndSpa": "Pointer and keyboard navigation between Overview and Historical Analytics; no document reload; SPA marker preserved (existing analytics.spec.ts)",
+    "tooltipsAndNames": "Collapsed links keep sr-only accessible names; hover shows tooltip \"Overview\"",
+    "accountStates": "Checking, guest, authenticated, lookup error/retry, pending sign-out and sign-out failure/retry captured; demo label present",
+    "accountDialog": "Existing authentication.spec.ts and standard-build.spec.ts verify dialog open/dismiss, focus trap and focus return in expanded/collapsed/narrow layouts",
+    "responsive": "820×1180 (expanded/collapsed) and 390×844 (mobile) have no horizontal overflow and keep links/account visible"
+  }
+}
