@@ -35,6 +35,9 @@ services:
       PORT: "3000"
       DATABASE_URL: postgresql://atmos:atmos@postgres:5432/atmos
       REDIS_URL: redis://redis:6379
+      # Public Open-Meteo endpoints (not secrets); override from the shell if needed.
+      OPEN_METEO_FORECAST_URL: ${OPEN_METEO_FORECAST_URL:-https://api.open-meteo.com/v1}
+      OPEN_METEO_GEOCODING_URL: ${OPEN_METEO_GEOCODING_URL:-https://geocoding-api.open-meteo.com/v1}
       # Bind mounts do not deliver file events; poll so tsc --watch sees host edits.
       TSC_WATCHFILE: PriorityPollingInterval
     ports:
