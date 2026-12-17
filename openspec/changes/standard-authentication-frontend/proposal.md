@@ -1,6 +1,6 @@
 # Proposal
 
-**Status:** Requirements for owner review. The owner directed the removal of the demo build and auth flags. Base commit `c8ae2e9737dcf822fc03c41a933f2e373458499c`.
+**Status:** Requirements approved by the owner at planning revision `29e1820916f576e07c9ec89b0638af889b085830`. Design and tasks await separate approval. Base commit `c8ae2e9737dcf822fc03c41a933f2e373458499c`.
 
 ## Why
 
@@ -29,4 +29,4 @@ The web auth source and account provider, web build and environment declarations
 
 ## Approval sequence
 
-Review [the requirement delta](specs/authentication-frontend/spec.md) and [acceptance coverage](requirements-review.md) first. Technical design and AI tasks follow requirement approval and are reviewed separately before implementation.
+The [requirement delta](specs/authentication-frontend/spec.md) and [acceptance coverage](requirements-review.md) are approved. The owner reviews the [technical design](design.md) and [AI task plan](tasks.md) separately before implementation.

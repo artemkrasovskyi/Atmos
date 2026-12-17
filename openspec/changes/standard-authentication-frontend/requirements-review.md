@@ -1,6 +1,6 @@
 # Requirements Review
 
-**Status:** The owner directed standard-build availability and removal of the demo build and auth flags. The acceptance delta is ready for review. No open product questions identified. After approval, prepare the technical design and dependency-ordered AI plan for separate review.
+**Status:** The owner approved the requirement delta at `29e1820916f576e07c9ec89b0638af889b085830`, as relayed by the project orchestrator. No open product questions identified. The [design](design.md) and [AI plan](tasks.md) are proposed for separate approval.
 
 ## Scope of the decision
 
