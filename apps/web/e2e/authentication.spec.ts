@@ -14,7 +14,7 @@ import {
 } from "./auth-helpers";
 import { mkdirSync } from "node:fs";
 
-// Fixture profile only: the e2e build opts in to mock authentication (VITE_AUTH_MOCK_ENABLED=1).
+// Fixture profile only: the e2e build alone contains the scenario driver.
 const SENTINEL = "Sentinel-Passw0rd!";
 const CAPTURE_DIR = process.env.E2E_CAPTURE_DIR;
 

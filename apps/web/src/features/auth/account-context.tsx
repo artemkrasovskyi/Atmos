@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { isAuthMockEnabled } from "./config";
 import { loadAuthSource } from "./source";
 import {
   AuthError,
@@ -40,7 +39,7 @@ export interface AccountController {
 const SESSION_KEY = ["auth", "session"] as const;
 const AccountContext = createContext<AccountController | null>(null);
 
-/** null when mock authentication is not enabled: the shell then renders no account surface. */
+/** null outside an AccountProvider (e.g. isolated component tests). */
 export const useAccount = () => useContext(AccountContext);
 
 const isAbort = (e: unknown) => e instanceof DOMException && e.name === "AbortError";
@@ -55,12 +54,6 @@ function focusAccountControl(opener: HTMLElement | null) {
 }
 
 export function AccountProvider({ children, source }: { children: ReactNode; source?: AuthSource }) {
-  // Disabled: same public routes, no session query, no storage access, no controls.
-  if (!source && !isAuthMockEnabled()) return <>{children}</>;
-  return <EnabledAccountProvider source={source}>{children}</EnabledAccountProvider>;
-}
-
-function EnabledAccountProvider({ children, source }: { children: ReactNode; source?: AuthSource }) {
   const queryClient = useQueryClient();
   const resolve = useCallback(() => (source ? Promise.resolve(source) : loadAuthSource()), [source]);
 

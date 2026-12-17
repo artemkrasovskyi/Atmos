@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isAuthMockEnabled, AUTH_MARKER_KEY } from "./config";
+import { AUTH_MARKER_KEY } from "./config";
 import { createMockSource } from "./mock-source";
 import { IDENTITIES } from "./identities";
 import { AuthError, type AuthSource, type Scenario } from "./types";
@@ -16,24 +16,43 @@ const memory = (seed: Record<string, string> = {}) => {
 const marker = (id: string) => JSON.stringify({ v: 1, identityId: id });
 const creds = { email: "someone@example.com", password: "sentinel-password-123" };
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.resetModules();
+});
 
-describe("mode gating", () => {
-  it("needs the opt-in and a supported mode", () => {
-    vi.stubEnv("DEV", false);
-    vi.stubEnv("MODE", "production");
-    vi.stubEnv("VITE_AUTH_MOCK_ENABLED", "1");
-    expect(isAuthMockEnabled()).toBe(false);
-    vi.stubEnv("MODE", "demo");
-    expect(isAuthMockEnabled()).toBe(true);
-    vi.stubEnv("MODE", "e2e");
-    expect(isAuthMockEnabled()).toBe(true);
-    vi.stubEnv("VITE_AUTH_MOCK_ENABLED", "");
-    expect(isAuthMockEnabled()).toBe(false);
-    vi.stubEnv("DEV", true);
-    expect(isAuthMockEnabled()).toBe(false);
-    vi.stubEnv("VITE_AUTH_MOCK_ENABLED", "1");
-    expect(isAuthMockEnabled()).toBe(true);
+describe("default source selection", () => {
+  const load = async (mode: string) => {
+    vi.stubEnv("MODE", mode);
+    vi.resetModules();
+    return (await import("./source")).loadAuthSource();
+  };
+  it("resolves the mock source in an ordinary production build with no flag", async () => {
+    const source = await load("production");
+    for (const op of ["signIn", "signUp", "signInWithGoogle", "getSession", "signOut"] as const) {
+      expect(typeof source[op]).toBe("function");
+    }
+  });
+  it("ignores a window scenario callback outside the e2e profile", async () => {
+    const calls: unknown[] = [];
+    (window as unknown as { __atmosAuthFixture: Scenario }).__atmosAuthFixture = (r) => void calls.push(r);
+    const source = await load("production");
+    localStorage.clear();
+    await expect(source.signIn(creds)).resolves.toMatchObject({ id: IDENTITIES["demo-email"].id });
+    expect(calls).toEqual([]);
+    delete (window as unknown as { __atmosAuthFixture?: Scenario }).__atmosAuthFixture;
+    localStorage.clear();
+  });
+  it("consumes the window scenario only in the e2e profile", async () => {
+    const calls: unknown[] = [];
+    (window as unknown as { __atmosAuthFixture: Scenario }).__atmosAuthFixture = (r) => {
+      calls.push(r);
+      return { outcome: "service-error" };
+    };
+    const source = await load("e2e");
+    await expect(source.signIn(creds)).rejects.toMatchObject({ code: "service-error" });
+    expect(calls).toHaveLength(1);
+    delete (window as unknown as { __atmosAuthFixture?: Scenario }).__atmosAuthFixture;
   });
 });
 

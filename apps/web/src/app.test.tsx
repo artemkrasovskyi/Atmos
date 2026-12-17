@@ -30,14 +30,14 @@ const renderApp = (path = "/") => {
 };
 
 describe("Overview shell", () => {
-  it("renders three regions for a guest with no requests or fake weather", async () => {
+  it("renders three regions and guest account entry with no requests or fake weather", async () => {
     const { fetchSpy } = renderApp();
     expect(await screen.findByRole("heading", { name: "Overview" })).toBeTruthy();
     expect(screen.getByRole("navigation", { name: "Primary" })).toBeTruthy();
     expect(screen.getByRole("main")).toBeTruthy();
     expect(screen.getByRole("complementary", { name: "Widgets" })).toBeTruthy();
     expect(screen.queryByText(/°/)).toBeNull();
-    expect(screen.queryByText(/log in|sign in/i)).toBeNull();
+    expect((await screen.findAllByRole("button", { name: "Sign in" })).length).toBeGreaterThan(0);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
@@ -52,7 +52,7 @@ describe("Overview shell", () => {
     expect(router.state.location.pathname).toBe("/analytics");
     expect(screen.getByRole("link", { name: /Historical Analytics/ }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("link", { name: "Overview" }).getAttribute("aria-current")).toBeNull();
-    expect(screen.queryByText(/log in|sign in/i)).toBeNull();
+    expect((await screen.findAllByRole("button", { name: "Sign in" })).length).toBeGreaterThan(0);
   });
 
   it("shows an unknown-route state with a working Overview link", async () => {
