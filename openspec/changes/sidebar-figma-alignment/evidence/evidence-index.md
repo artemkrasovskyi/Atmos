@@ -2,6 +2,8 @@
 
 **Status:** Implementer evidence for SFA-TASK-01–03. Independent verification (SFA-TASK-04) belongs to the Codex Reviewer and is not claimed here.
 
+> **Round 1 update (VER-001 / SFA-FE-AC-004):** see [round-01/README.md](round-01/README.md) for the collapsed pending sign-out correction on implementation `7f151aad4273f4d0c67cbc2cce8219856563fbfe` and its captures. AC-001, AC-003 and AC-007 remain **BLOCKED** for unconfirmed Figma Inspect data.
+
 - **Implementation revision:** `f87091fa0d7b804e7751ca3c5fb03e4f630ea864` (implementation, tests and task status). Evidence files are added afterwards in an evidence-only commit; no code changes follow the implementation revision.
 - **Branch and base:** `orchestrator/sidebar-figma-tasks/root`, plan `5fd336417c303930c13d64bbdc2aaeab2584bb56`, base `fc52c76670ed6d94d78cf76ad543fb7fdc88d247`.
 - **Captured:** 2026-12-17 15:52:15 EET (13:52:15 UTC).

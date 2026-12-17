@@ -1,0 +1,419 @@
+{
+  "meta": {
+    "implementationSha": "7f151aad4273f4d0c67cbc2cce8219856563fbfe",
+    "capturedAtUtc": "2026-12-17T22:06:43.505Z",
+    "capturedAtEuropeKyiv": "18 dec. 2026 00:06:43 EET",
+    "playwrightVersion": "1.58.1",
+    "browserVersion": "145.0.7632.6",
+    "viewport": {
+      "width": 1440,
+      "height": 1000,
+      "deviceScaleFactor": 1
+    },
+    "fixtureBuild": "vite build --mode e2e; local fixtures; placeholder public token pk.evidence-placeholder for Mapbox style mock",
+    "note": "Idle/pending/failure measured with pointer moved away and focus blurred so hover/focus styles do not affect resting captures."
+  },
+  "collapsed": {
+    "idle": {
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "dpr": 1,
+        "scrollWidth": 1440,
+        "noHorizontalOverflow": true
+      },
+      "accountRect": {
+        "x": 22,
+        "y": 871.5,
+        "width": 36,
+        "height": 112.5,
+        "centerX": 40
+      },
+      "demoLabel": {
+        "text": "Demo modeDemo",
+        "color": "rgb(150, 165, 182)"
+      },
+      "errorVisible": false,
+      "errorText": null,
+      "buttons": [
+        {
+          "accessibleName": "Sign out",
+          "ariaDisabled": "false",
+          "ariaBusy": null,
+          "color": "rgb(166, 189, 207)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "cursor": "pointer",
+          "iconClass": "lucide lucide-log-out size-5",
+          "spinning": false,
+          "rect": {
+            "x": 22,
+            "y": 923.5,
+            "width": 36,
+            "height": 36,
+            "centerX": 40
+          }
+        }
+      ]
+    },
+    "pending": {
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "dpr": 1,
+        "scrollWidth": 1440,
+        "noHorizontalOverflow": true
+      },
+      "accountRect": {
+        "x": 22,
+        "y": 871.5,
+        "width": 36,
+        "height": 112.5,
+        "centerX": 40
+      },
+      "demoLabel": {
+        "text": "Demo modeDemo",
+        "color": "rgb(150, 165, 182)"
+      },
+      "errorVisible": false,
+      "errorText": null,
+      "buttons": [
+        {
+          "accessibleName": "Signing out…",
+          "ariaDisabled": "true",
+          "ariaBusy": "true",
+          "color": "rgb(174, 213, 239)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "cursor": "not-allowed",
+          "iconClass": "lucide lucide-loader-circle lucide-loader-2 size-5 animate-spin",
+          "spinning": true,
+          "rect": {
+            "x": 22,
+            "y": 923.5,
+            "width": 36,
+            "height": 36,
+            "centerX": 40
+          }
+        }
+      ],
+      "callsBeforeSecondClick": {
+        "getSession": 1,
+        "signOut": 1
+      },
+      "callsAfterSecondClick": {
+        "getSession": 1,
+        "signOut": 1
+      }
+    },
+    "pendingTooltip": {
+      "text": "Signing out…",
+      "hoveredButton": [
+        {
+          "accessibleName": "Signing out…",
+          "ariaDisabled": "true",
+          "ariaBusy": "true",
+          "color": "rgb(174, 213, 239)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "cursor": "not-allowed",
+          "iconClass": "lucide lucide-loader-circle lucide-loader-2 size-5 animate-spin",
+          "spinning": true,
+          "rect": {
+            "x": 22,
+            "y": 923.5,
+            "width": 36,
+            "height": 36,
+            "centerX": 40
+          }
+        }
+      ]
+    },
+    "failure": {
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "dpr": 1,
+        "scrollWidth": 1440,
+        "noHorizontalOverflow": true
+      },
+      "accountRect": {
+        "x": 16,
+        "y": 836,
+        "width": 48,
+        "height": 148,
+        "centerX": 40
+      },
+      "demoLabel": {
+        "text": "Demo modeDemo",
+        "color": "rgb(150, 165, 182)"
+      },
+      "errorVisible": true,
+      "errorText": "Couldn't sign you out. Please try again.Sign out failed",
+      "buttons": [
+        {
+          "accessibleName": "Sign out",
+          "ariaDisabled": "false",
+          "ariaBusy": null,
+          "color": "rgb(166, 189, 207)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "cursor": "pointer",
+          "iconClass": "lucide lucide-log-out size-5",
+          "spinning": false,
+          "rect": {
+            "x": 22,
+            "y": 888,
+            "width": 36,
+            "height": 36,
+            "centerX": 40
+          }
+        }
+      ],
+      "calls": {
+        "getSession": 1,
+        "signOut": 2,
+        "signIn": 1
+      }
+    }
+  },
+  "expanded": {
+    "pending": {
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "dpr": 1,
+        "scrollWidth": 1440,
+        "noHorizontalOverflow": true
+      },
+      "accountRect": {
+        "x": 24,
+        "y": 910.5,
+        "width": 176,
+        "height": 73.5,
+        "centerX": 112
+      },
+      "demoLabel": {
+        "text": "Demo mode — not real sign-in",
+        "color": "rgb(150, 165, 182)"
+      },
+      "errorVisible": false,
+      "errorText": null,
+      "buttons": [
+        {
+          "accessibleName": "Signing out…",
+          "ariaDisabled": "true",
+          "ariaBusy": null,
+          "color": "rgb(150, 165, 182)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "cursor": "pointer",
+          "iconClass": "lucide lucide-log-out size-4",
+          "spinning": false,
+          "rect": {
+            "x": 72,
+            "y": 923.5,
+            "width": 128,
+            "height": 36,
+            "centerX": 136
+          }
+        }
+      ]
+    }
+  },
+  "regression": {
+    "signOutSuccess": {
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "dpr": 1,
+        "scrollWidth": 1440,
+        "noHorizontalOverflow": true
+      },
+      "accountRect": {
+        "x": 22,
+        "y": 867.5,
+        "width": 36,
+        "height": 116.5,
+        "centerX": 40
+      },
+      "demoLabel": {
+        "text": "Demo modeDemo",
+        "color": "rgb(150, 165, 182)"
+      },
+      "errorVisible": false,
+      "errorText": null,
+      "buttons": [
+        {
+          "accessibleName": "Sign in",
+          "ariaDisabled": null,
+          "ariaBusy": null,
+          "color": "rgb(166, 189, 207)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "cursor": "pointer",
+          "iconClass": "lucide lucide-log-in size-5",
+          "spinning": false,
+          "rect": {
+            "x": 22,
+            "y": 879.5,
+            "width": 36,
+            "height": 36,
+            "centerX": 40
+          }
+        },
+        {
+          "accessibleName": "Sign up",
+          "ariaDisabled": null,
+          "ariaBusy": null,
+          "color": "rgb(166, 189, 207)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "cursor": "pointer",
+          "iconClass": "lucide lucide-user-plus size-5",
+          "spinning": false,
+          "rect": {
+            "x": 22,
+            "y": 923.5,
+            "width": 36,
+            "height": 36,
+            "centerX": 40
+          }
+        }
+      ],
+      "calls": {
+        "getSession": 1,
+        "signOut": 1
+      }
+    },
+    "signOutRetry": {
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "dpr": 1,
+        "scrollWidth": 1440,
+        "noHorizontalOverflow": true
+      },
+      "accountRect": {
+        "x": 22,
+        "y": 867.5,
+        "width": 36,
+        "height": 116.5,
+        "centerX": 40
+      },
+      "demoLabel": {
+        "text": "Demo modeDemo",
+        "color": "rgb(150, 165, 182)"
+      },
+      "errorVisible": false,
+      "errorText": null,
+      "buttons": [
+        {
+          "accessibleName": "Sign in",
+          "ariaDisabled": null,
+          "ariaBusy": null,
+          "color": "rgb(166, 189, 207)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "cursor": "pointer",
+          "iconClass": "lucide lucide-log-in size-5",
+          "spinning": false,
+          "rect": {
+            "x": 22,
+            "y": 879.5,
+            "width": 36,
+            "height": 36,
+            "centerX": 40
+          }
+        },
+        {
+          "accessibleName": "Sign up",
+          "ariaDisabled": null,
+          "ariaBusy": null,
+          "color": "rgb(166, 189, 207)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "cursor": "pointer",
+          "iconClass": "lucide lucide-user-plus size-5",
+          "spinning": false,
+          "rect": {
+            "x": 22,
+            "y": 923.5,
+            "width": 36,
+            "height": 36,
+            "centerX": 40
+          }
+        }
+      ],
+      "calls": {
+        "getSession": 1,
+        "signOut": 3,
+        "signIn": 1
+      }
+    },
+    "expandedSignOutSuccess": {
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "dpr": 1,
+        "scrollWidth": 1440,
+        "noHorizontalOverflow": true
+      },
+      "accountRect": {
+        "x": 24,
+        "y": 866.5,
+        "width": 176,
+        "height": 117.5,
+        "centerX": 112
+      },
+      "demoLabel": {
+        "text": "Demo mode — not real sign-in",
+        "color": "rgb(150, 165, 182)"
+      },
+      "errorVisible": false,
+      "errorText": null,
+      "buttons": [
+        {
+          "accessibleName": "Sign in",
+          "ariaDisabled": null,
+          "ariaBusy": null,
+          "color": "rgb(7, 16, 31)",
+          "backgroundColor": "rgb(106, 165, 255)",
+          "opacity": "1",
+          "cursor": "pointer",
+          "iconClass": "lucide lucide-log-in size-4",
+          "spinning": false,
+          "rect": {
+            "x": 24,
+            "y": 879.5,
+            "width": 176,
+            "height": 36,
+            "centerX": 112
+          }
+        },
+        {
+          "accessibleName": "Sign up",
+          "ariaDisabled": null,
+          "ariaBusy": null,
+          "color": "rgb(230, 236, 247)",
+          "backgroundColor": "rgb(23, 34, 58)",
+          "opacity": "1",
+          "cursor": "pointer",
+          "iconClass": "lucide lucide-user-plus size-4",
+          "spinning": false,
+          "rect": {
+            "x": 24,
+            "y": 923.5,
+            "width": 176,
+            "height": 36,
+            "centerX": 112
+          }
+        }
+      ],
+      "calls": {
+        "getSession": 1,
+        "signOut": 1
+      }
+    }
+  }
+}
