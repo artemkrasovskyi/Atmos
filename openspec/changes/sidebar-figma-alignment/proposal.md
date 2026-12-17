@@ -1,6 +1,6 @@
 # Proposal
 
-**Status:** Requirements draft for owner review. Base `fc52c76670ed6d94d78cf76ad543fb7fdc88d247`.
+**Status:** Requirements approved by the owner at `456c9b17a32ea8bb87f03b724c8bf4c56351f672`. Design and tasks await separate approval. Base `fc52c76670ed6d94d78cf76ad543fb7fdc88d247`.
 
 ## Why
 
@@ -28,4 +28,4 @@ Frontend shell presentation and its browser evidence. Existing route, sidebar pr
 
 ## Approval sequence
 
-Review the [requirements](specs/frontend-shell/spec.md) and [reference evidence and decisions](requirements-review.md) first. Technical design and AI-owned tasks follow requirements approval and require separate approval before implementation.
+The owner approved the [requirements](specs/frontend-shell/spec.md) and [reference decisions](requirements-review.md). The proposed [design](design.md) and [AI tasks](tasks.md) require separate approval before implementation.

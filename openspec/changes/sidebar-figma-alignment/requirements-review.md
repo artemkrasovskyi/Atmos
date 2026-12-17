@@ -1,6 +1,6 @@
 # Sidebar Figma Alignment Requirements Review
 
-**Status:** Requirements proposed. The owner requested a visual alignment of the existing sidebar. Design and implementation tasks follow requirements approval.
+**Status:** The owner approved the requirements and both decisions at `456c9b17a32ea8bb87f03b724c8bf4c56351f672`, as relayed by the project orchestrator. [Design](design.md) and [tasks](tasks.md) await separate approval.
 
 ## Reference evidence
 
@@ -26,10 +26,10 @@ Current values below are from stylesheet and component inspection. Reference val
 
 Exact font family, style, line height, icon stroke and component radii cannot be authenticated from the raster alone. Rendered color samples describe the export, rather than the underlying Figma variables. Account area has a functional priority over exact footer bounds when its states need more room.
 
-## Decisions for review
+## Approved decisions
 
-- **SFA-Q-001 — Reference handoff.** Confirm the pinned repository PNGs may be used for desktop rendered comparisons during the MCP limit. For exact editable typography, color styles and geometry, provide read-only Inspect/Dev Mode access to sidebar layers in `3:272` and `3:1385`, or export both frames as native 1440 × 1000 1× PNGs with a sidebar Inspect handoff listing font family/size/weight/line height, colors, spacing, radii and icon dimensions. If a newer approved revision exists, provide node URLs and its version or export date. Where exact properties remain unavailable, record the comparison limit.
-- **SFA-Q-002 — Scope adaptations.** Confirm compact flow for the existing two links with the reference row spacing and account separator, without placeholders for Weather Map, Weather Alerts, Favorites or Settings. Keep the existing route labels, working toggle and synthetic account footer. Apply the comparable active visual style to either route and the shared accessible interaction treatment to states absent from the reference. Approve these adaptations before the technical plan fixes their details.
+- **SFA-DEC-001 (SFA-Q-001) — Reference handoff.** The pinned archive PNGs for nodes `3:272` and `3:1385` are approved desktop references. For values not determinable from the PNG, use read-only Figma Inspect or a native 1440 × 1000 1× export paired with the sidebar parameter table. The table covers font family, size, weight and line height, colors, spacing, radii and icon dimensions/strokes as applicable. Record any remaining comparison gap. A newer reference needs owner approval and its own node IDs and provenance.
+- **SFA-DEC-002 (SFA-Q-002) — Scope adaptations.** Apply the design to Overview, Historical Analytics, the working toggle and the existing account area only. Use compact flow for the existing two links, reference row spacing and the account separator. Keep route labels and account semantics. Apply comparable active styling to either route and shared accessible interaction styling to states absent from the reference. Omit mockup-only links and controls.
 
 ## Trace
 
