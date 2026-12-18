@@ -1,9 +1,7 @@
-import { useRef } from "react";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { PageHeader } from "../../components/layout/page-header";
 import { cn } from "../../lib/cn";
-import type { LocationSearchHandle } from "../location-search/location-search";
 import { baseLabel } from "../location-search/location-search-helpers";
 import { weatherErrorText } from "../weather/current-weather-panel";
 import { ForecastPanel, ForecastSkeletonPanel } from "./forecast-panel";
@@ -92,7 +90,6 @@ function SolarUnavailableFrames({
 
 export function SolarAstronomyPage() {
   const v = useSolarView();
-  const searchRef = useRef<LocationSearchHandle>(null);
   const shown = v.shown;
   const workspace = v.workspace;
   const state = workspace?.state;
@@ -125,7 +122,6 @@ export function SolarAstronomyPage() {
       <PageHeader
         title="Solar & Astronomy"
         subtitle="Explore daylight, solar radiation and astronomical events"
-        searchRef={searchRef}
       />
 
       <div className="flex min-w-0 flex-col gap-1">
@@ -139,7 +135,6 @@ export function SolarAstronomyPage() {
           today={v.window?.today}
           selectedDate={v.selectedDate}
           onSelectDate={v.selectDate}
-          onFocusSearch={() => searchRef.current?.focus()}
         />
 
         {/* Compact snapshot context; exceptional notices expand below it in normal flow. */}

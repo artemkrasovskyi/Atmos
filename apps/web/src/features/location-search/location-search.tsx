@@ -1,7 +1,8 @@
-import { forwardRef, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Search, X } from "lucide-react";
 import type { Location } from "@atmos/contracts";
 import { useLocationStore } from "../../store/location";
+import { cn } from "../../lib/cn";
 import { Button } from "../../components/ui/button";
 import { IconButton } from "../../components/ui/icon-button";
 import { Input } from "../../components/ui/input";
@@ -9,28 +10,37 @@ import { EmptyState, ErrorState, LoadingState } from "../../components/ui/states
 import { useLocationSearch } from "./use-location-search";
 import { optionLabels } from "./location-search-helpers";
 
-export interface LocationSearchHandle {
-  /** Focus the shared search input and open its results list, if needed. */
-  focus: () => void;
+export interface LocationSearchProps {
+  /** Contextual accessible name for the combobox (defaults to "Search city"). */
+  ariaLabel?: string;
+  className?: string;
+  popupClassName?: string;
+  /** Called after a result has been chosen, for presentation layers that close around the search. */
+  onSelected?: (location: Location) => void;
+  autoFocus?: boolean;
 }
 
-export const LocationSearch = forwardRef<LocationSearchHandle>(function LocationSearch(_props, ref) {
+export function LocationSearch({
+  ariaLabel = "Search city",
+  className,
+  popupClassName,
+  onSelected,
+  autoFocus = false,
+}: LocationSearchProps = {}) {
   const [input, setInput] = useState("");
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(-1);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  useImperativeHandle(ref, () => ({
-    focus: () => {
-      inputRef.current?.focus();
-      setOpen(true);
-    },
-  }), []);
   const uid = useId();
   const listId = `${uid}-list`;
   const selectCandidate = useLocationStore((s) => s.selectCandidate);
   const { status, results, errorKind, retry } = useLocationSearch(input);
   const labels = useMemo(() => optionLabels(results), [results]);
+
+  useEffect(() => {
+    if (autoFocus) inputRef.current?.focus();
+  }, [autoFocus]);
 
   useEffect(() => setHighlight(-1), [results]);
 
@@ -49,6 +59,7 @@ export const LocationSearch = forwardRef<LocationSearchHandle>(function Location
     selectCandidate(location);
     setOpen(false);
     setHighlight(-1);
+    onSelected?.(location);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -89,7 +100,7 @@ export const LocationSearch = forwardRef<LocationSearchHandle>(function Location
   return (
     <div
       ref={rootRef}
-      className="relative max-w-md"
+      className={cn("relative max-w-md", className)}
       onBlur={(e) => {
         // Focus moving outside the search (e.g. Tab) dismisses the list.
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
@@ -103,7 +114,7 @@ export const LocationSearch = forwardRef<LocationSearchHandle>(function Location
         <Input
           ref={inputRef}
           role="combobox"
-          aria-label="Search city"
+          aria-label={ariaLabel}
           aria-autocomplete="list"
           aria-expanded={showPopup}
           aria-controls={listId}
@@ -138,7 +149,12 @@ export const LocationSearch = forwardRef<LocationSearchHandle>(function Location
       </div>
 
       {showPopup && (
-        <div className="absolute inset-x-0 top-full z-40 mt-1 max-h-72 overflow-y-auto rounded-panel border border-border bg-surface-2 shadow-xl">
+        <div
+          className={cn(
+            "absolute inset-x-0 top-full z-40 mt-1 max-h-72 overflow-y-auto rounded-panel border border-border bg-surface-2 shadow-xl",
+            popupClassName,
+          )}
+        >
           {status === "loading" && <LoadingState label="Searching…" />}
           {status === "empty" && <EmptyState title="No cities found" description="Try a different spelling." />}
           {status === "error" && (
@@ -185,4 +201,4 @@ export const LocationSearch = forwardRef<LocationSearchHandle>(function Location
       )}
     </div>
   );
-});
+}

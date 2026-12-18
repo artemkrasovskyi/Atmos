@@ -216,8 +216,19 @@ describe("Solar page layout and synchronized controls (SAA-AC-001, 002, 006, 011
     expect(screen.getByTestId("saa-uv-max").textContent).toContain("Daily UV maximum");
     expect(screen.getAllByRole("figure")).toHaveLength(3);
 
-    await userEvent.click(screen.getByTestId("saa-location-control"));
-    expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "Search city" }));
+    const locationControl = screen.getByTestId("saa-location-control");
+    await userEvent.click(locationControl);
+    expect(locationControl.getAttribute("aria-expanded")).toBe("true");
+    const chooser = screen.getByTestId("saa-location-chooser");
+    const chooserInput = within(chooser).getByRole("combobox", {
+      name: "Search city in Location chooser",
+    });
+    expect(document.activeElement).toBe(chooserInput);
+    expect(screen.getByRole("combobox", { name: "Search city" })).not.toBe(chooserInput);
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByTestId("saa-location-chooser")).toBeNull();
+    expect(locationControl.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(locationControl);
   });
 
   it("selects dates from the Date menu by pointer and keyboard and from forecast cards without refetching", async () => {

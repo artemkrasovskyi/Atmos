@@ -1,7 +1,8 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 import { CalendarDays, Check, ChevronDown, MapPin } from "lucide-react";
 import type { Location } from "@atmos/contracts";
 import { cn } from "../../lib/cn";
+import { LocationSearch } from "../location-search/location-search";
 import { baseLabel } from "../location-search/location-search-helpers";
 import { UNAVAILABLE } from "./format";
 import { civilDateLabel } from "./time";
@@ -21,7 +22,6 @@ export function SolarControls({
   today,
   selectedDate,
   onSelectDate,
-  onFocusSearch,
 }: {
   displayed: Location;
   isDefault: boolean;
@@ -32,13 +32,19 @@ export function SolarControls({
   today: CivilDate | undefined;
   selectedDate: CivilDate | undefined;
   onSelectDate: (date: CivilDate) => void;
-  onFocusSearch: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [locationOpen, setLocationOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const menuId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const locationRootRef = useRef<HTMLDivElement>(null);
+  const locationButtonRef = useRef<HTMLButtonElement>(null);
+  const locationPanelRef = useRef<HTMLDivElement>(null);
+  const pointerDismissRef = useRef(false);
+  const controlId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const menuId = `${controlId}-date-menu`;
+  const chooserId = `${controlId}-location-chooser`;
   const options = useMemo(() => windowDates ?? [], [windowDates]);
   const canOpen = !dateControlDisabled && options.length > 0;
 
@@ -63,9 +69,63 @@ export function SolarControls({
     if (dateControlDisabled) setOpen(false);
   }, [dateControlDisabled]);
 
+  useEffect(() => {
+    if (!locationOpen) return;
+    pointerDismissRef.current = false;
+    const onPointerDown = (event: PointerEvent) => {
+      pointerDismissRef.current = !locationRootRef.current?.contains(event.target as Node);
+    };
+    const onClick = () => {
+      if (pointerDismissRef.current) {
+        setLocationOpen(false);
+        pointerDismissRef.current = false;
+      }
+    };
+    const onKeyDown = () => {
+      pointerDismissRef.current = false;
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("click", onClick);
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, [locationOpen]);
+
   const closeMenu = (restoreFocus: boolean) => {
     setOpen(false);
     if (restoreFocus) buttonRef.current?.focus();
+  };
+
+  const closeLocation = (restoreFocus: boolean) => {
+    setLocationOpen(false);
+    if (restoreFocus) locationButtonRef.current?.focus();
+  };
+
+  const toggleLocation = () => {
+    if (locationOpen) {
+      closeLocation(true);
+      return;
+    }
+    setOpen(false);
+    setLocationOpen(true);
+  };
+
+  const onLocationBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (!locationOpen) return;
+    if (pointerDismissRef.current) return;
+    const next = event.relatedTarget as Node | null;
+    if (next && !locationPanelRef.current?.contains(next)) {
+      setLocationOpen(false);
+    }
+  };
+
+  const onLocationKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!locationOpen || event.key !== "Escape") return;
+    event.preventDefault();
+    closeLocation(true);
   };
 
   const choose = (date: CivilDate) => {
@@ -77,7 +137,10 @@ export function SolarControls({
     if (!canOpen) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      if (!open) setOpen(true);
+      if (!open) {
+        setLocationOpen(false);
+        setOpen(true);
+      }
     } else if (event.key === "Escape" && open) {
       event.preventDefault();
       closeMenu(true);
@@ -122,29 +185,64 @@ export function SolarControls({
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
-      <button
-        type="button"
-        data-testid="saa-location-control"
-        aria-label={`Location: ${baseLabel(displayed)}. Open city search`}
-        onClick={onFocusSearch}
-        className={cn(CONTROL, "hover:border-accent/60")}
+      <div
+        ref={locationRootRef}
+        className="relative min-w-0"
+        onBlur={onLocationBlur}
+        onKeyDown={onLocationKeyDown}
       >
-        <span aria-hidden className={ICON_BOX}>
-          <MapPin className="size-4" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[11px] leading-4 text-muted">Location</span>
-          <span className="block truncate text-sm leading-5 font-medium text-fg">
-            {baseLabel(displayed)}
+        <button
+          ref={locationButtonRef}
+          type="button"
+          data-testid="saa-location-control"
+          aria-haspopup="dialog"
+          aria-expanded={locationOpen}
+          aria-controls={locationOpen ? chooserId : undefined}
+          aria-label={`Location: ${baseLabel(displayed)}. Choose city`}
+          onClick={toggleLocation}
+          onMouseDown={(event) => {
+            if (locationOpen) event.preventDefault();
+          }}
+          className={cn(CONTROL, "h-auto min-h-[68px] hover:border-accent/60 sm:h-full")}
+        >
+          <span aria-hidden className={ICON_BOX}>
+            <MapPin className="size-4" />
           </span>
-          <span className="block truncate text-[10px] leading-4 text-muted">
-            {pending && pending.id !== displayed.id
-              ? `${locationStatus} · pending ${baseLabel(pending)}`
-              : locationStatus}
+          <span className="min-w-0 flex-1">
+            <span className="block text-[11px] leading-4 text-muted">Location</span>
+            <span className="block truncate text-sm leading-5 font-medium text-fg">
+              {baseLabel(displayed)}
+            </span>
+            <span className="block truncate text-[10px] leading-4 text-muted">
+              {pending && pending.id !== displayed.id
+                ? `${locationStatus} · pending ${baseLabel(pending)}`
+                : locationStatus}
+            </span>
           </span>
-        </span>
-        <ChevronDown aria-hidden className="size-4 shrink-0 text-muted" />
-      </button>
+          <ChevronDown
+            aria-hidden
+            className={cn("size-4 shrink-0 text-muted transition-transform", locationOpen && "rotate-180")}
+          />
+        </button>
+        {locationOpen && (
+          <div
+            ref={locationPanelRef}
+            id={chooserId}
+            role="dialog"
+            aria-label="Choose a city"
+            data-testid="saa-location-chooser"
+            className="relative z-40 mt-1 w-full rounded-panel border border-border bg-surface-2 p-2 shadow-xl sm:absolute sm:inset-x-0 sm:top-full"
+          >
+            <LocationSearch
+              ariaLabel="Search city in Location chooser"
+              className="w-full max-w-none"
+              popupClassName="static sm:absolute"
+              onSelected={() => closeLocation(true)}
+              autoFocus
+            />
+          </div>
+        )}
+      </div>
 
       <div ref={rootRef} className="relative min-w-0">
         <button
@@ -158,7 +256,11 @@ export function SolarControls({
           disabled={!canOpen}
           onClick={() => {
             if (!canOpen) return;
-            setOpen((value) => !value);
+            if (open) setOpen(false);
+            else {
+              setLocationOpen(false);
+              setOpen(true);
+            }
           }}
           onKeyDown={onButtonKeyDown}
           className={cn(

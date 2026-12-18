@@ -1,6 +1,6 @@
-import type { ReactNode, Ref } from "react";
+import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
-import { LocationSearch, type LocationSearchHandle } from "../../features/location-search/location-search";
+import { LocationSearch } from "../../features/location-search/location-search";
 
 /**
  * Shared workspace header. All searchable routes use the same title/search anchor:
@@ -10,13 +10,11 @@ import { LocationSearch, type LocationSearchHandle } from "../../features/locati
 export function PageHeader({
   title,
   subtitle,
-  searchRef,
   context,
   className,
 }: {
   title: string;
   subtitle: string;
-  searchRef?: Ref<LocationSearchHandle>;
   context?: ReactNode;
   className?: string;
 }) {
@@ -28,7 +26,7 @@ export function PageHeader({
           <p className="break-words text-xs text-muted">{subtitle}</p>
         </div>
         <div className="w-full min-w-0 sm:ml-auto sm:w-72 lg:w-80 xl:w-[23rem]">
-          <LocationSearch ref={searchRef} />
+          <LocationSearch />
         </div>
       </div>
       {context && (

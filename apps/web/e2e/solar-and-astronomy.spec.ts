@@ -191,6 +191,21 @@ const pick = async (page: Page, name: RegExp) => {
 };
 const results = (page: Page) => page.getByTestId("saa-results");
 const dateControl = (page: Page) => page.getByTestId("saa-date-control");
+const locationControl = (page: Page) => page.getByTestId("saa-location-control");
+const locationChooser = (page: Page) => page.getByTestId("saa-location-chooser");
+const chooserInput = (page: Page) => page.getByRole("combobox", { name: "Search city in Location chooser" });
+const openChooser = async (page: Page) => {
+  await locationControl(page).click();
+  await expect(locationChooser(page)).toBeVisible();
+  await expect(chooserInput(page)).toBeFocused();
+};
+const chooserSearch = async (page: Page, q: string) => {
+  await chooserInput(page).fill(q);
+  await page.clock.fastForward(400);
+};
+const pickInChooser = async (page: Page, name: RegExp) => {
+  await locationChooser(page).getByRole("option", { name }).click();
+};
 const forecastCard = (page: Page, date: string) =>
   page.locator(`[data-testid="saa-forecast-card"][data-date="${date}"]`);
 
@@ -383,21 +398,359 @@ test.describe("route, shell, composition and rendered charts (SAA-AC-001, 002, 0
     expect(requests.map((r) => r.locationId)).toEqual([910001]);
     const firstDaylight = await page.getByTestId("saa-summary-daylight").textContent();
 
-    // The Location field focuses the same shared search used in the header.
-    await page.getByTestId("saa-location-control").click();
-    await expect(page.getByRole("combobox", { name: "Search city" })).toBeFocused();
-    await search(page, "Spri");
-    const options = page.getByRole("option");
+    // The Location control opens a dedicated chooser over the same shared city search.
+    await openChooser(page);
+    await expect(locationControl(page)).toHaveAttribute("aria-expanded", "true");
+    await chooserSearch(page, "Spri");
+    const options = locationChooser(page).getByRole("option");
     await expect(options).toHaveCount(2);
     await expect(options.nth(0)).toContainText("ID 910001");
     await expect(options.nth(1)).toContainText("ID 910002");
     await options.nth(1).click();
+    await expect(locationChooser(page)).toHaveCount(0);
+    await expect(locationControl(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(locationControl(page)).toBeFocused();
     await expect.poll(() => stored(page)).toBe(910002);
     await expect(results(page)).toHaveAttribute("data-city-id", "910002");
     await expect.poll(() => requests.filter((r) => r.locationId === 910002).length).toBe(1);
     const secondDaylight = await page.getByTestId("saa-summary-daylight").textContent();
     expect(secondDaylight).not.toBe(firstDaylight);
     await expect(page.getByTestId("saa-snapshot-heading")).toContainText("Springfield");
+  });
+});
+
+test.describe("anchored Location chooser (SAA-REQ-011, SAA-AC-022, SAA-AC-023)", () => {
+  const lvivRegion = { ...lviv, region: "Lviv Oblast" };
+
+  test("opens with focus, selects by pointer and keyboard, and handles Escape, Tab, Date, clear, retry and outside dismissal", async ({
+    page,
+  }) => {
+    let tryCount = 0;
+    await mockApi(page, {
+      search: async (q, route) => {
+        if (q === "Fail") {
+          return route.fulfill({ status: 503, json: {} });
+        }
+        if (q === "Try") {
+          tryCount += 1;
+          if (tryCount === 1) return route.fulfill({ status: 503, json: {} });
+          return route.fulfill({ json: { locations: [lvivRegion] } });
+        }
+        return route.fulfill({
+          json: {
+            locations: known.filter((entry) => entry.city.toLowerCase().startsWith(q.toLowerCase().slice(0, 3))),
+          },
+        });
+      },
+    });
+    await controlSolar(page);
+    await seed(page, kyiv);
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/solar-and-astronomy");
+    await expect(results(page)).toHaveAttribute("data-city-id", "703448");
+
+    const location = locationControl(page);
+    const header = page.getByRole("combobox", { name: "Search city", exact: true });
+    expect(await location.getAttribute("aria-controls")).toBeNull();
+    await expect(location).toHaveAttribute("aria-expanded", "false");
+
+    // Enter opens a named non-modal dialog beside Location and focuses its own combobox.
+    await location.focus();
+    await page.keyboard.press("Enter");
+    await expect(locationChooser(page)).toBeVisible();
+    await expect(locationChooser(page)).toHaveAttribute("role", "dialog");
+    await expect(locationChooser(page)).toHaveAttribute("aria-label", "Choose a city");
+    await expect(location).toHaveAttribute("aria-expanded", "true");
+    expect(await location.getAttribute("aria-controls")).toBe(await locationChooser(page).getAttribute("id"));
+    await expect(chooserInput(page)).toBeFocused();
+    expect(await chooserInput(page).evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe("none");
+    await expect(header).toBeVisible();
+
+    // Escape without results closes and restores focus to Location.
+    await page.keyboard.press("Escape");
+    await expect(locationChooser(page)).toHaveCount(0);
+    await expect(location).toBeFocused();
+    await expect(location).toHaveAttribute("aria-expanded", "false");
+
+    // Space opens; clicking the trigger toggles it closed and restores focus.
+    await page.keyboard.press("Space");
+    await expect(chooserInput(page)).toBeFocused();
+    await location.click();
+    await expect(locationChooser(page)).toHaveCount(0);
+    await expect(location).toBeFocused();
+
+    // Escape with results closes immediately even when focus is on Clear.
+    await openChooser(page);
+    await chooserSearch(page, "Spri");
+    await expect(locationChooser(page).getByRole("option")).toHaveCount(2);
+    const clearWithFocus = locationChooser(page).getByRole("button", { name: "Clear search" });
+    await clearWithFocus.focus();
+    await page.keyboard.press("Escape");
+    await expect(locationChooser(page)).toHaveCount(0);
+    await expect(location).toBeFocused();
+
+    // Reopening starts with a fresh input; Clear empties it without closing the chooser.
+    await openChooser(page);
+    await expect(chooserInput(page)).toHaveValue("");
+    await chooserSearch(page, "Spri");
+    await expect(locationChooser(page).getByRole("option")).toHaveCount(2);
+    await locationChooser(page).getByRole("button", { name: "Clear search" }).click();
+    await expect(chooserInput(page)).toHaveValue("");
+    await expect(chooserInput(page)).toBeFocused();
+    await expect(locationChooser(page)).toBeVisible();
+    await expect(locationChooser(page).getByRole("option")).toHaveCount(0);
+
+    // ArrowDown/ArrowUp move the active option and Enter selects it through Weather confirmation.
+    await chooserSearch(page, "Spri");
+    const keyboardOptions = locationChooser(page).getByRole("option");
+    await expect(keyboardOptions).toHaveCount(2);
+    await page.keyboard.press("ArrowDown");
+    await expect(keyboardOptions.nth(0)).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("ArrowDown");
+    await expect(keyboardOptions.nth(1)).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("ArrowUp");
+    await expect(keyboardOptions.nth(0)).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("Enter");
+    await expect(locationChooser(page)).toHaveCount(0);
+    await expect(location).toBeFocused();
+    await expect.poll(() => stored(page)).toBe(910001);
+    await expect(results(page)).toHaveAttribute("data-city-id", "910001");
+
+    // Date and Location disclosures are mutually exclusive.
+    await openChooser(page);
+    await dateControl(page).click();
+    await expect(locationChooser(page)).toHaveCount(0);
+    await expect(page.getByTestId("saa-date-menu")).toBeVisible();
+    await expect(dateControl(page)).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("saa-date-menu")).toHaveCount(0);
+    await expect(dateControl(page)).toBeFocused();
+    await dateControl(page).click();
+    await expect(page.getByTestId("saa-date-menu")).toBeVisible();
+    await location.click();
+    await expect(page.getByTestId("saa-date-menu")).toHaveCount(0);
+    await expect(locationChooser(page)).toBeVisible();
+    await expect(chooserInput(page)).toBeFocused();
+
+    // Shift+Tab leaves the chooser to Location; Tab leaving to Date closes without focus restoration.
+    await page.keyboard.press("Shift+Tab");
+    await expect(locationChooser(page)).toHaveCount(0);
+    await expect(location).toBeFocused();
+    await expect(location).toHaveAttribute("aria-expanded", "false");
+    await openChooser(page);
+    await page.keyboard.press("Tab");
+    await expect(locationChooser(page)).toHaveCount(0);
+    await expect(dateControl(page)).toBeFocused();
+    await openChooser(page);
+    await chooserSearch(page, "Spri");
+    await expect(locationChooser(page).getByRole("button", { name: "Clear search" })).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(locationChooser(page).getByRole("button", { name: "Clear search" })).toBeFocused();
+    await expect(locationChooser(page)).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(locationChooser(page)).toHaveCount(0);
+    await expect(dateControl(page)).toBeFocused();
+
+    // Outside interaction dismisses without forcing focus back to Location.
+    await openChooser(page);
+    await chooserSearch(page, "Spri");
+    await expect(locationChooser(page).getByRole("option")).toHaveCount(2);
+    await page.getByRole("heading", { level: 1, name: "Solar & Astronomy" }).click();
+    await expect(locationChooser(page)).toHaveCount(0);
+    await expect(location).not.toBeFocused();
+    await expect(location).toHaveAttribute("aria-expanded", "false");
+
+    // Opening the header search dismisses the chooser; the header remains fully operable.
+    await openChooser(page);
+    await header.click();
+    await expect(locationChooser(page)).toHaveCount(0);
+    await expect(header).toBeFocused();
+    await header.fill("Ode");
+    await page.clock.fastForward(400);
+    await page.getByRole("option", { name: /Odesa/ }).click();
+    await expect.poll(() => stored(page)).toBe(698740);
+    await expect(results(page)).toHaveAttribute("data-city-id", "698740");
+
+    // In-chooser Retry recovers; Escape from focused Retry closes the chooser; results show region/country.
+    await openChooser(page);
+    await chooserSearch(page, "Fail");
+    await expect(locationChooser(page).getByRole("alert")).toContainText("Search unavailable");
+    const retry = locationChooser(page).getByRole("button", { name: "Retry" });
+    await expect(retry).toBeVisible();
+    await retry.focus();
+    await page.keyboard.press("Escape");
+    await expect(locationChooser(page)).toHaveCount(0);
+    await expect(location).toBeFocused();
+    await openChooser(page);
+    await expect(chooserInput(page)).toHaveValue("");
+    await chooserSearch(page, "Try");
+    await expect(locationChooser(page).getByRole("alert")).toContainText("Search unavailable");
+    await locationChooser(page).getByRole("button", { name: "Retry" }).click();
+    const regionOption = locationChooser(page).getByRole("option", {
+      name: /Lviv, Lviv Oblast, Ukraine/,
+    });
+    await expect(regionOption).toHaveCount(1);
+    await expect(regionOption).toContainText("Europe/Kyiv");
+    await regionOption.click();
+    await expect(locationChooser(page)).toHaveCount(0);
+    await expect(location).toBeFocused();
+    await expect.poll(() => stored(page)).toBe(702550);
+    await expect(results(page)).toHaveAttribute("data-city-id", "702550");
+  });
+
+  test("long results stay constrained and usable by touch and keyboard at 390/320 and a short desktop viewport", async ({
+    browser,
+  }) => {
+    const longResults = [
+      ...Array.from({ length: 14 }, (_, index) =>
+        mk(930000 + index, `Longville ${String(index + 1).padStart(2, "0")}`),
+      ),
+      lviv,
+    ];
+    const longSearch = (q: string, route: Route) => {
+      const query = q.trim();
+      return route.fulfill({
+        json: {
+          locations: /^Long/i.test(query)
+            ? longResults
+            : known.filter((entry) => entry.city.toLowerCase().startsWith(query.toLowerCase().slice(0, 3))),
+        },
+      });
+    };
+
+    for (const viewport of [
+      { width: 390, height: 844 },
+      { width: 320, height: 640 },
+    ]) {
+      const context = await browser.newContext({
+        viewport,
+        hasTouch: true,
+        isMobile: true,
+        timezoneId: "Europe/Kyiv",
+        locale: "en-GB",
+      });
+      const page = await context.newPage();
+      await mockApi(page, { search: longSearch });
+      await controlSolar(page);
+      await seed(page, kyiv);
+      await page.goto("/solar-and-astronomy");
+      await expect(results(page)).toBeVisible();
+      await expectNoPageOverflow(page, `${viewport.width} initial`);
+
+      const location = locationControl(page);
+      const triggerBox = await boxOf(location);
+      await location.tap();
+      await expect(locationChooser(page)).toBeVisible();
+      await expect(chooserInput(page)).toBeFocused();
+      let panelBox = await boxOf(locationChooser(page));
+      expect(panelBox.y, `${viewport.width} chooser immediately after trigger`).toBeGreaterThanOrEqual(
+        triggerBox.y + triggerBox.height - 1,
+      );
+      expect(Math.abs(panelBox.x - triggerBox.x), `${viewport.width} chooser left alignment`).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs(panelBox.width - triggerBox.width),
+        `${viewport.width} chooser full trigger width`,
+      ).toBeLessThanOrEqual(2);
+      let dateBox = await boxOf(dateControl(page));
+      expect(dateBox.y, `${viewport.width} Date below in-flow chooser`).toBeGreaterThanOrEqual(
+        panelBox.y + panelBox.height - 1,
+      );
+
+      await chooserSearch(page, "Long");
+      const listbox = locationChooser(page).getByRole("listbox", { name: "City results" });
+      await expect(listbox).toBeVisible();
+      await expect(locationChooser(page).getByRole("option")).toHaveCount(longResults.length);
+      const listBox = await boxOf(listbox);
+      const listScroll = await listbox.evaluate((element) => {
+        const parent = element.parentElement!;
+        const rect = parent.getBoundingClientRect();
+        return { height: rect.height, scrollHeight: parent.scrollHeight, clientHeight: parent.clientHeight };
+      });
+      expect(listScroll.height, `${viewport.width} list height constrained`).toBeLessThanOrEqual(289);
+      expect(listBox.x, `${viewport.width} list left`).toBeGreaterThanOrEqual(0);
+      expect(listBox.x + listBox.width, `${viewport.width} list right`).toBeLessThanOrEqual(viewport.width + 0.5);
+      expect(listScroll.scrollHeight, `${viewport.width} long list scrollable`).toBeGreaterThan(
+        listScroll.clientHeight,
+      );
+      panelBox = await boxOf(locationChooser(page));
+      expect(panelBox.x + panelBox.width, `${viewport.width} chooser right`).toBeLessThanOrEqual(viewport.width + 0.5);
+      dateBox = await boxOf(dateControl(page));
+      expect(dateBox.y, `${viewport.width} Date stays below chooser with results`).toBeGreaterThanOrEqual(
+        panelBox.y + panelBox.height - 1,
+      );
+      await expectNoPageOverflow(page, `${viewport.width} long chooser`);
+
+      // Touch selection of the last result scrolls the constrained list and closes the chooser.
+      const lastOption = locationChooser(page).getByRole("option", { name: /Lviv/ });
+      await lastOption.scrollIntoViewIfNeeded();
+      await expect(lastOption).toBeVisible();
+      await lastOption.tap();
+      await expect(locationChooser(page)).toHaveCount(0);
+      await expect.poll(() => stored(page)).toBe(702550);
+      await expect(results(page)).toHaveAttribute("data-city-id", "702550");
+
+      // Adjacent Date control stays usable by touch and does not coexist with the chooser.
+      await location.tap();
+      await expect(locationChooser(page)).toBeVisible();
+      await dateControl(page).tap();
+      await expect(locationChooser(page)).toHaveCount(0);
+      await expect(page.getByTestId("saa-date-menu"), `${viewport.width} date menu after touch`).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByTestId("saa-date-menu")).toHaveCount(0);
+
+      // Keyboard operation works at phone widths too, and outside touch dismisses without forced focus.
+      await location.focus();
+      await page.keyboard.press("Enter");
+      await expect(chooserInput(page)).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(locationChooser(page)).toHaveCount(0);
+      await expect(location).toBeFocused();
+      await location.tap();
+      await expect(locationChooser(page)).toBeVisible();
+      await page.getByRole("heading", { level: 1, name: "Solar & Astronomy" }).tap();
+      await expect(locationChooser(page)).toHaveCount(0);
+      await expect(location).not.toBeFocused();
+      await context.close();
+    }
+
+    // Short desktop viewport: populated list stays constrained, not horizontally clipped, and reachable.
+    const deskContext = await browser.newContext({
+      viewport: { width: 1440, height: 560 },
+      timezoneId: "Europe/Kyiv",
+      locale: "en-GB",
+    });
+    const deskPage = await deskContext.newPage();
+    await mockApi(deskPage, { search: longSearch });
+    await controlSolar(deskPage);
+    await seed(deskPage, kyiv);
+    await deskPage.goto("/solar-and-astronomy");
+    await expect(results(deskPage)).toBeVisible();
+    const location = locationControl(deskPage);
+    await openChooser(deskPage);
+    const panelBox = await boxOf(locationChooser(deskPage));
+    const dateBox = await boxOf(dateControl(deskPage));
+    expect(panelBox.x + panelBox.width, "short desktop panel right of Date").toBeLessThanOrEqual(dateBox.x + 1);
+    await chooserSearch(deskPage, "Long");
+    const listbox = locationChooser(deskPage).getByRole("listbox", { name: "City results" });
+    await expect(listbox).toBeVisible();
+    await expect(locationChooser(deskPage).getByRole("option")).toHaveCount(longResults.length);
+    const listScroll = await listbox.evaluate((element) => {
+      const parent = element.parentElement!;
+      const rect = parent.getBoundingClientRect();
+      return { height: rect.height, scrollHeight: parent.scrollHeight, clientHeight: parent.clientHeight };
+    });
+    expect(listScroll.height, "short desktop list constrained").toBeLessThanOrEqual(289);
+    expect(listScroll.scrollHeight, "short desktop list scrollable").toBeGreaterThan(listScroll.clientHeight);
+    await expectNoPageOverflow(deskPage, "short desktop long chooser");
+    const lastOption = locationChooser(deskPage).getByRole("option", { name: /Lviv/ });
+    await lastOption.scrollIntoViewIfNeeded();
+    await expect(lastOption).toBeVisible();
+    await lastOption.click();
+    await expect(locationChooser(deskPage)).toHaveCount(0);
+    await expect(location).toBeFocused();
+    await expect.poll(() => stored(deskPage)).toBe(702550);
+    await expect(results(deskPage)).toHaveAttribute("data-city-id", "702550");
+    await deskContext.close();
   });
 });
 
@@ -618,8 +971,9 @@ test.describe("shared Weather-confirmed city across all five routes (SAA-AC-003â
     await expect(page.getByTestId("saa-snapshot-heading")).toContainText("Lviv, Ukraine");
     await forecastCard(page, "2026-12-15").click();
     await expect(results(page)).toHaveAttribute("data-date", "2026-12-15");
-    await search(page, "Ode");
-    await pick(page, /Odesa/);
+    await openChooser(page);
+    await chooserSearch(page, "Ode");
+    await pickInChooser(page, /Odesa/);
     await expect(results(page)).toHaveAttribute("data-city-id", "698740");
     await expect.poll(() => stored(page)).toBe(698740);
     await expect(results(page)).toHaveAttribute("data-current", "true");
@@ -808,8 +1162,9 @@ test.describe("shared Weather-confirmed city across all five routes (SAA-AC-003â
     await page.goto("/solar-and-astronomy");
     await expect(results(page)).toHaveAttribute("data-city-id", "703448");
     // Select B (deferred Weather), then C while B is pending.
-    await search(page, "Lviv");
-    await pick(page, /Lviv/);
+    await openChooser(page);
+    await chooserSearch(page, "Lviv");
+    await pickInChooser(page, /Lviv/);
     await expect(page.getByTestId("saa-weather-notice")).toContainText("Confirming Weather for Lviv");
     await search(page, "Ode");
     await pick(page, /Odesa/);
@@ -834,8 +1189,9 @@ test.describe("shared Weather-confirmed city across all five routes (SAA-AC-003â
 
     // Late obsolete Solar failure after a newer confirmed city must not overwrite it.
     phase = 2;
-    await search(page, "Lviv");
-    await pick(page, /Lviv/);
+    await openChooser(page);
+    await chooserSearch(page, "Lviv");
+    await pickInChooser(page, /Lviv/);
     await expect.poll(() => stored(page)).toBe(702550);
     await expect.poll(() => lvivSolarCalls).toBe(1);
     // Lviv's Solar load is pending: Odesa's previous result stays labeled and locked.
@@ -875,8 +1231,9 @@ test.describe("shared Weather-confirmed city across all five routes (SAA-AC-003â
     await seed(page, kyiv);
     await page.goto("/solar-and-astronomy");
     await expect(results(page)).toHaveAttribute("data-city-id", "703448");
-    await search(page, "Lviv");
-    await pick(page, /Lviv/);
+    await openChooser(page);
+    await chooserSearch(page, "Lviv");
+    await pickInChooser(page, /Lviv/);
     await expect(page.getByTestId("saa-weather-notice")).toContainText("Confirming Weather for Lviv");
     // Return to A (Kyiv) while B is still pending: A is the newest candidate.
     await search(page, "Kyiv");
@@ -892,6 +1249,189 @@ test.describe("shared Weather-confirmed city across all five routes (SAA-AC-003â
     await expect(page.getByTestId("saa-weather-notice")).toHaveCount(0);
     await expect(results(page)).toHaveAttribute("data-city-id", "703448");
     await expect(results(page)).toHaveAttribute("data-current", "true");
+  });
+
+  test("chooser and header selections share one Weather confirmation across routes, replace rapid lookups and persist across reload", async ({
+    page,
+  }) => {
+    const lvivLookup = gate<"ok">();
+    const odesaLookup = gate<"ok">();
+    const odesaWeather = gate<"ok" | "error">();
+    const calls = await mockApi(page, {
+      weather: async (id, route) => {
+        if (id === "698740") {
+          const outcome = await odesaWeather.promise;
+          if (outcome === "error") return route.fulfill({ status: 503, json: {} });
+        }
+        return route.fulfill({ json: weatherFor(id) });
+      },
+      search: async (q, route) => {
+        if (q.startsWith("Lviv")) {
+          await lvivLookup.promise;
+          return route.fulfill({ json: { locations: [lviv] } });
+        }
+        if (q.startsWith("Ode")) {
+          await odesaLookup.promise;
+          return route.fulfill({ json: { locations: [odesa] } });
+        }
+        return route.fulfill({
+          json: {
+            locations: known.filter((entry) => entry.city.toLowerCase().startsWith(q.toLowerCase().slice(0, 3))),
+          },
+        });
+      },
+    });
+    await controlSolar(page);
+    await seed(page, kyiv);
+    await page.goto("/solar-and-astronomy");
+    await expect(results(page)).toHaveAttribute("data-city-id", "703448");
+
+    // Rapid lookup replacement: the older Lviv lookup resolves after Odesa and cannot replace results.
+    await openChooser(page);
+    await chooserInput(page).fill("Lviv");
+    await page.clock.fastForward(400);
+    await expect.poll(() => calls.search).toContain("Lviv");
+    await chooserInput(page).fill("Odesa");
+    await page.clock.fastForward(400);
+    await expect.poll(() => calls.search).toContain("Odesa");
+    odesaLookup.release("ok");
+    await expect(locationChooser(page).getByRole("option", { name: /Odesa/ })).toHaveCount(1);
+    lvivLookup.release("ok");
+    await page.waitForTimeout(150);
+    await expect(locationChooser(page).getByRole("option")).toHaveCount(1);
+    await expect(locationChooser(page).getByRole("option", { name: /Odesa/ })).toBeVisible();
+    await expect(locationChooser(page).getByRole("option", { name: /Lviv/ })).toHaveCount(0);
+
+    // Selecting from the chooser starts one Weather confirmation owned by the shared provider.
+    await pickInChooser(page, /Odesa/);
+    await expect(locationChooser(page)).toHaveCount(0);
+    await expect(locationControl(page)).toBeFocused();
+    await expect(page.getByTestId("saa-weather-notice")).toContainText("Confirming Weather for Odesa");
+    await expect(results(page)).toHaveAttribute("data-city-id", "703448");
+    expect(await stored(page)).toBe(703448);
+    expect(calls.weather.filter((id) => id === "698740")).toHaveLength(1);
+
+    // Navigating mid-request keeps the same single in-flight confirmation.
+    await page.getByRole("link", { name: "Overview" }).click();
+    await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+    expect(calls.weather.filter((id) => id === "698740")).toHaveLength(1);
+    odesaWeather.release("ok");
+    await expect.poll(() => stored(page)).toBe(698740);
+    await expect(page.getByRole("group", { name: "Current weather in Odesa" })).toBeVisible();
+    expect(calls.weather.filter((id) => id === "698740")).toHaveLength(1);
+
+    // A header selection on another route uses the same store and confirmation path.
+    await page.getByRole("link", { name: /Historical Analytics/ }).click();
+    await expect(page.getByTestId("history-results")).toHaveAttribute("data-city-id", "698740");
+    await search(page, "Lviv");
+    await pick(page, /Lviv/);
+    await expect(page.getByTestId("history-results")).toHaveAttribute("data-city-id", "702550");
+    await expect.poll(() => stored(page)).toBe(702550);
+    expect(calls.weather.filter((id) => id === "702550")).toHaveLength(1);
+
+    // Solar reflects the header selection and keeps it across reload.
+    await page.getByRole("link", { name: "Solar & Astronomy" }).click();
+    await expect(results(page)).toHaveAttribute("data-city-id", "702550");
+    await expect(page.getByTestId("saa-snapshot-heading")).toContainText("Lviv, Ukraine");
+    await page.reload();
+    await expect(results(page)).toHaveAttribute("data-city-id", "702550");
+    await expect(locationControl(page)).toContainText("Lviv, Ukraine");
+    expect(await stored(page)).toBe(702550);
+    expect(calls.other).toEqual([]);
+  });
+
+  test("chooser Weather failure keeps the prior city/saved value, Retry commits it, and retained Solar city/date/timezone context and both date controls stay consistent", async ({
+    page,
+  }) => {
+    const weatherGate = gate<"ok">();
+    let failWeather = true;
+    const calls = await mockApi(page, {
+      weather: async (id, route) => {
+        if (id === "2110") {
+          await weatherGate.promise;
+          if (failWeather) return route.fulfill({ status: 503, json: {} });
+        }
+        return route.fulfill({ json: weatherFor(id) });
+      },
+    });
+    const kiriSolarGate = gate<SolarInstr>();
+    const requests = await controlSolar(page, (request) =>
+      request.locationId === 2110 ? kiriSolarGate.promise : { outcome: "ok" },
+    );
+    await seed(page, kyiv);
+    await page.goto("/solar-and-astronomy");
+    await expect(results(page)).toHaveAttribute("data-city-id", "703448");
+
+    // Choose a non-default date through the Date control; both date controls reflect it.
+    await dateControl(page).click();
+    await page.locator('[data-testid="saa-date-option"][data-date="2026-12-15"]').click();
+    await expect(results(page)).toHaveAttribute("data-date", "2026-12-15");
+    await expect(results(page)).toHaveAttribute("data-zone", "Europe/Kyiv");
+    await expect(page.getByTestId("saa-date-value")).toHaveText("Tuesday, 15 December 2026");
+    await expect(forecastCard(page, "2026-12-15")).toHaveAttribute("aria-pressed", "true");
+
+    // The chooser initiates Kiritimati; the chooser closes before the Weather result arrives.
+    await openChooser(page);
+    await chooserSearch(page, "Kiri");
+    await pickInChooser(page, /Kiritimati/);
+    await expect(locationChooser(page)).toHaveCount(0);
+    await expect(page.getByTestId("saa-weather-notice")).toContainText("Confirming Weather for Kiritimati");
+    await expect(results(page)).toHaveAttribute("data-city-id", "703448");
+    await expect(results(page)).toHaveAttribute("data-date", "2026-12-15");
+    await expect(results(page)).toHaveAttribute("data-zone", "Europe/Kyiv");
+    await expect(results(page)).toHaveAttribute("data-current", "true");
+    await expect(page.getByTestId("saa-date-value")).toHaveText("Tuesday, 15 December 2026");
+    await expect(forecastCard(page, "2026-12-15")).toHaveAttribute("aria-pressed", "true");
+    await expect(forecastCard(page, "2026-12-15")).toBeEnabled();
+    expect(await stored(page)).toBe(703448);
+    weatherGate.release("ok");
+    await expect(page.getByTestId("saa-weather-notice")).toContainText("could not be confirmed");
+    await expect(page.getByRole("button", { name: "Retry Weather" })).toBeVisible();
+    await expect(results(page)).toHaveAttribute("data-city-id", "703448");
+    await expect(results(page)).toHaveAttribute("data-date", "2026-12-15");
+    await expect(results(page)).toHaveAttribute("data-zone", "Europe/Kyiv");
+    await expect(results(page)).toHaveAttribute("data-current", "true");
+    expect(await stored(page)).toBe(703448);
+    expect(requests.filter((request) => request.locationId === 2110)).toHaveLength(0);
+
+    // Retry Weather confirms Kiritimati; while its Solar data loads, old city/date/timezone labels stay locked.
+    failWeather = false;
+    await page.getByRole("button", { name: "Retry Weather" }).click();
+    await expect.poll(() => stored(page)).toBe(2110);
+    await expect.poll(() => requests.filter((request) => request.locationId === 2110).length).toBe(1);
+    await expect(results(page)).toHaveAttribute("data-city-id", "703448");
+    await expect(results(page)).toHaveAttribute("data-date", "2026-12-15");
+    await expect(results(page)).toHaveAttribute("data-zone", "Europe/Kyiv");
+    await expect(results(page)).toHaveAttribute("data-current", "false");
+    await expect(page.getByTestId("saa-retained-notice")).toContainText("Kyiv, Ukraine");
+    await expect(page.getByTestId("saa-retained-notice")).toContainText("Tuesday, 15 December 2026");
+    await expect(page.getByTestId("saa-retained-notice")).toContainText("Europe/Kyiv");
+    await expect(page.getByTestId("saa-retained-notice")).toContainText("loading Kiritimati, Kiribati");
+    await expect(locationControl(page)).toContainText("Kiritimati, Kiribati");
+    await expect(page.getByTestId("saa-date-value")).toHaveText("Tuesday, 15 December 2026");
+    await expect(forecastCard(page, "2026-12-15")).toHaveAttribute("aria-pressed", "true");
+    await expect(forecastCard(page, "2026-12-15")).toBeDisabled();
+    await expect(page.getByTestId("saa-forecast-card").first()).toBeDisabled();
+    expect(calls.weather.filter((id) => id === "2110")).toHaveLength(2);
+
+    // New result keeps the eligible date and timezone; both date controls stay synchronized afterwards.
+    kiriSolarGate.release({ outcome: "ok" });
+    await expect(results(page)).toHaveAttribute("data-city-id", "2110");
+    await expect(results(page)).toHaveAttribute("data-date", "2026-12-15");
+    await expect(results(page)).toHaveAttribute("data-zone", "Pacific/Kiritimati");
+    await expect(results(page)).toHaveAttribute("data-current", "true");
+    await expect(page.getByTestId("saa-retained-notice")).toHaveCount(0);
+    await expect(page.getByTestId("saa-snapshot-heading")).toContainText("Kiritimati, Kiribati");
+    await expect(page.getByTestId("saa-snapshot-heading")).toContainText("Tuesday, 15 December 2026");
+    await expect(page.getByTestId("saa-snapshot-heading")).toContainText("Pacific/Kiritimati");
+    await expect(page.getByTestId("saa-date-value")).toHaveText("Tuesday, 15 December 2026");
+    await expect(forecastCard(page, "2026-12-15")).toHaveAttribute("aria-pressed", "true");
+    await expect(forecastCard(page, "2026-12-15")).toBeEnabled();
+    await forecastCard(page, "2026-12-17").click();
+    await expect(results(page)).toHaveAttribute("data-date", "2026-12-17");
+    await expect(page.getByTestId("saa-date-value")).toHaveText("Thursday, 17 December 2026");
+    await expect(forecastCard(page, "2026-12-17")).toHaveAttribute("aria-pressed", "true");
+    await expect(calls.other).toEqual([]);
   });
 });
 

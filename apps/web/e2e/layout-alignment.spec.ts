@@ -217,17 +217,29 @@ test.describe("shared search geometry and responsive fit (FFE-SHELL-011, FFE-SHE
       for (const route of routes.filter((entry) => entry.id === "overview" || entry.id === "solar")) {
         const { context, page } = await openRoute(browser, config, route);
         const search = page.getByRole("combobox", { name: "Search city" });
+        let input = search;
         if (route.id === "solar") {
-          await page.getByTestId("saa-location-control").click();
+          const location = page.getByTestId("saa-location-control");
+          await expect(location, `${config.label} ${route.id} chooser initially closed`).toHaveAttribute(
+            "aria-expanded",
+            "false",
+          );
+          await location.click();
+          await expect(location, `${config.label} ${route.id} chooser expanded`).toHaveAttribute(
+            "aria-expanded",
+            "true",
+          );
+          await expect(page.getByRole("dialog", { name: "Choose a city" }), `${config.label} chooser`).toBeVisible();
+          input = page.getByRole("combobox", { name: "Search city in Location chooser" });
         } else {
           await search.focus();
         }
-        await expect(search).toBeFocused();
+        await expect(input).toBeFocused();
         expect(
-          await search.evaluate((element) => getComputedStyle(element).outlineStyle),
+          await input.evaluate((element) => getComputedStyle(element).outlineStyle),
           `${config.label} ${route.id} visible focus`,
         ).not.toBe("none");
-        await search.fill("Lviv");
+        await input.fill("Lviv");
         await page.clock.fastForward(400);
         const options = page.getByRole("option", { name: /Lviv/ });
         await expect(options).toHaveCount(1);
@@ -235,7 +247,7 @@ test.describe("shared search geometry and responsive fit (FFE-SHELL-011, FFE-SHE
         const listBox = await boxOf(listbox);
         expect(listBox.x, `${config.label} ${route.id} list left`).toBeGreaterThanOrEqual(0);
         expect(rightOf(listBox), `${config.label} ${route.id} list right`).toBeLessThanOrEqual(config.width + 0.5);
-        const inputBox = await boxOf(search);
+        const inputBox = await boxOf(input);
         expect(
           Math.abs(listBox.x - inputBox.x),
           `${config.label} ${route.id} list matches field x`,
@@ -247,10 +259,18 @@ test.describe("shared search geometry and responsive fit (FFE-SHELL-011, FFE-SHE
         await expectNoPageOverflow(page, `${config.label} ${route.id} open results`);
         await page.keyboard.press("ArrowDown");
         await expect(options).toHaveAttribute("aria-selected", "true");
-        await expect(search).toHaveAttribute("aria-activedescendant", (await options.getAttribute("id")) ?? "");
+        await expect(input).toHaveAttribute("aria-activedescendant", (await options.getAttribute("id")) ?? "");
         await page.keyboard.press("Escape");
         await expect(listbox).toHaveCount(0);
-        await expect(search).toBeFocused();
+        if (route.id === "solar") {
+          const location = page.getByTestId("saa-location-control");
+          await expect(page.getByTestId("saa-location-chooser")).toHaveCount(0);
+          await expect(location).toBeFocused();
+          await expect(location).toHaveAttribute("aria-expanded", "false");
+          await expect(page.getByRole("combobox", { name: "Search city" })).toBeVisible();
+        } else {
+          await expect(search).toBeFocused();
+        }
         await context.close();
       }
     }
