@@ -530,6 +530,122 @@ describe("controlled regimes, availability and gaps (SAA-AC-012–017, 020)", ()
     expect(day.summary.sunshineSeconds).toBe(2700);
   });
 
+  it("rejects shortened, overlapping, mismatched or missing bucket intervals from complete coverage", () => {
+    const base = datasetFor(KYIV);
+    const record = base.days[0]!;
+    const index = 10;
+    const original = record.hourly[index]!;
+    expect(original.durationSeconds).toBe(3600);
+    const mutateHourly = (
+      change: (bucket: SolarDayRecord["hourly"][number], index: number) => SolarDayRecord["hourly"][number] | null,
+    ) => {
+      const daily = base.days.map((day, dayIndex) => {
+        if (dayIndex !== 0 || day.date !== "2026-12-11") return day;
+        const hourly = day.hourly
+          .map((bucket, bucketIndex) => change(bucket, bucketIndex))
+          .filter((bucket): bucket is SolarDayRecord["hourly"][number] => bucket !== null);
+        return { ...day, hourly };
+      });
+      return { ...base, days: daily };
+    };
+
+    // Reviewer regression: a 22.9 W/m² bucket shortened from 3600 s to 1800 s leaves a gap.
+    const shortenedStart = Date.parse(original.start);
+    const shortenedDay = mutateHourly((bucket, bucketIndex) =>
+      bucketIndex === index
+        ? {
+            ...bucket,
+            end: new Date(shortenedStart + 1800_000).toISOString(),
+            durationSeconds: 1800,
+            radiationWm2: 22.9,
+          }
+        : bucket,
+    );
+    expect(datasetState(shortenedDay)).toBe("partial");
+    expect(dayIsComplete(shortenedDay.days[0]!)).toBe(false);
+    const shortened = prepareSolarDay(shortenedDay, "2026-12-11")!;
+    expect(shortened.radiation.complete).toBe(false);
+    expect(shortened.radiation.energyMJ).toBeNull(); // never the old 20.34648 MJ/m² complete total
+    expect(shortened.radiation.expectedSeconds).toBe(86_400);
+    expect(shortened.radiation.coveredSeconds).toBe(84_600); // 23×3600 + actual 1800
+    expect(shortened.radiation.buckets).toHaveLength(24);
+    const shortenedBar = shortened.radiation.buckets.find(
+      (bucket) => bucket.startSeconds === index * 3600,
+    )!;
+    expect(shortenedBar.value).toBe(22.9);
+    expect(shortenedBar.durationSeconds).toBe(1800);
+    expect(shortenedBar.endSeconds - shortenedBar.startSeconds).toBe(1800);
+    const nextBar = shortened.radiation.buckets.find(
+      (bucket) => bucket.startSeconds === (index + 1) * 3600,
+    )!;
+    expect(nextBar.startSeconds - shortenedBar.endSeconds).toBe(1800); // visible gap
+    expect(shortened.uv.complete).toBe(false);
+    expect(shortened.uv.max).toBeNull();
+    expect(shortened.elevation.complete).toBe(false);
+    expect(shortened.elevation.max).toBeNull();
+
+    // Overlapping actual intervals never produce a complete total/maximum.
+    const overlapping = mutateHourly((bucket, bucketIndex) =>
+      bucketIndex === index
+        ? {
+            ...bucket,
+            end: new Date(shortenedStart + 5400_000).toISOString(),
+            durationSeconds: 5400,
+            radiationWm2: 22.9,
+          }
+        : bucket,
+    );
+    expect(datasetState(overlapping)).toBe("partial");
+    const overlapDay = prepareSolarDay(overlapping, "2026-12-11")!;
+    expect(overlapDay.radiation.complete).toBe(false);
+    expect(overlapDay.radiation.energyMJ).toBeNull();
+    expect(overlapDay.uv.complete).toBe(false);
+    expect(overlapDay.uv.max).toBeNull();
+    expect(overlapDay.elevation.complete).toBe(false);
+    expect(overlapDay.elevation.max).toBeNull();
+
+    // Declared duration that disagrees with end minus start is invalid, not trusted.
+    const mismatched = mutateHourly((bucket, bucketIndex) =>
+      bucketIndex === index ? { ...bucket, durationSeconds: 1800, radiationWm2: 22.9 } : bucket,
+    );
+    expect(datasetState(mismatched)).toBe("partial");
+    const mismatchDay = prepareSolarDay(mismatched, "2026-12-11")!;
+    expect(mismatchDay.radiation.buckets).toHaveLength(23);
+    expect(mismatchDay.radiation.complete).toBe(false);
+    expect(mismatchDay.radiation.coveredSeconds).toBe(23 * 3600);
+    expect(mismatchDay.radiation.energyMJ).toBeNull();
+    expect(mismatchDay.uv.max).toBeNull();
+    expect(mismatchDay.elevation.max).toBeNull();
+
+    // A missing bucket leaves a gap and no complete total.
+    const missingBucket = mutateHourly((bucket, bucketIndex) => (bucketIndex === index ? null : bucket));
+    expect(datasetState(missingBucket)).toBe("partial");
+    const missingDay = prepareSolarDay(missingBucket, "2026-12-11")!;
+    expect(missingDay.radiation.buckets).toHaveLength(23);
+    expect(missingDay.radiation.complete).toBe(false);
+    expect(missingDay.radiation.coveredSeconds).toBe(23 * 3600);
+    expect(missingDay.radiation.energyMJ).toBeNull();
+    expect(missingDay.uv.max).toBeNull();
+    expect(missingDay.elevation.max).toBeNull();
+
+    // Out-of-bounds actual end is invalid even when the declared duration looks consistent.
+    const outOfBounds = mutateHourly((bucket, bucketIndex) =>
+      bucketIndex === record.hourly.length - 1
+        ? {
+            ...bucket,
+            end: new Date(record.span.end ? Date.parse(record.span.end) + 900_000 : Date.parse(bucket.end)).toISOString(),
+            durationSeconds: bucket.durationSeconds + 900,
+          }
+        : bucket,
+    );
+    expect(datasetState(outOfBounds)).toBe("partial");
+    const outOfBoundsDay = prepareSolarDay(outOfBounds, "2026-12-11")!;
+    expect(outOfBoundsDay.radiation.complete).toBe(false);
+    expect(outOfBoundsDay.radiation.energyMJ).toBeNull();
+    expect(outOfBoundsDay.uv.max).toBeNull();
+    expect(outOfBoundsDay.elevation.max).toBeNull();
+  });
+
   it("keeps 23/25-hour and skipped-date datasets internally coherent", () => {
     const fall = datasetFor(KYIV, "2025-10-26");
     const fallDay = prepareSolarDay(fall, "2025-10-26")!;
@@ -540,14 +656,50 @@ describe("controlled regimes, availability and gaps (SAA-AC-012–017, 020)", ()
       "03:00 (UTC+2)",
     ]);
     expect(fallDay.radiation.buckets.at(-1)!.endSeconds).toBe(25 * 3600);
+    expect(fallDay.radiation.complete).toBe(true);
+    expect(fallDay.radiation.coveredSeconds).toBe(25 * 3600);
     expect(fallDay.radiation.energyMJ).not.toBeNull();
+    expect(fallDay.radiation.energyMJ!).toBeCloseTo(
+      fallDay.radiation.buckets.reduce(
+        (total, bucket) => total + (bucket.value ?? 0) * bucket.durationSeconds,
+        0,
+      ) / 1_000_000,
+      10,
+    );
+    expect(fallDay.uv.complete).toBe(true);
+    expect(fallDay.elevation.complete).toBe(true);
     expect(fallDay.elevation.points.at(-1)!.label).toBe("24:00");
 
     const spring = datasetFor(KYIV, "2025-03-30");
     const springDay = prepareSolarDay(spring, "2025-03-30")!;
     expect(springDay.elapsedSeconds).toBe(23 * 3600);
     expect(springDay.radiation.buckets).toHaveLength(23);
+    expect(springDay.radiation.complete).toBe(true);
+    expect(springDay.radiation.coveredSeconds).toBe(23 * 3600);
+    expect(springDay.radiation.energyMJ).not.toBeNull();
     expect(springDay.ticks.map((tick) => tick.label)).not.toContain("03:00");
+
+    // Fractional 23.5-hour day keeps a complete, duration-weighted total using the clipped 1800 s bucket.
+    const lordHowe = mkLocation(2170950, "Lord Howe", { timeZone: "Australia/Lord_Howe" });
+    const lordDataset = datasetFor(lordHowe, "2025-10-05");
+    const lordDay = prepareSolarDay(lordDataset, "2025-10-05")!;
+    expect(lordDay.elapsedSeconds).toBe(84_600);
+    expect(lordDay.radiation.buckets).toHaveLength(24);
+    expect(lordDay.radiation.buckets.at(-1)!.durationSeconds).toBe(1800);
+    expect(lordDay.radiation.buckets.at(-1)!.endSeconds).toBe(84_600);
+    expect(lordDay.radiation.complete).toBe(true);
+    expect(lordDay.radiation.coveredSeconds).toBe(84_600);
+    expect(lordDay.radiation.energyMJ).toBeCloseTo(
+      lordDay.radiation.buckets.reduce(
+        (total, bucket) => total + (bucket.value ?? 0) * bucket.durationSeconds,
+        0,
+      ) / 1_000_000,
+      10,
+    );
+    expect(lordDay.uv.complete).toBe(true);
+    expect(lordDay.uv.max).not.toBeNull();
+    expect(lordDay.elevation.complete).toBe(true);
+    expect(datasetState(lordDataset)).toBe("complete");
   });
 
   it("rejects an invalid zone in the synthetic source and never calls an external provider", async () => {

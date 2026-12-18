@@ -7,6 +7,7 @@ import {
   isInstantInDay,
   localTimeLabel,
   sparseTicksForSpan,
+  type BucketFrame,
 } from "./time";
 import {
   moonPhaseMeta,
@@ -280,17 +281,141 @@ function nonNegativeDomain(values: (number | null)[]): [number, number] {
   return [0, upper];
 }
 
-function buildBuckets(record: SolarDayRecord): {
-  frames: ReturnType<typeof bucketFramesForSpan>;
-  bucketMap: Map<number, SolarBucket>;
-} {
-  const frames = bucketFramesForSpan(record.span);
-  const bucketMap = new Map<number, SolarBucket>();
-  for (const bucket of record.hourly) {
-    const ms = Date.parse(bucket.start);
-    if (Number.isFinite(ms) && !bucketMap.has(ms)) bucketMap.set(ms, bucket);
+const INTERVAL_TOLERANCE_SECONDS = 0.001;
+
+interface ValidatedInterval {
+  bucket: SolarBucket;
+  startMs: number;
+  endMs: number;
+  startSeconds: number;
+  endSeconds: number;
+  /** Actual duration from end minus start (seconds), never the declared duration alone. */
+  durationSeconds: number;
+  frameIndex: number | null;
+  intervalValid: boolean;
+  canonical: boolean;
+}
+
+interface BucketValidation {
+  frames: BucketFrame[];
+  intervals: ValidatedInterval[];
+  canonicalByFrame: Map<number, ValidatedInterval>;
+  /** Actual bucket intervals match the hourly day partition, without gaps or overlaps. */
+  geometryComplete: boolean;
+}
+
+/**
+ * Validate the actual hourly bucket metadata against the city-local day span:
+ * end minus start must agree with the declared duration, intervals must stay inside the
+ * half-open day, and complete coverage requires the canonical one-hour partition (clipped at
+ * the real day end, so DST-shortened final buckets remain valid) with no gaps or overlaps.
+ */
+function validateBucketIntervals(record: SolarDayRecord): BucketValidation {
+  const span = record.span;
+  const frames = bucketFramesForSpan(span);
+  if (span.skipped || !span.start || !span.end || frames.length === 0) {
+    return { frames, intervals: [], canonicalByFrame: new Map(), geometryComplete: false };
   }
-  return { frames, bucketMap };
+  const dayStart = Date.parse(span.start);
+  const dayEnd = Date.parse(span.end);
+  const frameByStart = new Map<number, BucketFrame>();
+  for (const frame of frames) frameByStart.set(Date.parse(frame.start), frame);
+
+  const intervals: ValidatedInterval[] = record.hourly.map((bucket) => {
+    const startMs = Date.parse(bucket.start);
+    const endMs = Date.parse(bucket.end);
+    const declared = bucket.durationSeconds;
+    const actual = (endMs - startMs) / 1000;
+    const intervalValid =
+      Number.isFinite(startMs) &&
+      Number.isFinite(endMs) &&
+      Number.isFinite(declared) &&
+      declared > 0 &&
+      endMs > startMs &&
+      startMs >= dayStart &&
+      endMs <= dayEnd &&
+      Math.abs(actual - declared) <= INTERVAL_TOLERANCE_SECONDS;
+    const frame = intervalValid ? frameByStart.get(startMs) : undefined;
+    const canonical =
+      intervalValid &&
+      frame !== undefined &&
+      endMs === Date.parse(frame.end) &&
+      Math.abs(declared - frame.durationSeconds) <= INTERVAL_TOLERANCE_SECONDS;
+    return {
+      bucket,
+      startMs,
+      endMs,
+      startSeconds: Number.isFinite(startMs) ? (startMs - dayStart) / 1000 : 0,
+      endSeconds: Number.isFinite(endMs) ? (endMs - dayStart) / 1000 : 0,
+      durationSeconds: Number.isFinite(actual) ? actual : 0,
+      frameIndex: frame?.index ?? null,
+      intervalValid,
+      canonical,
+    };
+  });
+
+  const canonicalByFrame = new Map<number, ValidatedInterval>();
+  const duplicates = new Set<number>();
+  for (const interval of intervals) {
+    if (!interval.canonical || interval.frameIndex === null) continue;
+    if (canonicalByFrame.has(interval.frameIndex)) duplicates.add(interval.frameIndex);
+    else canonicalByFrame.set(interval.frameIndex, interval);
+  }
+  for (const frameIndex of duplicates) canonicalByFrame.delete(frameIndex);
+
+  // Explicit coverage scan over actual intervals: gap if start jumps ahead, overlap if it starts
+  // before the previous end; invalid or out-of-bounds intervals break complete coverage.
+  const sortedForCoverage = [...intervals].sort((a, b) => {
+    const left = Number.isFinite(a.startMs) ? a.startMs : Number.MAX_SAFE_INTEGER;
+    const right = Number.isFinite(b.startMs) ? b.startMs : Number.MAX_SAFE_INTEGER;
+    return left - right;
+  });
+  let contiguous = true;
+  let cursor = dayStart;
+  for (const interval of sortedForCoverage) {
+    if (!interval.intervalValid || interval.startMs !== cursor) {
+      contiguous = false;
+      break;
+    }
+    cursor = interval.endMs;
+  }
+  if (cursor !== dayEnd) contiguous = false;
+
+  const geometryComplete =
+    contiguous &&
+    intervals.length === frames.length &&
+    duplicates.size === 0 &&
+    canonicalByFrame.size === frames.length &&
+    intervals.every(
+      (interval) => interval.intervalValid && interval.canonical && interval.frameIndex !== null,
+    );
+  return { frames, intervals, canonicalByFrame, geometryComplete };
+}
+
+function unionCoveredSeconds(
+  intervals: { startSeconds: number; endSeconds: number }[],
+): number {
+  const sorted = [...intervals].sort((a, b) => a.startSeconds - b.startSeconds);
+  let total = 0;
+  let start: number | undefined;
+  let end: number | undefined;
+  for (const interval of sorted) {
+    if (interval.endSeconds <= interval.startSeconds) continue;
+    if (start === undefined || end === undefined) {
+      start = interval.startSeconds;
+      end = interval.endSeconds;
+      continue;
+    }
+    if (interval.startSeconds > end) {
+      total += end - start;
+      start = interval.startSeconds;
+      end = interval.endSeconds;
+    } else {
+      end = Math.max(end, interval.endSeconds);
+    }
+  }
+  if (start !== undefined && end !== undefined) total += end - start;
+  return total;
 }
 
 function buildElevation(record: SolarDayRecord, zone: string, solarNoon: SolarInstantEvent): ElevationChartModel {
@@ -298,11 +423,13 @@ function buildElevation(record: SolarDayRecord, zone: string, solarNoon: SolarIn
   if (span.skipped || !span.start || !span.end) {
     return { points: [], complete: false, max: null, domain: [-1, 1] };
   }
-  const { frames, bucketMap } = buildBuckets(record);
+  const coverage = validateBucketIntervals(record);
+  const frames = coverage.frames;
   const pointsByElapsed = new Map<number, ElevationPointModel>();
   let allBoundariesValid = frames.length > 0;
   for (const frame of frames) {
-    const bucket = bucketMap.get(Date.parse(frame.start));
+    const entry = coverage.canonicalByFrame.get(frame.index);
+    const bucket = entry?.bucket;
     const value = isValidElevation(bucket?.elevationDeg) ? bucket.elevationDeg : null;
     if (value === null) allBoundariesValid = false;
     pointsByElapsed.set(frame.startSeconds, {
@@ -313,7 +440,14 @@ function buildElevation(record: SolarDayRecord, zone: string, solarNoon: SolarIn
       kind: "boundary",
     });
   }
-  const endValue = isValidElevation(record.endElevationDeg) ? record.endElevationDeg : null;
+  const lastFrame = frames.at(-1);
+  const lastEntry = lastFrame ? coverage.canonicalByFrame.get(lastFrame.index) : undefined;
+  const endValue =
+    lastEntry !== undefined &&
+    isValidElevation(lastEntry.bucket.elevationDeg) &&
+    isValidElevation(record.endElevationDeg)
+      ? record.endElevationDeg
+      : null;
   pointsByElapsed.set(span.elapsedSeconds, {
     time: span.end,
     elapsedSeconds: span.elapsedSeconds,
@@ -353,7 +487,11 @@ function buildElevation(record: SolarDayRecord, zone: string, solarNoon: SolarIn
   }
 
   const points = [...pointsByElapsed.values()].sort((a, b) => a.elapsedSeconds - b.elapsedSeconds);
-  const complete = allBoundariesValid && endValue !== null && solarNoon.status === "present";
+  const complete =
+    coverage.geometryComplete &&
+    allBoundariesValid &&
+    endValue !== null &&
+    solarNoon.status === "present";
   let max: ElevationChartModel["max"] = null;
   if (complete) {
     let best: ElevationPointModel | undefined;
@@ -384,33 +522,46 @@ function buildBarBuckets(
   if (span.skipped || !span.start || !span.end) {
     return { buckets: [], complete: false, coveredSeconds: 0, expectedSeconds: 0 };
   }
+  const dayEnd = Date.parse(span.end);
   const endInstant = span.end;
-  const { frames, bucketMap } = buildBuckets(record);
+  const coverage = validateBucketIntervals(record);
   const validator = metric === "radiation" ? isValidRadiation : isValidUv;
-  let complete = frames.length > 0;
-  let coveredSeconds = 0;
-  const buckets: ChartBucketModel[] = frames.map((frame) => {
-    const bucket = bucketMap.get(Date.parse(frame.start));
-    const raw = metric === "radiation" ? bucket?.radiationWm2 : bucket?.uvIndex;
+  const orderedIntervals = coverage.intervals
+    .filter((interval) => interval.intervalValid)
+    .sort((a, b) => a.startMs - b.startMs);
+  const buckets: ChartBucketModel[] = orderedIntervals.map((interval, index) => {
+    const raw =
+      metric === "radiation"
+        ? interval.bucket.radiationWm2
+        : interval.bucket.uvIndex;
     const value = validator(raw) ? raw : null;
-    if (value === null) complete = false;
-    else coveredSeconds += frame.durationSeconds;
+    const start = new Date(interval.startMs).toISOString();
+    const end = new Date(interval.endMs).toISOString();
     return {
-      index: frame.index,
-      start: frame.start,
-      end: frame.end,
-      startSeconds: frame.startSeconds,
-      endSeconds: frame.endSeconds,
-      durationSeconds: frame.durationSeconds,
+      index,
+      start,
+      end,
+      startSeconds: interval.startSeconds,
+      endSeconds: interval.endSeconds,
+      durationSeconds: interval.durationSeconds,
       value,
-      startLabel: localTimeLabel(frame.start, zone),
+      startLabel: localTimeLabel(start, zone),
       endLabel:
-        frame.endSeconds === span.elapsedSeconds
+        interval.endMs === dayEnd
           ? endpointTickLabel(endInstant, zone)
-          : localTimeLabel(frame.end, zone),
+          : localTimeLabel(end, zone),
     };
   });
-  if (coveredSeconds !== span.elapsedSeconds) complete = false;
+  const coveredSeconds = unionCoveredSeconds(
+    buckets
+      .filter((bucket) => bucket.value !== null)
+      .map((bucket) => ({ startSeconds: bucket.startSeconds, endSeconds: bucket.endSeconds })),
+  );
+  const complete =
+    coverage.geometryComplete &&
+    buckets.length === coverage.frames.length &&
+    buckets.every((bucket) => bucket.value !== null) &&
+    Math.abs(coveredSeconds - span.elapsedSeconds) <= INTERVAL_TOLERANCE_SECONDS;
   return { buckets, complete, coveredSeconds, expectedSeconds: span.elapsedSeconds };
 }
 
@@ -616,15 +767,10 @@ export function dayIsComplete(record: SolarDayRecord): boolean {
     return false;
   }
   if (!isValidIllumination(record.moon.illumination)) return false;
-  const frames = bucketFramesForSpan(span);
-  if (frames.length === 0) return false;
-  const bucketMap = new Map<number, SolarBucket>();
-  for (const bucket of record.hourly) {
-    const ms = Date.parse(bucket.start);
-    if (Number.isFinite(ms) && !bucketMap.has(ms)) bucketMap.set(ms, bucket);
-  }
-  const allBucketsValid = frames.every((frame) => {
-    const bucket = bucketMap.get(Date.parse(frame.start));
+  const coverage = validateBucketIntervals(record);
+  if (!coverage.geometryComplete) return false;
+  const allBucketsValid = coverage.frames.every((frame) => {
+    const bucket = coverage.canonicalByFrame.get(frame.index)?.bucket;
     return (
       bucket !== undefined &&
       isValidElevation(bucket.elevationDeg) &&

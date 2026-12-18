@@ -1,7 +1,7 @@
 import { useRef } from "react";
-import { FlaskConical } from "lucide-react";
+import { AlertTriangle, FlaskConical } from "lucide-react";
 import { Button } from "../../components/ui/button";
-import { EmptyState, ErrorState } from "../../components/ui/states";
+import { cn } from "../../lib/cn";
 import { LocationSearch, type LocationSearchHandle } from "../location-search/location-search";
 import { baseLabel } from "../location-search/location-search-helpers";
 import { weatherErrorText } from "../weather/current-weather-panel";
@@ -14,6 +14,12 @@ import { civilDateLabel } from "./time";
 import { snapshotLabel } from "./format";
 import { useSolarView } from "./use-solar-view";
 
+const NOTICE_CLASS =
+  "min-w-0 rounded-panel border border-border bg-surface-2 p-2 text-xs leading-4 text-muted lg:flex-1";
+const ALERT_CLASS =
+  "flex min-w-0 items-center gap-2 rounded-panel border border-border bg-surface p-2 text-xs leading-4 lg:flex-1";
+const COMPACT_BUTTON = "h-7 shrink-0 px-2.5 text-xs";
+
 function SolarSkeleton({ zone, dateLabel }: { zone: string; dateLabel: string }) {
   return (
     <div
@@ -24,9 +30,6 @@ function SolarSkeleton({ zone, dateLabel }: { zone: string; dateLabel: string })
     >
       <span className="sr-only">Loading Solar &amp; Astronomy…</span>
       <div aria-hidden="true" className="flex min-w-0 flex-col gap-4">
-        <p className="h-[18px] truncate text-xs leading-[18px] text-transparent select-none">
-          Showing placeholder · Friday 11 December 2026 · Europe/Kyiv
-        </p>
         <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <TimelineSkeletonPanel zone={zone} dateLabel={dateLabel} />
           <MoonSkeletonPanel dateLabel={dateLabel} />
@@ -90,7 +93,7 @@ export function SolarAstronomyPage() {
       ? civilDateLabel(v.today, "weekday-long")
       : "Unavailable";
   const errorDate = v.selectedDate ?? v.today;
-  const hasFeedback =
+  const hasNotices =
     (awaiting && v.pending !== undefined) ||
     v.error !== undefined ||
     (shown !== undefined && !v.isCurrent) ||
@@ -149,121 +152,143 @@ export function SolarAstronomyPage() {
         onFocusSearch={() => searchRef.current?.focus()}
       />
 
-      {hasFeedback && (
-      <div data-testid="saa-feedback" className="flex min-w-0 flex-col gap-2">
-        {awaiting && v.pending && (
-          <div
-            role="status"
-            data-testid="saa-weather-notice"
-            className="rounded-panel border border-border bg-surface p-3 text-sm text-muted"
-          >
-            {v.weatherError ? (
-              <div className="flex flex-wrap items-center gap-3" role="alert">
-                <span>
-                  Weather for <strong className="text-fg">{baseLabel(v.pending)}</strong> could not be
-                  confirmed ({weatherErrorText(v.weatherError)}).
-                  {v.sameIdentity
-                    ? ""
-                    : ` ${baseLabel(v.displayed)} stays ${v.isDefault ? "the default" : "active"}.`}
-                </span>
-                <Button variant="secondary" onClick={v.retryWeather}>
-                  Retry Weather
-                </Button>
-              </div>
-            ) : (
-              <span>
-                Confirming Weather for <strong className="text-fg">{baseLabel(v.pending)}</strong>…
-                {v.sameIdentity
-                  ? ""
-                  : ` ${baseLabel(v.displayed)} stays ${v.isDefault ? "the default" : "active"} until then.`}
-              </span>
-            )}
-          </div>
-        )}
-
-        {v.error && (
-          <div data-testid={v.invalidZone ? "saa-invalid-zone" : "saa-error"}>
-            {v.invalidZone ? (
-              <ErrorState
-                title={`City time unavailable for ${errorCity}`}
-                description="This city's time zone could not be interpreted, so no Solar timeline or local dates can be built. No other time zone is substituted."
-                action={
-                  <Button variant="secondary" onClick={v.retrySolar}>
-                    Retry Solar
-                  </Button>
-                }
-              />
-            ) : (
-              <ErrorState
-                title={`Solar data unavailable for ${errorCity}${
-                  errorDate ? ` · ${civilDateLabel(errorDate, "weekday-long")}` : ""
-                }`}
-                description={`Illustrative Solar data could not be loaded for ${v.displayed.timeZone}.`}
-                action={
-                  <Button variant="secondary" onClick={v.retrySolar}>
-                    Retry Solar
-                  </Button>
-                }
-              />
-            )}
-          </div>
-        )}
-
-        {shown && !v.isCurrent && (
+      {/* Reserved feedback geometry: same outer height in loading/success/partial/empty/error. */}
+      <div
+        data-testid="saa-feedback"
+        className="flex h-[112px] min-w-0 shrink-0 flex-col gap-1 overflow-y-auto lg:h-[72px]"
+      >
+        {shown ? (
           <p
-            role="status"
-            data-testid="saa-retained-notice"
-            className="rounded-panel border border-border bg-surface-2 p-3 text-sm text-muted"
-          >
-            Showing previous result:{" "}
-            <strong data-testid="saa-retained-snapshot" className="text-fg">
-              {snapshotLabel(
-                baseLabel(shown.dataset.location),
-                shown.selectedDate,
-                shown.dataset.location.timeZone,
-              )}
-            </strong>
-            {v.loading && (
-              <>
-                {" "}
-                · loading {errorCity} · {switchDateLabel}…
-              </>
-            )}
-            {v.error && (
-              <>
-                {" "}
-                · Solar data unavailable for {errorCity}
-              </>
-            )}
-          </p>
-        )}
-
-        {shown && state === "empty" && (
-          <div data-testid="saa-empty">
-            <EmptyState
-              title={`No illustrative Solar data for ${baseLabel(shown.dataset.location)} · ${civilDateLabel(shown.selectedDate, "weekday-long")}`}
-              description={`Nothing is available for ${shown.dataset.location.timeZone}; no times or zero-valued charts were invented.`}
-            />
-          </div>
-        )}
-
-        {shown && state === "partial" && (
-          <p
-            role="status"
-            data-testid="saa-partial-notice"
-            className="rounded-panel border border-border bg-surface-2 p-3 text-sm text-muted"
-          >
-            Some illustrative Solar values are unavailable for{" "}
-            {snapshotLabel(
+            data-testid="saa-snapshot-heading"
+            title={snapshotLabel(
               baseLabel(shown.dataset.location),
               shown.selectedDate,
               shown.dataset.location.timeZone,
             )}
-            . Available panels remain visible; missing events and chart gaps are marked.
+            className="h-[18px] shrink-0 truncate text-xs leading-[18px] text-muted"
+          >
+            Showing {baseLabel(shown.dataset.location)} · {displayDateLabel} ·{" "}
+            {shown.dataset.location.timeZone}
+            {!v.isCurrent ? " · previous result" : ""}
           </p>
+        ) : hasNotices ? null : (
+          <div aria-hidden="true" className="h-[18px] shrink-0" />
+        )}
+        {hasNotices && (
+          <div
+            data-testid="saa-feedback-notices"
+            className="flex min-w-0 shrink-0 flex-col gap-2 lg:flex-row lg:items-start"
+          >
+            {awaiting && v.pending && (
+              <div
+                role={v.weatherError ? "alert" : "status"}
+                data-testid="saa-weather-notice"
+                className={v.weatherError ? ALERT_CLASS : NOTICE_CLASS}
+              >
+                {v.weatherError ? (
+                  <>
+                    <AlertTriangle aria-hidden className="size-4 shrink-0 text-danger" />
+                    <span className="min-w-0 flex-1 break-words">
+                      Weather for <strong className="font-medium text-fg">{baseLabel(v.pending)}</strong>{" "}
+                      could not be confirmed ({weatherErrorText(v.weatherError)}).
+                      {v.sameIdentity
+                        ? ""
+                        : ` ${baseLabel(v.displayed)} stays ${v.isDefault ? "the default" : "active"}.`}
+                    </span>
+                    <Button variant="secondary" className={COMPACT_BUTTON} onClick={v.retryWeather}>
+                      Retry Weather
+                    </Button>
+                  </>
+                ) : (
+                  <span className="min-w-0 break-words">
+                    Confirming Weather for <strong className="font-medium text-fg">{baseLabel(v.pending)}</strong>…
+                    {v.sameIdentity
+                      ? ""
+                      : ` ${baseLabel(v.displayed)} stays ${v.isDefault ? "the default" : "active"} until then.`}
+                  </span>
+                )}
+              </div>
+            )}
+
+            {v.error && (
+              <div
+                role="alert"
+                data-testid={v.invalidZone ? "saa-invalid-zone" : "saa-error"}
+                className={ALERT_CLASS}
+              >
+                <AlertTriangle aria-hidden className="size-4 shrink-0 text-danger" />
+                <div className="min-w-0 flex-1">
+                  <p className="break-words font-medium text-fg">
+                    {v.invalidZone
+                      ? `City time unavailable for ${errorCity}`
+                      : `Solar data unavailable for ${errorCity}`}
+                  </p>
+                  <p className="break-words text-muted">
+                    {v.invalidZone
+                      ? "This city's time zone could not be interpreted; no other zone is substituted."
+                      : `${
+                          errorDate ? `${civilDateLabel(errorDate, "weekday-long")} · ` : ""
+                        }${v.displayed.timeZone}. Illustrative data failed to load.`}
+                  </p>
+                </div>
+                <Button variant="secondary" className={COMPACT_BUTTON} onClick={v.retrySolar}>
+                  Retry Solar
+                </Button>
+              </div>
+            )}
+
+            {shown && !v.isCurrent && (
+              <p role="status" data-testid="saa-retained-notice" className={NOTICE_CLASS}>
+                Showing previous result:{" "}
+                <strong data-testid="saa-retained-snapshot" className="font-medium text-fg">
+                  {snapshotLabel(
+                    baseLabel(shown.dataset.location),
+                    shown.selectedDate,
+                    shown.dataset.location.timeZone,
+                  )}
+                </strong>
+                {v.loading && (
+                  <>
+                    {" "}
+                    · loading {errorCity} · {switchDateLabel}…
+                  </>
+                )}
+                {v.error && (
+                  <>
+                    {" "}
+                    · Solar data unavailable for {errorCity}
+                  </>
+                )}
+              </p>
+            )}
+
+            {shown && state === "empty" && (
+              <div role="status" data-testid="saa-empty" className={cn(NOTICE_CLASS, "bg-surface")}>
+                <p className="break-words font-medium text-fg">
+                  No illustrative Solar data for {baseLabel(shown.dataset.location)} ·{" "}
+                  {civilDateLabel(shown.selectedDate, "weekday-long")}
+                </p>
+                <p className="break-words">
+                  Nothing is available for {shown.dataset.location.timeZone}; no times or zero-valued charts
+                  were invented.
+                </p>
+              </div>
+            )}
+
+            {shown && state === "partial" && (
+              <p role="status" data-testid="saa-partial-notice" className={NOTICE_CLASS}>
+                Some illustrative Solar values are unavailable for{" "}
+                {snapshotLabel(
+                  baseLabel(shown.dataset.location),
+                  shown.selectedDate,
+                  shown.dataset.location.timeZone,
+                )}
+                . Available panels remain visible; missing events and chart gaps are marked.
+              </p>
+            )}
+          </div>
         )}
       </div>
-      )}
 
       {!shown && !v.error && (
         <SolarSkeleton
@@ -292,19 +317,6 @@ export function SolarAstronomyPage() {
           data-current={String(v.isCurrent)}
           className="flex min-w-0 flex-col gap-4"
         >
-          <p
-            data-testid="saa-snapshot-heading"
-            title={snapshotLabel(
-              baseLabel(shown.dataset.location),
-              shown.selectedDate,
-              shown.dataset.location.timeZone,
-            )}
-            className="h-[18px] truncate text-xs leading-[18px] text-muted"
-          >
-            Showing {baseLabel(shown.dataset.location)} · {displayDateLabel} ·{" "}
-            {shown.dataset.location.timeZone}
-            {!v.isCurrent ? " · previous result" : ""}
-          </p>
           <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <TimelinePanel day={day} zone={displayZone} dateLabel={displayDateLabel} />
             <MoonPanel day={day} zone={displayZone} dateLabel={displayDateLabel} />

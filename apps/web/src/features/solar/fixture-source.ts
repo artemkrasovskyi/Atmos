@@ -27,6 +27,8 @@ export type SolarFixtureDayMask = {
   moonIllumination?: number | null;
   /** Bucket indices (0-based elapsed hours) with missing measurements. */
   missing?: { elevation?: number[]; radiation?: number[]; uv?: number[] };
+  /** Shortens actual bucket intervals (end/durationSeconds) for controlled coverage tests. */
+  bucketDurations?: { index: number; durationSeconds: number }[];
   sunshineUnavailable?: boolean;
 };
 
@@ -134,6 +136,25 @@ function applyDayMask(record: SolarDayRecord, mask: SolarFixtureDayMask): SolarD
     if (mask.missing.elevation) next = nullRangeMetric(next, "elevation", mask.missing.elevation);
     if (mask.missing.radiation) next = nullRangeMetric(next, "radiation", mask.missing.radiation);
     if (mask.missing.uv) next = nullRangeMetric(next, "uv", mask.missing.uv);
+  }
+  if (mask.bucketDurations && mask.bucketDurations.length > 0) {
+    const edits = new Map(mask.bucketDurations.map((edit) => [edit.index, edit.durationSeconds]));
+    next = {
+      ...next,
+      hourly: next.hourly.map((bucket, index) => {
+        const durationSeconds = edits.get(index);
+        if (durationSeconds === undefined || !Number.isFinite(durationSeconds) || durationSeconds <= 0) {
+          return bucket;
+        }
+        const startMs = Date.parse(bucket.start);
+        if (!Number.isFinite(startMs)) return bucket;
+        return {
+          ...bucket,
+          end: new Date(startMs + durationSeconds * 1000).toISOString(),
+          durationSeconds,
+        };
+      }),
+    };
   }
   if (mask.sunshineUnavailable) next.sunshineSeconds = null;
 

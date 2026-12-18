@@ -140,6 +140,7 @@ type SolarInstr = {
     moonPhase?: string;
     moonIllumination?: number | null;
     missing?: { elevation?: number[]; radiation?: number[]; uv?: number[] };
+    bucketDurations?: { index: number; durationSeconds: number }[];
     sunshineUnavailable?: boolean;
   }[];
 };
@@ -1179,6 +1180,144 @@ test.describe("layouts, states, fixtures and responsive reflow (SAA-AC-002, 019â
     expect(errorRequests[0]).toEqual(errorRequests[1]);
     await expectNoPageOverflow(errorPage, "error");
     await errorPage.close();
+  });
+
+  test("shortened bucket intervals keep actual widths and reject complete totals/maxima", async ({
+    page,
+  }) => {
+    await mockApi(page);
+    const requests = await controlSolar(page, () => ({
+      days: [{ date: "2026-12-11", bucketDurations: [{ index: 12, durationSeconds: 1800 }] }],
+    }));
+    await seed(page, kyiv);
+    await page.goto("/solar-and-astronomy");
+    await expect(results(page)).toHaveAttribute("data-state", "partial");
+    await expect(page.getByTestId("saa-partial-notice")).toBeVisible();
+    await expect(page.getByTestId("saa-chart-radiation")).toHaveAttribute("data-complete", "false");
+    await expect(page.getByTestId("saa-chart-radiation")).toHaveAttribute("data-energy-mj", "unavailable");
+    await expect(page.getByTestId("saa-radiation-energy")).toContainText("unavailable");
+    await expect(page.getByTestId("saa-chart-uv")).toHaveAttribute("data-complete", "false");
+    await expect(page.getByTestId("saa-chart-uv")).toHaveAttribute("data-uv-max", "unavailable");
+    await expect(page.getByTestId("saa-uv-max")).toContainText("unavailable");
+    await expect(page.getByTestId("saa-chart-elevation")).toHaveAttribute(
+      "data-elevation-complete",
+      "false",
+    );
+    await expect(page.getByTestId("saa-chart-elevation")).toHaveAttribute(
+      "data-elevation-max",
+      "unavailable",
+    );
+    const bars = page.getByTestId("saa-radiation-bar");
+    await expect(bars).toHaveCount(24);
+    await expect(bars.nth(12)).toHaveAttribute("data-duration-seconds", "1800");
+    await expect(bars.nth(12)).toHaveAttribute("data-missing", "false");
+    await expect(bars.nth(12)).toHaveAttribute("data-start-seconds", "43200");
+    await expect(bars.nth(12)).toHaveAttribute("data-end-seconds", "45000");
+    await expect(bars.nth(13)).toHaveAttribute("data-start-seconds", "46800");
+    const fullWidth = (await boxOf(bars.nth(11))).width;
+    const shortenedWidth = (await boxOf(bars.nth(12))).width;
+    expect(fullWidth).toBeGreaterThan(0);
+    expect(Math.abs(shortenedWidth / fullWidth - 0.5)).toBeLessThan(0.15);
+    expect(requests).toHaveLength(1);
+  });
+
+  test("reserved feedback geometry keeps panel bounds stable across success, partial, empty and error", async ({
+    context,
+  }) => {
+    const layouts = [
+      { label: "1440 expanded", width: 1440, height: 1000, collapse: false },
+      { label: "1440 collapsed", width: 1440, height: 1000, collapse: true },
+      { label: "1024 expanded", width: 1024, height: 900, collapse: false },
+      { label: "1024 collapsed", width: 1024, height: 900, collapse: true },
+      { label: "820", width: 820, height: 1180, collapse: false },
+      { label: "390", width: 390, height: 844, collapse: false },
+      { label: "320", width: 320, height: 640, collapse: false },
+    ];
+    const states: {
+      name: string;
+      instruction: SolarInstr;
+      ready: (page: Page) => Promise<void>;
+    }[] = [
+      {
+        name: "success",
+        instruction: { outcome: "ok" },
+        ready: async (p) => {
+          await expect(results(p)).toBeVisible();
+        },
+      },
+      {
+        name: "partial",
+        instruction: { days: [{ date: "2026-12-11", missing: { radiation: [12] } }] },
+        ready: async (p) => {
+          await expect(p.getByTestId("saa-partial-notice")).toBeVisible();
+        },
+      },
+      {
+        name: "empty",
+        instruction: { empty: true },
+        ready: async (p) => {
+          await expect(p.getByTestId("saa-empty")).toBeVisible();
+        },
+      },
+      {
+        name: "error",
+        instruction: { outcome: "error" },
+        ready: async (p) => {
+          await expect(p.getByTestId("saa-error")).toBeVisible();
+          await expect(p.getByRole("button", { name: "Retry Solar" })).toBeVisible();
+        },
+      },
+    ];
+    const regionIds = [
+      "saa-location-control",
+      "saa-date-control",
+      "saa-feedback",
+      "saa-timeline-panel",
+      "saa-moon-panel",
+      "saa-forecast-panel",
+      "saa-chart-elevation",
+      "saa-chart-radiation",
+      "saa-chart-uv",
+    ];
+    for (const layout of layouts) {
+      let baseline: Record<string, Box> | undefined;
+      for (const state of states) {
+        const statePage = await context.newPage();
+        await statePage.setViewportSize({ width: layout.width, height: layout.height });
+        await mockApi(statePage);
+        let stateSolarCalls = 0;
+        await controlSolar(statePage, () => {
+          stateSolarCalls += 1;
+          return state.name === "error" && stateSolarCalls === 1
+            ? state.instruction
+            : state.name === "error"
+              ? { outcome: "ok" }
+              : state.instruction;
+        });
+        await forceSeed(statePage, kyiv);
+        await statePage.addInitScript((collapsed) => {
+          localStorage.setItem("atmos.sidebar", JSON.stringify({ v: 1, collapsed }));
+        }, layout.collapse);
+        await statePage.goto("/solar-and-astronomy");
+        await state.ready(statePage);
+        await expectNoPageOverflow(statePage, `${layout.label} ${state.name}`);
+        const boxes: Record<string, Box> = {};
+        for (const id of regionIds) boxes[id] = await boxOf(statePage.getByTestId(id));
+        if (!baseline) {
+          baseline = boxes;
+        } else {
+          for (const id of regionIds) {
+            expectBoxNear(baseline[id]!, boxes[id]!, `${layout.label} ${state.name} ${id}`);
+          }
+        }
+        if (state.name === "error") {
+          await statePage.getByRole("button", { name: "Retry Solar" }).click();
+          await expect(results(statePage)).toBeVisible();
+          await expect(statePage.getByTestId("saa-error")).toHaveCount(0);
+        }
+        await statePage.close();
+      }
+    }
   });
 });
 
