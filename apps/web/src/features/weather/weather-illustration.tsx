@@ -118,13 +118,13 @@ export function WeatherIllustration({ art, className }: { art: ConditionArt; cla
       )}
       {art === "rain" && (
         <g stroke={RAIN_COLOR} strokeWidth={5} strokeLinecap="round">
-          <path d="M44 92l-6 20M64 92l-6 20M84 92l-6 20" />
+          <path d="M44 92l-6 22M64 92l-6 22M84 92l-6 22" />
         </g>
       )}
       {art === "freezing-rain" && (
         <>
           <g stroke={RAIN_COLOR} strokeWidth={5} strokeLinecap="round">
-            <path d="M42 92l-6 20M64 92l-6 20" />
+            <path d="M42 92l-6 22M64 92l-6 22" />
           </g>
           <path d="M84 94l7 8-7 8-7-8Z" fill={ICE_COLOR} />
         </>
