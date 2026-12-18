@@ -5,19 +5,24 @@ import kyivWeather from "./fixtures/weather-kyiv.json" with { type: "json" };
 import kyivCity from "./fixtures/city-kyiv.json" with { type: "json" };
 
 // Runs against the standard production build (`pnpm build`, no `--mode e2e`). Proves the routes
-// open and that test-only history/Air Quality controls are not reachable there: control functions are
-// registered on the page, yet the app must never call it.
+// open and that test-only feature controls are not reachable there: control functions are
+// registered on the page, yet the app must never call them.
 test("standard build opens both routes with deterministic synthetic history and no fixture controls", async ({
   page,
 }) => {
   let controlCalls = 0;
   let aqControlCalls = 0;
+  let climateControlCalls = 0;
   await page.exposeFunction("__atmosHistoryFixture", () => {
     controlCalls += 1;
     return { outcome: "error" };
   });
   await page.exposeFunction("__atmosAirQualityFixture", () => {
     aqControlCalls += 1;
+    return { outcome: "error" };
+  });
+  await page.exposeFunction("__atmosClimateFixture", () => {
+    climateControlCalls += 1;
     return { outcome: "error" };
   });
   const seen: string[] = [];
@@ -55,6 +60,17 @@ test("standard build opens both routes with deterministic synthetic history and 
   await expect(page.getByTestId("aq-results")).toBeVisible();
   expect(await page.getByTestId("aq-current-value").textContent()).toBe(firstAqi);
   expect(aqControlCalls).toBe(0);
+  await page.getByRole("link", { name: "Climate Analytics" }).click();
+  await expect(page.getByRole("heading", { name: "Climate Analytics" })).toBeVisible();
+  await expect(page.getByTestId("caf-results")).toBeVisible();
+  await expect(page.getByTestId("caf-synthetic-label")).toContainText("Illustrative synthetic data");
+  await expect(page.getByTestId("caf-error")).toHaveCount(0);
+  expect(climateControlCalls).toBe(0);
+  const firstClimate = await page.getByTestId("caf-season-winter-value").textContent();
+  await page.goto("/climate-analytics");
+  await expect(page.getByTestId("caf-results")).toBeVisible();
+  expect(await page.getByTestId("caf-season-winter-value").textContent()).toBe(firstClimate);
+  expect(climateControlCalls).toBe(0);
   expect(seen.filter((p) => !/\/weather\/(weather|city|cities)$/.test(p))).toEqual([]);
   // No fixture control UI or storage.
   await expect(page.getByText(/fixture/i)).toHaveCount(0);
@@ -294,6 +310,7 @@ test.describe("standard build: simulated authentication without any flag", () =>
       expect(src).not.toContain("__atmosAuthFixture");
       expect(src).not.toContain("VITE_AUTH_MOCK_ENABLED");
       expect(src).not.toContain("__atmosAirQualityFixture");
+      expect(src).not.toContain("__atmosClimateFixture");
     }
     expect(files.some((f) => /fixture-driver/.test(f))).toBe(false);
   });

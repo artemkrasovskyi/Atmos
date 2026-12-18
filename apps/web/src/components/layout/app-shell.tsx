@@ -1,5 +1,5 @@
 import { Link, Outlet } from "@tanstack/react-router";
-import { ChartLine, LayoutGrid, Leaf, PanelLeftClose, PanelLeftOpen, Wind } from "lucide-react";
+import { ChartLine, LayoutGrid, Leaf, PanelLeftClose, PanelLeftOpen, Thermometer, Wind } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { useSidebarStore } from "../../store/sidebar";
 import { IconButton } from "../ui/icon-button";
@@ -64,7 +64,7 @@ function Sidebar() {
       </div>
       <ul
         className={cn(
-          "m-0 flex list-none flex-1 items-center justify-end gap-1 p-0 md:flex-none md:flex-col md:justify-start md:gap-2",
+          "m-0 flex min-w-0 list-none flex-1 flex-wrap items-center justify-end gap-1 p-0 md:flex-none md:flex-col md:flex-nowrap md:justify-start md:gap-2",
           collapsed ? "md:items-center" : "md:items-stretch",
         )}
       >
@@ -89,6 +89,14 @@ function Sidebar() {
             <Link to="/air-quality" className={cn(itemClass, collapsed && collapsedItem)}>
               <Leaf aria-hidden className={iconClass} />
               <span className={label}>Air Quality</span>
+            </Link>
+          </Tooltip>
+        </li>
+        <li>
+          <Tooltip label="Climate Analytics">
+            <Link to="/climate-analytics" className={cn(itemClass, collapsed && collapsedItem)}>
+              <Thermometer aria-hidden className={iconClass} />
+              <span className={label}>Climate Analytics</span>
             </Link>
           </Tooltip>
         </li>

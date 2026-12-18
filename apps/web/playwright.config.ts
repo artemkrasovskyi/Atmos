@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 // Fixture mode serves the dedicated test build (`vite build --mode e2e`, which alone contains the
-// history and Air Quality fixture control entries) with `vite preview`; every /api call is intercepted by the tests.
+// feature fixture control entries) with `vite preview`; every /api call is intercepted by the tests.
 // The standard build is smoke-tested separately and has no fixture controls. Live mode (real
 // NestJS + Mapbox) is a separate run: E2E_LIVE=1 with E2E_BASE_URL pointing at a deployment whose
 // /api reaches the running Backend.
@@ -16,7 +16,13 @@ export default defineConfig({
     ? "live.spec.ts"
     : standard
       ? "standard-build.spec.ts"
-      : ["overview.spec.ts", "analytics.spec.ts", "authentication.spec.ts", "air-quality.spec.ts"],
+      : [
+          "overview.spec.ts",
+          "analytics.spec.ts",
+          "authentication.spec.ts",
+          "air-quality.spec.ts",
+          "climate-analytics.spec.ts",
+        ],
   fullyParallel: false,
   workers: 1,
   retries: 0,

@@ -55,6 +55,31 @@ describe("Overview shell", () => {
     expect((await screen.findAllByRole("button", { name: "Sign in" })).length).toBeGreaterThan(0);
   });
 
+  it("opens Climate Analytics as a guest from expanded and collapsed navigation", async () => {
+    const { router, fetchSpy } = renderApp();
+    await screen.findByRole("heading", { name: "Overview" });
+    const link = screen.getByRole("link", { name: "Climate Analytics" });
+    expect(link.getAttribute("aria-current")).toBeNull();
+    await userEvent.click(link);
+    expect(await screen.findByRole("heading", { name: "Climate Analytics" })).toBeTruthy();
+    expect(router.state.location.pathname).toBe("/climate-analytics");
+    expect(screen.getByRole("link", { name: "Climate Analytics" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "Overview" }).getAttribute("aria-current")).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    await userEvent.click(screen.getByRole("link", { name: "Overview" }));
+    expect(await screen.findByRole("heading", { name: "Overview" })).toBeTruthy();
+    const collapsedLink = screen.getByRole("link", { name: "Climate Analytics" });
+    collapsedLink.focus();
+    expect(document.activeElement).toBe(collapsedLink);
+    await userEvent.keyboard("{Enter}");
+    expect(await screen.findByRole("heading", { name: "Climate Analytics" })).toBeTruthy();
+    expect(router.state.location.pathname).toBe("/climate-analytics");
+    expect(screen.getByRole("link", { name: "Climate Analytics" }).getAttribute("aria-current")).toBe("page");
+    await userEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it("shows an unknown-route state with a working Overview link", async () => {
     const { router } = renderApp("/nope");
     expect(await screen.findByText("Page not found")).toBeTruthy();
