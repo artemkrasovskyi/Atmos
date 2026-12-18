@@ -9,6 +9,7 @@ export const OVERVIEW_PATH = "/";
 export const ANALYTICS_PATH = "/analytics";
 export const AIR_QUALITY_PATH = "/air-quality";
 export const CLIMATE_ANALYTICS_PATH = "/climate-analytics";
+export const SOLAR_ASTRONOMY_PATH = "/solar-and-astronomy";
 
 interface WeatherConfirmation {
   /** The city awaiting real Weather confirmation (a pending candidate, or Kyiv on Overview's first visit). */
@@ -36,7 +37,8 @@ export function WeatherConfirmationProvider({ children }: { children: ReactNode 
     pathname === OVERVIEW_PATH ||
     pathname === ANALYTICS_PATH ||
     pathname === AIR_QUALITY_PATH ||
-    pathname === CLIMATE_ANALYTICS_PATH;
+    pathname === CLIMATE_ANALYTICS_PATH ||
+    pathname === SOLAR_ASTRONOMY_PATH;
   // Only Overview confirms the initial default. Other guest pages can show Kyiv without it.
   const initialDefault = pathname === OVERVIEW_PATH && !active ? DEFAULT_LOCATION : undefined;
   const target = supported ? (pending ?? initialDefault) : undefined;

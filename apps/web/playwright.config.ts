@@ -31,6 +31,7 @@ export default defineConfig({
           "authentication.spec.ts",
           "air-quality.spec.ts",
           "climate-analytics.spec.ts",
+          "solar-and-astronomy.spec.ts",
         ],
   fullyParallel: false,
   workers: 1,

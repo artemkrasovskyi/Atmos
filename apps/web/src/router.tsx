@@ -3,6 +3,7 @@ import { AppShell } from "./components/layout/app-shell";
 import { HistoricalAnalyticsPage } from "./features/history/analytics-page";
 import { AirQualityPage } from "./features/air-quality/air-quality-page";
 import { ClimateAnalyticsPage } from "./features/climate/climate-page";
+import { SolarAstronomyPage } from "./features/solar/solar-page";
 import { NotFoundPage, OverviewPage, RouteError } from "./components/layout/route-states";
 
 const rootRoute = createRootRoute({ component: AppShell });
@@ -27,6 +28,12 @@ const climateAnalyticsRoute = createRoute({
   component: ClimateAnalyticsPage,
 });
 
+const solarAstronomyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/solar-and-astronomy",
+  component: SolarAstronomyPage,
+});
+
 // Catch-all keeps the shell visible for unknown URLs.
 const notFoundRoute = createRoute({ getParentRoute: () => rootRoute, path: "$", component: NotFoundPage });
 
@@ -35,6 +42,7 @@ export const routeTree = rootRoute.addChildren([
   analyticsRoute,
   airQualityRoute,
   climateAnalyticsRoute,
+  solarAstronomyRoute,
   notFoundRoute,
 ]);
 

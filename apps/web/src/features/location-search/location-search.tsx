@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { forwardRef, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Search, X } from "lucide-react";
 import type { Location } from "@atmos/contracts";
 import { useLocationStore } from "../../store/location";
@@ -9,12 +9,23 @@ import { EmptyState, ErrorState, LoadingState } from "../../components/ui/states
 import { useLocationSearch } from "./use-location-search";
 import { optionLabels } from "./location-search-helpers";
 
-export function LocationSearch() {
+export interface LocationSearchHandle {
+  /** Focus the shared search input and open its results list, if needed. */
+  focus: () => void;
+}
+
+export const LocationSearch = forwardRef<LocationSearchHandle>(function LocationSearch(_props, ref) {
   const [input, setInput] = useState("");
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(-1);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  useImperativeHandle(ref, () => ({
+    focus: () => {
+      inputRef.current?.focus();
+      setOpen(true);
+    },
+  }), []);
   const uid = useId();
   const listId = `${uid}-list`;
   const selectCandidate = useLocationStore((s) => s.selectCandidate);
@@ -174,4 +185,4 @@ export function LocationSearch() {
       )}
     </div>
   );
-}
+});

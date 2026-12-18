@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   RouterProvider,
@@ -76,6 +76,32 @@ describe("Overview shell", () => {
     expect(await screen.findByRole("heading", { name: "Climate Analytics" })).toBeTruthy();
     expect(router.state.location.pathname).toBe("/climate-analytics");
     expect(screen.getByRole("link", { name: "Climate Analytics" }).getAttribute("aria-current")).toBe("page");
+    await userEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("opens Solar & Astronomy as a guest from expanded and collapsed navigation", async () => {
+    const { router, fetchSpy } = renderApp();
+    await screen.findByRole("heading", { name: "Overview" });
+    const link = screen.getByRole("link", { name: "Solar & Astronomy" });
+    expect(link.getAttribute("aria-current")).toBeNull();
+    await userEvent.click(link);
+    expect(await screen.findByRole("heading", { name: "Solar & Astronomy" })).toBeTruthy();
+    expect(router.state.location.pathname).toBe("/solar-and-astronomy");
+    expect(screen.getByRole("link", { name: "Solar & Astronomy" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "Overview" }).getAttribute("aria-current")).toBeNull();
+    await waitFor(() => expect(screen.getByTestId("saa-results")).toBeTruthy());
+
+    await userEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    await userEvent.click(screen.getByRole("link", { name: "Overview" }));
+    expect(await screen.findByRole("heading", { name: "Overview" })).toBeTruthy();
+    const collapsedLink = screen.getByRole("link", { name: "Solar & Astronomy" });
+    collapsedLink.focus();
+    expect(document.activeElement).toBe(collapsedLink);
+    await userEvent.keyboard("{Enter}");
+    expect(await screen.findByRole("heading", { name: "Solar & Astronomy" })).toBeTruthy();
+    expect(router.state.location.pathname).toBe("/solar-and-astronomy");
+    expect(screen.getByRole("link", { name: "Solar & Astronomy" }).getAttribute("aria-current")).toBe("page");
     await userEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
     expect(fetchSpy).not.toHaveBeenCalled();
   });

@@ -1,5 +1,5 @@
 import { Link, Outlet } from "@tanstack/react-router";
-import { ChartLine, LayoutGrid, Leaf, PanelLeftClose, PanelLeftOpen, Thermometer, Wind } from "lucide-react";
+import { ChartLine, LayoutGrid, Leaf, PanelLeftClose, PanelLeftOpen, Sun, Thermometer, Wind } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { useSidebarStore } from "../../store/sidebar";
 import { IconButton } from "../ui/icon-button";
@@ -11,12 +11,13 @@ import { WeatherConfirmationProvider } from "../../features/weather/weather-conf
 
 // Mobile keeps the compact flow; desktop follows the pinned Light Map Focus references (SFA-TDEC-001).
 const itemClass =
-  "flex h-10 items-center gap-2 rounded-control px-2 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-fg " +
+  "flex h-9 items-center gap-1 rounded-control px-1.5 text-[11px] text-muted transition-colors hover:bg-surface-2 hover:text-fg " +
+  "sm:h-10 sm:gap-2 sm:px-2 sm:text-sm " +
   "md:h-[42px] md:gap-3 md:rounded-[10px] md:px-[14px] md:font-medium md:text-sidebar-muted md:hover:bg-sidebar-active/60 md:hover:text-sidebar-foreground " +
   "md:[&[aria-current=page]]:bg-sidebar-active md:[&[aria-current=page]]:text-sidebar-active-foreground md:[&[aria-current=page]]:hover:bg-sidebar-active";
 // Collapsed (80px rail): 48 × 42 rows centered on the x=40 axis.
 const collapsedItem = "md:h-[42px] md:w-12 md:justify-center md:gap-0 md:px-0";
-const iconClass = "size-5 shrink-0 md:text-sidebar-icon";
+const iconClass = "size-4 shrink-0 sm:size-5 md:text-sidebar-icon";
 
 function Sidebar() {
   const collapsed = useSidebarStore((s) => s.collapsed);
@@ -64,7 +65,7 @@ function Sidebar() {
       </div>
       <ul
         className={cn(
-          "m-0 flex min-w-0 list-none flex-1 flex-wrap items-center justify-end gap-1 p-0 md:flex-none md:flex-col md:flex-nowrap md:justify-start md:gap-2",
+          "m-0 flex w-full min-w-0 list-none basis-full flex-wrap items-center justify-end gap-1 p-0 md:w-auto md:basis-auto md:flex-none md:flex-col md:flex-nowrap md:justify-start md:gap-2",
           collapsed ? "md:items-center" : "md:items-stretch",
         )}
       >
@@ -97,6 +98,14 @@ function Sidebar() {
             <Link to="/climate-analytics" className={cn(itemClass, collapsed && collapsedItem)}>
               <Thermometer aria-hidden className={iconClass} />
               <span className={label}>Climate Analytics</span>
+            </Link>
+          </Tooltip>
+        </li>
+        <li>
+          <Tooltip label="Solar & Astronomy">
+            <Link to="/solar-and-astronomy" className={cn(itemClass, collapsed && collapsedItem)}>
+              <Sun aria-hidden className={iconClass} />
+              <span className={label}>Solar &amp; Astronomy</span>
             </Link>
           </Tooltip>
         </li>

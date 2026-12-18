@@ -13,6 +13,7 @@ test("standard build opens both routes with deterministic synthetic history and 
   let controlCalls = 0;
   let aqControlCalls = 0;
   let climateControlCalls = 0;
+  let solarControlCalls = 0;
   await page.exposeFunction("__atmosHistoryFixture", () => {
     controlCalls += 1;
     return { outcome: "error" };
@@ -23,6 +24,10 @@ test("standard build opens both routes with deterministic synthetic history and 
   });
   await page.exposeFunction("__atmosClimateFixture", () => {
     climateControlCalls += 1;
+    return { outcome: "error" };
+  });
+  await page.exposeFunction("__atmosSolarFixture", () => {
+    solarControlCalls += 1;
     return { outcome: "error" };
   });
   const seen: string[] = [];
@@ -71,6 +76,17 @@ test("standard build opens both routes with deterministic synthetic history and 
   await expect(page.getByTestId("caf-results")).toBeVisible();
   expect(await page.getByTestId("caf-season-winter-value").textContent()).toBe(firstClimate);
   expect(climateControlCalls).toBe(0);
+  await page.getByRole("link", { name: "Solar & Astronomy" }).click();
+  await expect(page.getByRole("heading", { name: "Solar & Astronomy" })).toBeVisible();
+  await expect(page.getByTestId("saa-results")).toBeVisible();
+  await expect(page.getByTestId("saa-synthetic-label")).toContainText("Illustrative synthetic data");
+  await expect(page.getByTestId("saa-error")).toHaveCount(0);
+  expect(solarControlCalls).toBe(0);
+  const firstSolar = await page.getByTestId("saa-summary-daylight").textContent();
+  await page.goto("/solar-and-astronomy");
+  await expect(page.getByTestId("saa-results")).toBeVisible();
+  expect(await page.getByTestId("saa-summary-daylight").textContent()).toBe(firstSolar);
+  expect(solarControlCalls).toBe(0);
   expect(seen.filter((p) => !/\/weather\/(weather|city|cities)$/.test(p))).toEqual([]);
   // No fixture control UI or storage.
   await expect(page.getByText(/fixture/i)).toHaveCount(0);
@@ -311,6 +327,7 @@ test.describe("standard build: simulated authentication without any flag", () =>
       expect(src).not.toContain("VITE_AUTH_MOCK_ENABLED");
       expect(src).not.toContain("__atmosAirQualityFixture");
       expect(src).not.toContain("__atmosClimateFixture");
+      expect(src).not.toContain("__atmosSolarFixture");
     }
     expect(files.some((f) => /fixture-driver/.test(f))).toBe(false);
   });

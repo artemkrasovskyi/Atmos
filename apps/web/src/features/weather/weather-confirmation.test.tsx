@@ -9,6 +9,8 @@ import { getApiClient } from "../../api/client";
 import { DEFAULT_LOCATION, useLocationStore } from "../../store/location";
 import { useHistoryShownStore } from "../../store/history-shown";
 import { useAirQualityShownStore } from "../../store/air-quality-shown";
+import { useSolarDateStore } from "../../store/solar-date";
+import { useSolarShownStore } from "../../store/solar-shown";
 import { installWeatherAdapter, mkLocation, mkWeather, type WeatherCall } from "../../test-utils/weather";
 
 let calls: WeatherCall[];
@@ -21,6 +23,8 @@ beforeEach(() => {
   useLocationStore.setState({ activeLocation: undefined, pendingCandidate: undefined, generation: 0 });
   useHistoryShownStore.setState({ data: undefined, any: undefined });
   useAirQualityShownStore.setState({ data: undefined, any: undefined });
+  useSolarDateStore.setState({ selectedDate: undefined });
+  useSolarShownStore.setState({ data: undefined, any: undefined });
 });
 
 const mountAt = (path: string) => {
@@ -278,5 +282,71 @@ describe("Weather confirmation from Air Quality (AQF-TDEC-001, AQF-AC-003–006)
     await waitFor(() => expect(stored()).toBe(3));
     expect(useLocationStore.getState().activeLocation?.id).toBe(3);
     expect(useLocationStore.getState().pendingCandidate).toBeUndefined();
+  });
+});
+
+describe("Weather confirmation from Solar & Astronomy (SAA-AC-001, 003–005, 022)", () => {
+  const atSolar = async (path = "/solar-and-astronomy") => {
+    const router = mountAt(path);
+    expect(await screen.findByRole("heading", { name: "Solar & Astronomy" })).toBeTruthy();
+    await waitFor(() => expect(screen.getByTestId("saa-results")).toBeTruthy());
+    return router;
+  };
+
+  it("opens default Kyiv directly without a Weather request or persistence", async () => {
+    await atSolar();
+    expect(calls).toHaveLength(0);
+    expect(useLocationStore.getState().activeLocation).toBeUndefined();
+    expect(stored()).toBeNull();
+    expect(screen.getByTestId("saa-results").getAttribute("data-city-id")).toBe("703448");
+  });
+
+  it("confirms and persists a candidate selected on Solar, including via a trailing slash route", async () => {
+    saved(A);
+    await atSolar("/solar-and-astronomy/");
+    expect(calls).toHaveLength(0);
+    expect(screen.getByTestId("saa-results").getAttribute("data-city-id")).toBe("1");
+    await select(B);
+    await waitFor(() => expect(ids()).toEqual([2]));
+    expect(useLocationStore.getState().activeLocation?.id).toBe(1);
+    expect(stored()).toBe(1);
+    await resolve(2, B);
+    await waitFor(() => expect(stored()).toBe(2));
+    await waitFor(() => expect(screen.getByTestId("saa-results").getAttribute("data-city-id")).toBe("2"));
+    expect(useLocationStore.getState().activeLocation?.id).toBe(2);
+    expect(useLocationStore.getState().pendingCandidate).toBeUndefined();
+  });
+
+  it("keeps A active/saved on Weather failure and commits B through Retry Weather", async () => {
+    saved(A);
+    await atSolar();
+    await select(B);
+    await waitFor(() => expect(ids()).toEqual([2]));
+    await act(async () => calls[0].fail(503));
+    expect(await screen.findByRole("button", { name: "Retry Weather" })).toBeTruthy();
+    expect(screen.getByTestId("saa-results").getAttribute("data-city-id")).toBe("1");
+    expect(screen.getByTestId("saa-weather-notice").textContent).toContain("Bravo");
+    expect(useLocationStore.getState().activeLocation?.id).toBe(1);
+    expect(stored()).toBe(1);
+    await userEvent.click(screen.getByRole("button", { name: "Retry Weather" }));
+    await waitFor(() => expect(ids()).toEqual([2, 2]));
+    await resolve(2, B);
+    await waitFor(() => expect(stored()).toBe(2));
+    await waitFor(() => expect(screen.getByTestId("saa-results").getAttribute("data-city-id")).toBe("2"));
+  });
+
+  it("keeps one in-flight confirmation across Solar and Overview navigation", async () => {
+    saved(A);
+    const router = await atSolar();
+    await select(B);
+    await waitFor(() => expect(ids()).toEqual([2]));
+    await act(async () => void router.navigate({ to: "/" }));
+    expect(await screen.findByRole("heading", { name: "Overview" })).toBeTruthy();
+    await act(async () => void router.navigate({ to: "/solar-and-astronomy" }));
+    await waitFor(() => expect(screen.getByTestId("saa-results")).toBeTruthy());
+    expect(ids().filter((id) => id === 2)).toHaveLength(1);
+    await resolve(2, B);
+    await waitFor(() => expect(stored()).toBe(2));
+    await waitFor(() => expect(screen.getByTestId("saa-results").getAttribute("data-city-id")).toBe("2"));
   });
 });
