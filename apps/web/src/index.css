@@ -39,6 +39,21 @@
     font-family: var(--font-sans);
     overflow-x: hidden;
   }
+  /* Activation surfaces get a pointer; disabled actions a not-allowed cue. Text fields,
+     passive cards and chart/map surfaces keep their native cursors. */
+  button:not(:disabled):not([aria-disabled="true"]),
+  a[href],
+  summary,
+  [role="button"]:not([aria-disabled="true"]),
+  [role="option"],
+  [role="menuitem"],
+  [role="link"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;

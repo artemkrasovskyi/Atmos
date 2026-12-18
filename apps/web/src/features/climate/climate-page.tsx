@@ -30,7 +30,7 @@ function FilterCard({
   children: React.ReactNode;
 }) {
   return (
-    <Panel className="flex min-w-0 items-start gap-3 p-3">
+    <Panel className="flex min-w-0 items-center gap-3 p-3">
       <span className="grid size-10 shrink-0 place-items-center rounded-control bg-surface-2 text-accent">
         {icon}
       </span>
@@ -104,14 +104,12 @@ export function ClimateAnalyticsPage() {
                 </button>
               ))}
             </div>
-            <p className="mt-1 text-xs text-muted">{presetInfo(v.preset).label} · completed years only</p>
           </FilterCard>
 
           <FilterCard icon={<CalendarRange aria-hidden className="size-5" />} label="Baseline">
             <p className="text-sm font-medium" data-testid="caf-baseline">
               {BASELINE_LABEL}
             </p>
-            <p className="text-xs text-muted">Fixed reference period</p>
           </FilterCard>
         </div>
         <SeasonConvention />

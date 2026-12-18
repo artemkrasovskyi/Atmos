@@ -221,7 +221,6 @@ test.describe("route, shell, layout and period (CAF-AC-001, 002, 005, 017)", () 
     await expect(page.getByTestId("caf-city-status")).toHaveText("Default location · Weather not confirmed");
     await expect(page.getByTestId("caf-analysis-period")).toHaveText("2016–2025");
     await expect(page.getByTestId("caf-baseline")).toHaveText("1991–2020");
-    await expect(page.getByText("Fixed reference period")).toBeVisible();
     await expect(periodButton(page, "Last 10 years")).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByRole("group", { name: "Period" }).getByRole("button")).toHaveCount(3);
     await expect(page.getByRole("button", { name: /apply/i })).toHaveCount(0);

@@ -4,8 +4,8 @@ import { LocationSearch, type LocationSearchHandle } from "../../features/locati
 
 /**
  * Shared workspace header. All searchable routes use the same title/search anchor:
- * the search field keeps the same viewport-relative position and size across routes and
- * both desktop sidebar states, with a wider trailing inset at the desktop reference width.
+ * the search field keeps the same size across routes and both desktop sidebar states and
+ * ends on the workspace's trailing edge, flush with the panels below it.
  */
 export function PageHeader({
   title,
@@ -21,7 +21,7 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <header className={cn("relative z-20 flex min-w-0 flex-col gap-2 xl:pr-[50px] xl:pt-2", className)}>
+    <header className={cn("relative z-20 flex min-w-0 flex-col gap-2 xl:pt-2", className)}>
       <div className="flex min-w-0 flex-wrap items-start gap-x-4 gap-y-2">
         <div className="w-full min-w-0 sm:w-auto sm:flex-1">
           <h1 className="text-xl font-semibold">{title}</h1>

@@ -127,7 +127,7 @@ export function Heatmap({ model }: { model: ClimateViewModel }) {
                         onMouseEnter={() => setInspected({ year: cell.year, month: cell.month })}
                         onFocus={() => setInspected({ year: cell.year, month: cell.month })}
                         className={cn(
-                          "block h-5 w-full min-w-6 rounded-[3px] border text-[10px] leading-none transition-shadow",
+                          "block h-5 w-full min-w-6 cursor-default rounded-[3px] border text-[10px] leading-none transition-shadow",
                           cell.anomaly === null ? "border-border text-muted" : "border-transparent",
                           selected
                             ? "ring-2 ring-accent ring-offset-1 ring-offset-surface"

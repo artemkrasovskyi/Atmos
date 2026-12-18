@@ -62,6 +62,8 @@ const routes = [
 ] as const;
 
 const layouts = [
+  { name: "1695 expanded", width: 1695, height: 858, collapsed: false },
+  { name: "1695 collapsed", width: 1695, height: 858, collapsed: true },
   { name: "1440 expanded", width: 1440, height: 1000, collapsed: false },
   { name: "1440 collapsed", width: 1440, height: 1000, collapsed: true },
   { name: "1024 expanded", width: 1024, height: 900, collapsed: false },
@@ -108,9 +110,9 @@ test.describe("shared search geometry and responsive fit (FFE-SHELL-011, FFE-SHE
   test("all five routes share the desktop search anchor and fit at narrower widths without overflow", async ({
     browser,
   }) => {
-    const measured = new Map<string, Map<string, { box: Box; innerWidth: number }>>();
+    const measured = new Map<string, Map<string, { box: Box; innerWidth: number; panelRight: number }>>();
     for (const layout of layouts) {
-      const perRoute = new Map<string, { box: Box; innerWidth: number }>();
+      const perRoute = new Map<string, { box: Box; innerWidth: number; panelRight: number }>();
       for (const route of routes) {
         const { context, page, errors } = await openRoute(browser, layout, route);
         const search = page.getByRole("combobox", { name: "Search city" });
@@ -132,9 +134,20 @@ test.describe("shared search geometry and responsive fit (FFE-SHELL-011, FFE-SHE
         expect(inputBox.width, `${layout.name} ${route.id} usable width`).toBeGreaterThanOrEqual(280);
         expect(metrics.text, `${layout.name} ${route.id} demo copy`).not.toMatch(/\b(demo|synthetic|illustrative)\b/i);
         expect(errors, `${layout.name} ${route.id} page errors`).toEqual([]);
+        // Trailing border of the widest visible workspace panel, excluding the search popup.
+        const panelRight = await page.evaluate(() => {
+          let max = 0;
+          for (const el of document.querySelectorAll("main .rounded-panel")) {
+            if (el.closest("header")) continue;
+            const r = el.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) max = Math.max(max, r.right);
+          }
+          return max;
+        });
         perRoute.set(route.id, {
           box: inputBox,
           innerWidth: metrics.innerWidth,
+          panelRight,
         });
         await context.close();
       }
@@ -158,20 +171,19 @@ test.describe("shared search geometry and responsive fit (FFE-SHELL-011, FFE-SHE
 
     const routeIds = routes.map((route) => route.id);
     expectSame(["1440 expanded", "1440 collapsed"], routeIds, "desktop search anchor");
+    expectSame(["1695 expanded", "1695 collapsed"], routeIds, "wide desktop search anchor");
     expectSame(["1024 expanded", "1024 collapsed"], routeIds, "1024 search anchor");
     expectSame(["820 expanded"], routeIds, "820 search anchor");
 
-    for (const layoutLabel of ["1440 expanded", "1440 collapsed"]) {
+    // FFE-SHELL-AC-011A: the search's trailing border aligns with the workspace panels' edge.
+    for (const layoutLabel of ["1440 expanded", "1440 collapsed", "1695 expanded", "1695 collapsed"]) {
       for (const routeId of routeIds) {
-        const box = measured.get(layoutLabel)!.get(routeId)!.box;
-        // Raster-derived target at the 1440 reference width: x 1006, y 24, w 368, h 40–42,
-        // with the documented ±7 CSS px sampling/scaling tolerance.
-        expect(Math.abs(box.x - 1006), `${layoutLabel} ${routeId} reference x`).toBeLessThanOrEqual(7);
-        expect(Math.abs(box.y - 24), `${layoutLabel} ${routeId} reference y`).toBeLessThanOrEqual(7);
-        expect(Math.abs(box.width - 368), `${layoutLabel} ${routeId} reference width`).toBeLessThanOrEqual(7);
-        expect(box.height, `${layoutLabel} ${routeId} reference height`).toBeGreaterThanOrEqual(33);
-        expect(box.height, `${layoutLabel} ${routeId} reference height`).toBeLessThanOrEqual(49);
-        expect(Math.abs(1440 - rightOf(box) - 66), `${layoutLabel} ${routeId} trailing inset`).toBeLessThanOrEqual(7);
+        const { box, panelRight } = measured.get(layoutLabel)!.get(routeId)!;
+        expect(Math.abs(rightOf(box) - panelRight), `${layoutLabel} ${routeId} search/panel edge`).toBeLessThanOrEqual(1);
+        expect(Math.abs(box.y - 24), `${layoutLabel} ${routeId} y`).toBeLessThanOrEqual(7);
+        expect(Math.abs(box.width - 368), `${layoutLabel} ${routeId} width`).toBeLessThanOrEqual(7);
+        expect(box.height, `${layoutLabel} ${routeId} height`).toBeGreaterThanOrEqual(33);
+        expect(box.height, `${layoutLabel} ${routeId} height`).toBeLessThanOrEqual(49);
       }
     }
     for (const layoutLabel of ["1024 expanded", "1024 collapsed"]) {
@@ -442,5 +454,28 @@ test.describe("reference desktop route spacing (FFE-SHELL-AC-011A, D-03)", () =>
       await expectNoPageOverflow(page, `${config.label} overview`);
       await context.close();
     }
+  });
+});
+
+test.describe("pointer cursor on actions (FFE-SHELL-012, FFE-SHELL-AC-012A/B)", () => {
+  const cursorOf = (locator: Locator) => locator.evaluate((el) => getComputedStyle(el).cursor);
+
+  test("Solar actions show a pointer; text entry and passive surfaces keep their own cues", async ({ browser }) => {
+    const { context, page } = await openRoute(browser, layouts[0], routes[4]);
+    const card = page.getByTestId("saa-forecast-card").nth(1);
+    expect(await cursorOf(card), "forecast card").toBe("pointer");
+    expect(await cursorOf(card.locator("span").first()), "forecast card label").toBe("pointer");
+    expect(await cursorOf(page.getByTestId("saa-date-control")), "date control").toBe("pointer");
+    expect(await cursorOf(page.getByRole("link", { name: /climate/i }).first()), "rail link").toBe("pointer");
+    expect(await cursorOf(page.getByRole("combobox", { name: "Search city" })), "search input").toBe("text");
+    await context.close();
+  });
+
+  test("Climate period presets are pointers while heatmap cells stay passive", async ({ browser }) => {
+    const { context, page } = await openRoute(browser, layouts[0], routes[3]);
+    const preset = page.getByRole("group", { name: "Period" }).getByRole("button").first();
+    expect(await cursorOf(preset), "period preset").toBe("pointer");
+    expect(await cursorOf(page.getByTestId("caf-heatmap-cell").first()), "heatmap cell").toBe("default");
+    await context.close();
   });
 });
