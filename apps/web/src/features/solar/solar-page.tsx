@@ -21,6 +21,26 @@ const ALERT_CLASS =
   "flex min-w-0 items-center gap-2 rounded-panel border border-border bg-surface p-2 text-xs leading-4 lg:flex-1";
 const COMPACT_BUTTON = "h-7 shrink-0 px-2.5 text-xs";
 
+// Both status words are stacked in the same grid cell so the box's intrinsic width is always the
+// browser-measured max of "Loading"/"Showing" in the current font (fractional px included), never a
+// guessed value. The inactive words are `invisible` (kept in the a11y tree is unnecessary; they are
+// also `aria-hidden`) so only `active` is read or visible, while both still contribute to sizing.
+function StatusVerb({ active }: { active: "Loading" | "Showing" }) {
+  return (
+    <span className="inline-grid align-baseline">
+      <span aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-nowrap">
+        Loading
+      </span>
+      <span aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-nowrap">
+        Showing
+      </span>
+      <span data-testid="saa-status-verb" className="col-start-1 row-start-1 whitespace-nowrap">
+        {active}
+      </span>
+    </span>
+  );
+}
+
 function SolarSkeleton({ zone, dateLabel }: { zone: string; dateLabel: string }) {
   return (
     <div
@@ -141,10 +161,7 @@ export function SolarAstronomyPage() {
             {shown ? (
               <>
                 {" · "}
-                {/* Reserved width: "Loading" and "Showing" must not change the line breaks of the context. */}
-                <span data-testid="saa-status-verb" className="inline-block min-w-[4em] whitespace-nowrap">
-                  Showing
-                </span>
+                <StatusVerb active="Showing" />
                 {` ${baseLabel(shown.dataset.location)} · ${displayDateLabel} · ${
                   shown.dataset.location.timeZone
                 }${!v.isCurrent ? " · previous result" : ""}`}
@@ -154,9 +171,7 @@ export function SolarAstronomyPage() {
             ) : (
               <>
                 {" · "}
-                <span data-testid="saa-status-verb" className="inline-block min-w-[4em] whitespace-nowrap">
-                  Loading
-                </span>
+                <StatusVerb active="Loading" />
                 {` ${baseLabel(v.displayed)} · ${loadingDateLabel} · ${v.displayed.timeZone}`}
               </>
             )}

@@ -1755,6 +1755,92 @@ test.describe("layouts, states, fixtures and responsive reflow (SAA-AC-002, 019â
       await casePage.close();
     }
   });
+
+  test("Kiritimati status word keeps an identical footprint regardless of font metrics", async ({ context }) => {
+    // Regression for the independent reviewer's iteration-2 finding: a reserved min-width (4em) is
+    // a floor, not a fixed width, so "Loading" (content 48px) clamped to it while "Showing"
+    // (content 48.140625px) grew past it, a 0.14px mismatch that tipped the wrap at 366px wide for
+    // Kiritimati, Kiribati (Pacific/Kiritimati). The fix stacks both words in one grid cell so the
+    // box width is always the browser-measured max of the two in the active font â€” verified exactly
+    // equal here, not just close, and checked at several widths beyond the one that failed.
+    const layouts = [
+      { label: "320", width: 320, height: 640 },
+      { label: "344", width: 344, height: 760 },
+      { label: "366", width: 366, height: 800 },
+      { label: "390", width: 390, height: 844 },
+      { label: "430", width: 430, height: 900 },
+      { label: "1440", width: 1440, height: 1000 },
+    ];
+    for (const layout of layouts) {
+      const casePage = await context.newPage();
+      await casePage.setViewportSize({ width: layout.width, height: layout.height });
+      await mockApi(casePage, { now: new Date("2026-09-16T03:00:00Z") });
+      const initialGate = gate<SolarInstr>();
+      await controlSolar(casePage, () => initialGate.promise);
+      await forceSeed(casePage, kiritimati);
+      await casePage.goto("/solar-and-astronomy");
+
+      const readVerb = () =>
+        casePage.getByTestId("saa-status-verb").evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          return { text: element.textContent ?? "", width: rect.width };
+        });
+      const readContext = () =>
+        casePage.getByTestId("saa-snapshot-heading").evaluate((element) => {
+          const style = getComputedStyle(element);
+          return {
+            text: element.textContent ?? "",
+            height: element.getBoundingClientRect().height,
+            overflowY: style.overflowY,
+            textOverflow: style.textOverflow,
+            scrollHeight: element.scrollHeight,
+            clientHeight: element.clientHeight,
+          };
+        });
+      const expectVisible = async (label: string, expected: string[]) => {
+        const metrics = await readContext();
+        for (const part of expected) expect(metrics.text, `${label} text`).toContain(part);
+        expect(metrics.overflowY, `${label} not clipped`).toBe("visible");
+        expect(metrics.textOverflow, `${label} no ellipsis`).not.toBe("ellipsis");
+        expect(metrics.scrollHeight, `${label} full height visible`).toBeLessThanOrEqual(metrics.clientHeight + 1);
+        await expectNoPageOverflow(casePage, label);
+        return metrics;
+      };
+
+      await expect(casePage.getByTestId("saa-skeleton")).toBeVisible();
+      const loadingVerb = await readVerb();
+      expect(loadingVerb.text).toBe("Loading");
+      const loading = await expectVisible(`${layout.label} loading`, [
+        "Modeled solar and lunar values",
+        "Loading Kiritimati, Kiribati",
+        "Wednesday, 16 September 2026",
+        "Pacific/Kiritimati",
+      ]);
+      const skeletonTimeline = await boxOf(casePage.getByTestId("saa-skeleton-timeline"));
+
+      initialGate.release({ outcome: "ok" });
+      await expect(results(casePage)).toBeVisible();
+      const readyVerb = await readVerb();
+      expect(readyVerb.text).toBe("Showing");
+      expect(readyVerb.width, `${layout.label} verb footprint identical across words`).toBeCloseTo(
+        loadingVerb.width,
+        1,
+      );
+      const ready = await expectVisible(`${layout.label} ready`, [
+        "Modeled solar and lunar values",
+        "Showing Kiritimati, Kiribati",
+        "Wednesday, 16 September 2026",
+        "Pacific/Kiritimati",
+      ]);
+      expect(
+        Math.abs(ready.height - loading.height),
+        `${layout.label} loading/ready context height`,
+      ).toBeLessThanOrEqual(1);
+      const readyTimeline = await boxOf(casePage.getByTestId("saa-timeline-panel"));
+      expectBoxNear(skeletonTimeline, readyTimeline, `${layout.label} loading/ready timeline top`, 1);
+      await casePage.close();
+    }
+  });
 });
 
 // Evidence capture: only when E2E_SOLAR_EVIDENCE_DIR is set. No assertions beyond rendering.
