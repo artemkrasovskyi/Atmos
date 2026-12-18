@@ -5,6 +5,13 @@
 - **Tasks:** 1.1–3.4 implemented and verified by the implementer; independent review remains outstanding.
 - **Status:** implementation checks PASS; native Figma verification unavailable (CAF-DEC-005); no archive, push, PR or merge performed.
 
+## Fix iteration 1 (independent review `atmos-30`: 16/17 pass, CAF-AC-013 incomplete)
+
+- **Previous commit:** `40dac2b3f57f739f1baaf00a13969c2b8702d623`
+- **CAF-AC-013 geometry fix:** `climate-skeleton.tsx` now mirrors the ready card grid, convention block, selected-period heatmap table (5/10/20 rows, caption/border-spacing), inspection/legend wrapping and the three chart panels/legends. Playwright test "loading skeleton matches ready geometry at 1440 and 390 across supported periods and widths" asserts skeleton vs ready card/panel rectangles within 1 px at 1440 expanded/collapsed and 390 for all three presets, plus 1024/820/320 adjacent widths for the default period; it also asserts the lower-row (1440) and precipitation-panel (390) shifts are ≤1 px. Recovery, retention, state and race journeys remain passing.
+- **Tokenless Mapbox fixture recenter:** fixture-mode `playwright.config.ts` now supplies fixture-only public placeholder `pk.fixture-placeholder` to `vite build --mode e2e` when `VITE_MAPBOX_ACCESS_TOKEN` is unset/blank. Tokenless `pnpm --filter @atmos/web e2e` now passes all Overview/Analytics/Climate marker and recenter assertions; production and standard-build behavior are unchanged and no secret is committed.
+- **This iteration commit:** exact SHA reported in the completion handoff / `git log`; evidence screenshots regenerated.
+
 ## Acceptance criteria coverage (implementer evidence, not independent review)
 
 | AC | Status | Evidence |
@@ -21,7 +28,7 @@
 | CAF-AC-010 | PASS | `climate-model.test.ts` absolute vs delta conversion, precipitation in, display-only rounding, negative-zero normalization, unit-invariant heatmap colors; `climate-view.test.tsx` controlled °F/in rendering of cards/heatmap/legend/tables and retained snapshot with no new query. |
 | CAF-AC-011 | PASS | `climate-model.test.ts` deterministic shared year-month history, overlapping-year identity, distinct same-name city IDs, non-negative precipitation, replaceable source seam; import isolation check; no storage/API/provider call; Playwright reload repeatability and no `calls.other`. |
 | CAF-AC-012 | PASS | `climate-model.test.ts` query options disable retry/focus/reconnect/mount refetch/polling; Playwright "idle, focus, reconnect and cached return load nothing"; explicit retry journeys. |
-| CAF-AC-013 | PASS | `climate-view.test.tsx` states and retry; Playwright initial skeleton, deferred replacement pending/retained labels, failure then same-key scoped retry, initial error retry; captures loading/pending/error. |
+| CAF-AC-013 | PASS | `climate-view.test.tsx` states and retry; Playwright initial skeleton, deferred replacement pending/retained labels, failure then same-key scoped retry, initial error retry; new focused Chromium geometry assertions compare skeleton vs ready cards/panels within 1 px at 1440 (expanded/collapsed) and 390 for 5/10/20-year periods plus 1024/820/320 adjacent coverage, including lower-row and precipitation-panel positions; captures loading/pending/error. |
 | CAF-AC-014 | PASS | `climate-model.test.ts` partial/empty classification/counts; `climate-view.test.tsx` partial unavailable cells/coverage; Playwright partial A/B (reduced baseline, missing DJF, independent precipitation, fully unavailable calendar month, observed zero) and empty replacing retained content, persisting across reload and not showing baseline-only charts. |
 | CAF-AC-015 | PASS | `climate-view.test.tsx` controlled both completion orders, superseded outcomes, route exit/return; Playwright period race late success/failure, obsolete Weather success/failure across routes, obsolete climate success/failure across routes. |
 | CAF-AC-016 | PASS (raster-limited) | This change's `evidence/README.md`, captures (12 PNGs), commands/results below, fixtures vs live integrations distinguished, reference source/viewport/findings/limits documented; native-frame verification explicitly unavailable. |
@@ -38,17 +45,18 @@ Run on the implementation content; final commit SHA is reported in the handoff.
 | `pnpm --filter @atmos/web typecheck` | PASS — `tsc -p tsconfig.json --noEmit` clean |
 | `pnpm --filter @atmos/web test` | PASS — 27 files, 329 tests (includes 21 `climate-model` tests and 19 `climate-view` tests) |
 | `pnpm --filter @atmos/web build` | PASS — production Vite build completed; only the pre-existing chunk-size advisory (>500 kB) |
-| `VITE_MAPBOX_ACCESS_TOKEN=pk.evidence-placeholder pnpm --filter @atmos/web e2e` | PASS — 121 passed, 13 opt-in captures skipped, 0 failed; includes existing Overview, Historical Analytics, Air Quality, authentication journeys and 23 Climate Analytics journeys |
+| `pnpm --filter @atmos/web e2e` (tokenless; fixture runner supplies fixture-only `pk.fixture-placeholder`) | PASS — 122 passed, 13 opt-in captures skipped, 0 failed; includes existing Overview, Historical Analytics, Air Quality, authentication journeys and 24 Climate Analytics journeys, including recenter/marker checks |
 | `E2E_STANDARD=1 pnpm --filter @atmos/web e2e` | PASS — 8/8 standard-build smoke tests; Climate Analytics opens with deterministic synthetic values, `__atmosClimateFixture` never called and absent from emitted production JS |
-| `VITE_MAPBOX_ACCESS_TOKEN=pk.evidence-placeholder E2E_CLIMATE_EVIDENCE_DIR=<evidence> pnpm --filter @atmos/web exec playwright test climate-analytics.spec.ts --reporter=line` | PASS — 25 passed (23 journeys + 2 capture tests), 12 PNGs captured |
+| `E2E_CLIMATE_EVIDENCE_DIR=<evidence> pnpm --filter @atmos/web exec playwright test climate-analytics.spec.ts --reporter=line` (tokenless fixture runner) | PASS — 26 passed (24 journeys + 2 capture tests), 12 PNGs captured |
 | `openspec validate climate-analytics-frontend --strict` | PASS — `Change 'climate-analytics-frontend' is valid` |
 
 `apps/web/e2e/results.json` is a generated runner artifact and was not included in the final commit.
 
 ## Verification notes and gaps
 
-- **Environment prerequisite:** this worktree has no gitignored `apps/web/.env`; fixture E2E Mapbox marker assertions require a public `pk.` token at build time. The documented fixture placeholder was supplied only via environment; no token is recorded or committed. Bare runs without a token show the existing "Map unavailable" state and cannot pass the four marker assertions (three pre-existing plus the new Climate shared-selection recenter assertion).
+- **Fixture Mapbox setup:** the tokenless fixture run uses the public placeholder `pk.fixture-placeholder` supplied by `playwright.config.ts` to the fixture build only when `VITE_MAPBOX_ACCESS_TOKEN` is unset/blank; the Mapbox style is mocked locally. Production/standard/live configuration is unchanged, and no secret is committed. Live Mapbox tiles still require a real public `pk.` token.
 - **Design access limitation:** native Figma frame metadata/geometry/tokens were unavailable (Starter-plan limit); visual evidence is a raster comparison against the temporary fallback and cannot establish native-frame verification.
 - **Units limitation:** no app-wide temperature/precipitation preference UI is wired in this base. Canonical °C/mm are used; °F/in behavior is proven in model and controlled view tests. No preference UI/persistence or new query was added.
 - **Backend gap:** Climate data is frontend-local synthetic only. No Climate Analytics endpoint, Open-Meteo request, production aggregation method, caching, shared climate schema or backend task exists or was claimed implemented/verified.
 - **Independent review:** not performed in this session. Do not treat these implementer results as reviewer approval or as authorization to archive/merge.
+- **Iteration verification:** independent re-review of iteration 1 remains with the reviewer; this document records the implementer's retest results.

@@ -9,7 +9,8 @@ import { baseLabel } from "../location-search/location-search-helpers";
 import { weatherErrorText } from "../weather/current-weather-panel";
 import { ClimateCharts } from "./climate-charts";
 import { rangeLabel } from "./format";
-import { SeasonCards } from "./season-cards";
+import { ClimateSkeletons } from "./climate-skeleton";
+import { SeasonCards, SeasonConvention } from "./season-cards";
 import { useClimateView } from "./use-climate-view";
 import {
   BASELINE_LABEL,
@@ -18,30 +19,6 @@ import {
   presetInfo,
   type ClimateDataset,
 } from "./types";
-
-function ClimateSkeletons() {
-  const block = "animate-pulse rounded-panel bg-surface-2";
-  return (
-    <div
-      role="status"
-      aria-label="Loading climate analytics"
-      data-testid="caf-skeleton"
-      className="flex min-w-0 flex-col gap-4"
-    >
-      <span className="sr-only">Loading Climate Analytics…</span>
-      <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className={cn(block, "h-32")} />
-        ))}
-      </div>
-      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
-        {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className={cn(block, "h-80")} />
-        ))}
-      </div>
-    </div>
-  );
-}
 
 function FilterCard({
   icon,
@@ -226,7 +203,9 @@ export function ClimateAnalyticsPage() {
         </p>
       )}
 
-      {!shown && v.error === undefined && <ClimateSkeletons />}
+      {!shown && v.error === undefined && (
+        <ClimateSkeletons preset={v.preset} analysisLabel={analysisYears} />
+      )}
 
       {shown && state === "empty" && (
         <div data-testid="caf-empty">
@@ -271,10 +250,7 @@ export function ClimateAnalyticsPage() {
           >
             <div className="flex min-w-0 flex-col gap-4">
               <SeasonCards model={prepared} />
-              <p className="text-xs text-muted" data-testid="caf-season-convention">
-                Seasons: Winter DJF (December belongs to the following January–February year), Spring MAM, Summer
-                JJA, Autumn SON. Seasons crossing a selected period&apos;s boundary are excluded.
-              </p>
+              <SeasonConvention />
               <ClimateCharts dataset={shown} model={prepared} />
             </div>
           </section>

@@ -14,6 +14,15 @@ const SEASON_ICONS: Record<SeasonId, LucideIcon> = {
 
 const seasonNoun = (id: SeasonId) => (id === "winter" ? "winters" : "seasons");
 
+export function SeasonConvention() {
+  return (
+    <p className="text-xs text-muted" data-testid="caf-season-convention">
+      Seasons: Winter DJF (December belongs to the following January–February year), Spring MAM,
+      Summer JJA, Autumn SON. Seasons crossing a selected period&apos;s boundary are excluded.
+    </p>
+  );
+}
+
 export function SeasonCards({ model }: { model: ClimateViewModel }) {
   const units = useClimateUnits();
   return (

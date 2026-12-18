@@ -9,6 +9,15 @@ const live = process.env.E2E_LIVE === "1";
 // Standard-build smoke: the normal production build must open the routes without fixture controls.
 const standard = process.env.E2E_STANDARD === "1";
 const baseURL = process.env.E2E_BASE_URL ?? (live || standard ? "http://localhost:4173" : "http://localhost:4174");
+// Fixture mode mocks the Mapbox style locally. Supply a public placeholder token to the dedicated
+// e2e build when the environment has none, so tokenless fixture runs exercise the same Overview
+// map-marker/recenter behavior without changing the production or standard-build configuration.
+const fixtureEnv = {
+  ...Object.fromEntries(
+    Object.entries(process.env).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
+  ),
+  VITE_MAPBOX_ACCESS_TOKEN: process.env.VITE_MAPBOX_ACCESS_TOKEN?.trim() || "pk.fixture-placeholder",
+};
 
 export default defineConfig({
   testDir: "./e2e",
@@ -44,5 +53,6 @@ export default defineConfig({
             url: baseURL,
             reuseExistingServer: true,
             timeout: 180_000,
+            env: fixtureEnv,
           },
 });

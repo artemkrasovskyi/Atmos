@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import kyivWeather from "./fixtures/weather-kyiv.json" with { type: "json" };
 import kyivCity from "./fixtures/city-kyiv.json" with { type: "json" };
@@ -154,6 +154,58 @@ const periodButton = (page: Page, name: string) =>
   page.getByRole("group", { name: "Period" }).getByRole("button", { name });
 const results = (page: Page) => page.getByTestId("caf-results");
 const hiddenTable = (page: Page, name: string) => page.getByRole("table", { name, includeHidden: true });
+
+type Box = { x: number; y: number; width: number; height: number };
+const boxOf = async (locator: Locator): Promise<Box> => {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error("Expected an element with a bounding box");
+  return box;
+};
+const expectBoxNear = (actual: Box, expected: Box, label: string, tolerance = 1) => {
+  expect(Math.abs(actual.x - expected.x), `${label} x`).toBeLessThanOrEqual(tolerance);
+  expect(Math.abs(actual.y - expected.y), `${label} y`).toBeLessThanOrEqual(tolerance);
+  expect(Math.abs(actual.width - expected.width), `${label} width`).toBeLessThanOrEqual(tolerance);
+  expect(Math.abs(actual.height - expected.height), `${label} height`).toBeLessThanOrEqual(tolerance);
+};
+const expectNoPageOverflow = async (page: Page, label: string) => {
+  let state: unknown;
+  try {
+    await expect
+      .poll(
+        async () => {
+          state = await page.evaluate(() => {
+            const vw = window.innerWidth;
+            const over = [...document.querySelectorAll("*")]
+              .map((element) => {
+                const rect = element.getBoundingClientRect();
+                return {
+                  tag: element.tagName,
+                  testid: element.getAttribute("data-testid"),
+                  cls: typeof element.className === "string" ? element.className.slice(0, 60) : "",
+                  left: Math.round(rect.left),
+                  right: Math.round(rect.right),
+                  width: Math.round(rect.width),
+                };
+              })
+              .filter((entry) => entry.right > vw + 0.5 || entry.left < -0.5)
+              .slice(0, 12);
+            return {
+              ok: document.documentElement.scrollWidth <= vw,
+              documentWidth: document.documentElement.scrollWidth,
+              bodyWidth: document.body.scrollWidth,
+              vw,
+              over,
+            };
+          });
+          return (state as { ok: boolean }).ok;
+        },
+        { timeout: 1500 },
+      )
+      .toBe(true);
+  } catch {
+    throw new Error(`${label} page overflow ${JSON.stringify(state)}`);
+  }
+};
 
 test.describe("route, shell, layout and period (CAF-AC-001, 002, 005, 017)", () => {
   test("guest opens the dashboard directly with context, cards, heatmap and 2x2 panels", async ({ page }) => {
@@ -349,10 +401,7 @@ test.describe("route, shell, layout and period (CAF-AC-001, 002, 005, 017)", () 
           page.getByRole("button", { name: collapse ? "Expand sidebar" : "Collapse sidebar" }),
         ).toBeVisible();
       }
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-        `${id} page overflow`,
-      ).toBe(true);
+      await expectNoPageOverflow(page, id);
       for (const testId of [
         "caf-season-winter",
         "caf-chart-heatmap",
@@ -707,7 +756,8 @@ test.describe("states, fixtures and races (CAF-AC-006, 011–016)", () => {
     );
     await page.goto("/climate-analytics");
     await expect(page.getByTestId("caf-skeleton")).toBeVisible();
-    await expect(page.getByTestId("caf-skeleton").locator(".animate-pulse")).toHaveCount(8);
+    await expect(page.getByTestId("caf-skeleton-cards").locator("li")).toHaveCount(4);
+    await expect(page.locator('[data-testid^="caf-skeleton-"]')).toHaveCount(5);
     await expect(page.getByTestId("caf-synthetic-label")).toContainText("Illustrative synthetic data");
     await expect(results(page)).toHaveCount(0);
     firstGate.release({ outcome: "ok" });
@@ -734,6 +784,98 @@ test.describe("states, fixtures and races (CAF-AC-006, 011–016)", () => {
     const twenty = requests.filter((request) => request.preset === "20y");
     expect(twenty).toHaveLength(2);
     expect(twenty[0]).toEqual(twenty[1]);
+  });
+
+  test("loading skeleton matches ready geometry at 1440 and 390 across supported periods and widths", async ({
+    context,
+  }) => {
+    const sizes = [
+      { width: 1440, height: 1000, collapse: false },
+      { width: 1440, height: 1000, collapse: true },
+      { width: 1024, height: 900, collapse: false },
+      { width: 820, height: 1180, collapse: false },
+      { width: 390, height: 844, collapse: false },
+      { width: 320, height: 640, collapse: false },
+    ];
+    const periods = [
+      { preset: "10y", button: "Last 10 years", rows: 10 },
+      { preset: "5y", button: "Last 5 years", rows: 5 },
+      { preset: "20y", button: "Last 20 years", rows: 20 },
+    ] as const;
+    const panels = [
+      ["caf-skeleton-heatmap", "caf-chart-heatmap"],
+      ["caf-skeleton-seasonal-temperature", "caf-chart-seasonal-temperature"],
+      ["caf-skeleton-monthly-temperature", "caf-chart-monthly-temperature"],
+      ["caf-skeleton-monthly-precipitation", "caf-chart-monthly-precipitation"],
+    ] as const;
+
+    for (const size of sizes) {
+      const activePeriods = size.width === 1440 || size.width === 390 ? periods : [periods[0]!];
+      for (const period of activePeriods) {
+        const casePage = await context.newPage();
+        await casePage.setViewportSize({ width: size.width, height: size.height });
+        await mockApi(casePage);
+        const gates: { promise: Promise<Instr>; release: (value: Instr) => void }[] = [];
+        await controlClimate(casePage, () => {
+          const pending = gate<Instr>();
+          gates.push(pending);
+          return pending.promise;
+        });
+        await seed(casePage, kyiv);
+        await casePage.addInitScript((collapsed) => {
+          localStorage.setItem("atmos.sidebar", JSON.stringify({ v: 1, collapsed }));
+        }, size.collapse);
+        await casePage.goto("/climate-analytics");
+        await expect(casePage.getByTestId("caf-skeleton")).toBeVisible();
+        if (period.preset !== "10y") {
+          await periodButton(casePage, period.button).click();
+          await expect.poll(() => gates.length).toBeGreaterThanOrEqual(2);
+        }
+        const heatmapSkeleton = casePage.getByTestId("caf-skeleton-heatmap");
+        await expect(heatmapSkeleton.locator("tbody tr")).toHaveCount(period.rows);
+        const label = `${size.width}x${size.height}${size.collapse ? "-collapsed" : ""} ${period.preset}`;
+
+        const skeletonCards = await boxOf(casePage.getByTestId("caf-skeleton-cards"));
+        const skeletonPanels = new Map<string, Box>();
+        for (const [skeletonId] of panels) {
+          skeletonPanels.set(skeletonId, await boxOf(casePage.getByTestId(skeletonId)));
+        }
+
+        gates.at(-1)!.release({ outcome: "ok" });
+        await expect(results(casePage)).toBeVisible();
+        await expect(results(casePage)).toHaveAttribute("data-preset", period.preset);
+        await expect(casePage.getByTestId("caf-skeleton")).toHaveCount(0);
+
+        const readyCards = await boxOf(
+          casePage.getByRole("list", { name: "Seasonal temperature anomalies" }),
+        );
+        expectBoxNear(skeletonCards, readyCards, `${label} seasonal cards`);
+        for (const [skeletonId, readyId] of panels) {
+          const ready = await boxOf(casePage.getByTestId(readyId));
+          expectBoxNear(skeletonPanels.get(skeletonId)!, ready, `${label} ${readyId}`);
+        }
+        if (size.width === 1440) {
+          const skeletonLower = skeletonPanels.get("caf-skeleton-monthly-temperature")!;
+          const readyLower = await boxOf(casePage.getByTestId("caf-chart-monthly-temperature"));
+          expect(Math.abs(skeletonLower.y - readyLower.y), `${label} lower chart row shift`).toBeLessThanOrEqual(1);
+          const skeletonPrecip = skeletonPanels.get("caf-skeleton-monthly-precipitation")!;
+          const readyPrecip = await boxOf(casePage.getByTestId("caf-chart-monthly-precipitation"));
+          expect(
+            Math.abs(skeletonPrecip.y - readyPrecip.y),
+            `${label} lower precipitation shift`,
+          ).toBeLessThanOrEqual(1);
+        }
+        if (size.width === 390) {
+          const skeletonPrecip = skeletonPanels.get("caf-skeleton-monthly-precipitation")!;
+          const readyPrecip = await boxOf(casePage.getByTestId("caf-chart-monthly-precipitation"));
+          expect(
+            Math.abs(skeletonPrecip.y - readyPrecip.y),
+            `${label} precipitation panel shift`,
+          ).toBeLessThanOrEqual(1);
+        }
+        await casePage.close();
+      }
+    }
   });
 
   test("initial error identifies the failed operation and recovers through scoped retry", async ({ page }) => {
