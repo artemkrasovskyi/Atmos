@@ -45,13 +45,15 @@ const bandById = (id: AqiCategory["id"]): AqiBand =>
 
 /**
  * Position (0–100%) on a six-segment equal-width scale. The first five segments cover 0–100
- * index points; the last segment covers 100–120 and clamps larger values at its right edge.
- * Unavailable values have no marker.
+ * index points; the last segment covers 100–120, gives values above 100 an interior inset so
+ * even the first extreme value stays inside the sixth segment, and clamps larger values at its
+ * right edge. Unavailable values have no marker.
  */
 export function scaleMarkerPosition(value: number | null | undefined): number | undefined {
   if (!isValidAqi(value)) return undefined;
   const segment = 100 / 6;
   if (value <= 100) return Math.min(100, (Math.max(0, value) / 100) * 5 * segment);
   const withinLast = Math.min(1, Math.max(0, (value - 100) / 20));
-  return Math.min(100, 5 * segment + withinLast * segment);
+  const insetLast = 0.2 + 0.8 * withinLast;
+  return Math.min(100, 5 * segment + insetLast * segment);
 }

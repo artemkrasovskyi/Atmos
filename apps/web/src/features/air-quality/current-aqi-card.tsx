@@ -42,7 +42,12 @@ export function CurrentAqiCard({ dataset }: { dataset: AirQualityDataset }) {
         <div className="relative" data-testid="aq-scale">
           <div className="flex h-3 overflow-hidden rounded-full" aria-hidden>
             {AQI_BANDS.map((band) => (
-              <span key={band.id} className="h-full flex-1" style={{ backgroundColor: band.color }} />
+              <span
+                key={band.id}
+                data-testid={`aq-scale-segment-${band.id}`}
+                className="h-full flex-1"
+                style={{ backgroundColor: band.color }}
+              />
             ))}
           </div>
           {marker !== undefined && (
@@ -52,7 +57,7 @@ export function CurrentAqiCard({ dataset }: { dataset: AirQualityDataset }) {
               aria-hidden
               className="absolute top-0 size-3 -translate-x-1/2 rounded-full border-2 border-bg"
               style={{
-                left: `clamp(6px, calc(${marker}% - 6px), calc(100% - 6px))`,
+                left: `clamp(6px, ${marker}%, calc(100% - 6px))`,
                 backgroundColor: category.color,
               }}
             />

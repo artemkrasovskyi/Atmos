@@ -53,4 +53,15 @@ describe("six-segment scale marker (AQF-DEC-001)", () => {
     expect(scaleMarkerPosition(10_000)).toBe(100);
     expect(scaleMarkerPosition(101)!).toBeLessThanOrEqual(100);
   });
+
+  it("keeps AQI 101 inside the sixth segment with an interior margin", () => {
+    const segment = 100 / 6;
+    const lastSegmentStart = 5 * segment;
+    expect(scaleMarkerPosition(100)).toBeCloseTo(lastSegmentStart);
+    const position101 = scaleMarkerPosition(101)!;
+    expect(position101).toBeGreaterThan(lastSegmentStart + segment * 0.2);
+    expect(position101).toBeLessThan(lastSegmentStart + segment);
+    expect(scaleMarkerPosition(120)).toBeCloseTo(100);
+    expect(scaleMarkerPosition(130)).toBe(100);
+  });
 });

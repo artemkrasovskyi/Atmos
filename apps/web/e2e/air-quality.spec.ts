@@ -716,6 +716,42 @@ test.describe("values, charts, accessibility and layout (AQF-REQ-003–007/010, 
     );
   });
 
+  test("AQI 101 marker stays fully inside the sixth scale segment at 1440 and 390", async ({ page }) => {
+    await mockApi(page);
+    await controlAq(page, () => ({ outcome: "ok", forceAqi: 101 }));
+    await seed(page, kyiv);
+    for (const [width, height] of [
+      [1440, 1000],
+      [390, 844],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/air-quality");
+      await expect(results(page)).toBeVisible();
+      await expect(page.getByTestId("aq-current-value")).toHaveText("101");
+      await expect(page.getByTestId("aq-current-category")).toHaveText("Extremely poor");
+      const geometry = await page.evaluate(() => {
+        const rect = (element: Element) => {
+          const box = element.getBoundingClientRect();
+          return { x: box.x, y: box.y, right: box.right, bottom: box.bottom, width: box.width, height: box.height };
+        };
+        const marker = document.querySelector('[data-testid="aq-scale-marker"]')!;
+        const segments = [...document.querySelectorAll('[data-testid^="aq-scale-segment-"]')];
+        return {
+          marker: rect(marker),
+          segments: segments.map(rect),
+          position: Number(marker.getAttribute("data-position")),
+        };
+      });
+      expect(geometry.segments).toHaveLength(6);
+      const last = geometry.segments[5];
+      expect(geometry.position).toBeGreaterThan((5 * 100) / 6);
+      expect(geometry.marker.x, `${width}px marker left in sixth segment`).toBeGreaterThanOrEqual(last.x - 0.5);
+      expect(geometry.marker.right, `${width}px marker right in sixth segment`).toBeLessThanOrEqual(last.right + 0.5);
+      expect(geometry.marker.y, `${width}px marker top on scale`).toBeGreaterThanOrEqual(last.y - 0.5);
+      expect(geometry.marker.bottom, `${width}px marker bottom on scale`).toBeLessThanOrEqual(last.bottom + 0.5);
+    }
+  });
+
   test("complete data agrees across widgets, charts and tooltips with units and categories", async ({ page }) => {
     await mockApi(page);
     await controlAq(page);
@@ -1048,6 +1084,81 @@ test.describe("values, charts, accessibility and layout (AQF-REQ-003–007/010, 
     await expect(page.getByRole("figure", { name: /PM2\.5 and PM10 hourly forecast, µg\/m³/ })).toBeVisible();
     for (const id of ["pm2_5", "pm10", "ozone", "nitrogen_dioxide", "sulphur_dioxide", "carbon_monoxide"]) {
       await expect(page.getByTestId(`aq-pollutant-${id}-name`)).toBeVisible();
+    }
+  });
+
+  test("unavailable forecast labels wrap without overlap or clipping at 768, 1024, 1440 and 390", async ({ page }) => {
+    await mockApi(page);
+    await controlAq(page, () => ({ outcome: "ok", omit: { "hourly.europeanAqi": "all" } }));
+    await seed(page, kyiv);
+    for (const [width, height] of [
+      [768, 1180],
+      [1024, 900],
+      [1440, 1000],
+      [390, 844],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/air-quality");
+      await expect(results(page)).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px overflow`).toBe(
+        true,
+      );
+      const panel = page.getByTestId("aq-forecast");
+      await expect(panel).toBeVisible();
+      for (let index = 0; index < 4; index++) {
+        await expect(page.getByTestId(`aq-forecast-value-${index}`)).toHaveText("Unavailable");
+      }
+      const layout = await panel.evaluate((forecast) => {
+        const rect = (element: Element) => {
+          const box = element.getBoundingClientRect();
+          return { x: box.x, y: box.y, right: box.right, bottom: box.bottom };
+        };
+        return {
+          panel: rect(forecast),
+          cards: [...forecast.querySelectorAll('[data-testid^="aq-forecast-item-"]')].map((item) => ({
+            rect: rect(item),
+            texts: [
+              ...item.querySelectorAll(
+                '[data-testid^="aq-forecast-day-"], [data-testid^="aq-forecast-date-"], [data-testid^="aq-forecast-value-"], [data-testid^="aq-forecast-category-"], [data-testid^="aq-forecast-note-"]',
+              ),
+            ].map((element) => ({
+              testid: element.getAttribute("data-testid") ?? "",
+              rect: rect(element),
+              scrollWidth: element.scrollWidth,
+              clientWidth: element.clientWidth,
+            })),
+          })),
+        };
+      });
+      expect(layout.cards).toHaveLength(4);
+      const allTexts: { testid: string; rect: { x: number; y: number; right: number; bottom: number } }[] = [];
+      for (const card of layout.cards) {
+        expect(card.rect.x, `${width}px card left`).toBeGreaterThanOrEqual(layout.panel.x - 0.5);
+        expect(card.rect.right, `${width}px card right`).toBeLessThanOrEqual(layout.panel.right + 0.5);
+        expect(card.texts.length).toBeGreaterThan(0);
+        for (const text of card.texts) {
+          expect(text.scrollWidth, `${width}px ${text.testid} horizontal scroll`).toBeLessThanOrEqual(
+            text.clientWidth + 1,
+          );
+          expect(text.rect.x, `${width}px ${text.testid} left`).toBeGreaterThanOrEqual(card.rect.x - 0.5);
+          expect(text.rect.right, `${width}px ${text.testid} right`).toBeLessThanOrEqual(card.rect.right + 0.5);
+          expect(text.rect.y, `${width}px ${text.testid} top`).toBeGreaterThanOrEqual(card.rect.y - 0.5);
+          expect(text.rect.bottom, `${width}px ${text.testid} bottom`).toBeLessThanOrEqual(card.rect.bottom + 0.5);
+          allTexts.push({ testid: text.testid, rect: text.rect });
+        }
+      }
+      for (let i = 0; i < allTexts.length; i++) {
+        for (let j = i + 1; j < allTexts.length; j++) {
+          const a = allTexts[i].rect;
+          const b = allTexts[j].rect;
+          const overlapX = Math.min(a.right, b.right) - Math.max(a.x, b.x);
+          const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.y, b.y);
+          expect(
+            overlapX > 0.5 && overlapY > 0.5,
+            `${width}px overlap: ${allTexts[i].testid} <> ${allTexts[j].testid}`,
+          ).toBe(false);
+        }
+      }
     }
   });
 });
