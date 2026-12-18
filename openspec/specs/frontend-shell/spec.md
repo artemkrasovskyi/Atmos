@@ -128,7 +128,7 @@ The sidebar styling SHALL preserve existing navigation, collapse persistence, pu
 #### Scenario: SFA-FE-AC-006 — Account behavior and status
 
 - **WHEN** the account area renders checking, guest, authenticated or recoverable error states, including sign-out failure
-- **THEN** the applicable sign-in, sign-up, sign-out and retry actions remain reachable, including in the collapsed rail. The demonstration label and visible status/error feedback are preserved.
+- **THEN** the applicable sign-in, sign-up, sign-out and retry actions remain reachable, including in the collapsed rail. Visible status and error feedback remain available. Guest and local session entries use actionable copy without demo branding in either sidebar state.
 - **AND** auth dialogs still open and dismiss using the current flow and return focus to a usable account control.
 
 ### Requirement: FFE-SHELL-010 — Browser evidence against the sidebar references
@@ -144,3 +144,17 @@ Independent verification SHALL compare rendered desktop sidebars against both ap
 
 - **WHEN** both routes and sidebar states are exercised at the desktop reference and representative tablet and mobile widths
 - **THEN** the record includes evidence for current, hover, focus and applicable disabled styling, current-route semantics, toggle and reload, navigation and account behavior. Label checks for states without reference art as product and accessibility evidence.
+
+### Requirement: FFE-SHELL-011 — Align shared city search and route spacing
+
+Routes providing city search SHALL use a consistent desktop header position and control size relative to the viewport. Content rows SHALL follow the page-specific desktop reference where available and reflow without clipping or page-level horizontal overflow.
+
+#### Scenario: FFE-SHELL-AC-011A — Compare desktop search and content
+
+- **WHEN** Overview, Historical Analytics, Air Quality, Climate Analytics and Solar & Astronomy render at the reference desktop width in both sidebar states
+- **THEN** their search fields align to the same header anchor and dimensions within 1 CSS pixel across routes and sidebar states. Rendered evidence compares field bounds and major inter-block gaps with the available reference at matching width and sidebar state. Reference limitations and accepted composition differences are documented.
+
+#### Scenario: FFE-SHELL-AC-011B — Keep search usable at narrower widths
+
+- **WHEN** a desktop or tablet viewport narrows or a phone wraps the header
+- **THEN** the search field and open results fit the available workspace, preserve keyboard operation and visible focus, and remain usable without overlay clipping, page-level horizontal overflow or interference with local controls. The fallback route uses the same search placement where the control is present.

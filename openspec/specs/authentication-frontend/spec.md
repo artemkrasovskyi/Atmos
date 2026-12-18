@@ -1,7 +1,7 @@
 # authentication-frontend Specification
 
 ## Purpose
-Demonstrate the Atmos authentication and account experience with synthetic identities while keeping the weather application public.
+Provide the Atmos authentication and account experience using synthetic identities and a browser-local session, while keeping the weather application public.
 
 ## Requirements
 
@@ -117,12 +117,12 @@ Sign Out SHALL clear the demo session and account-specific transient state on su
 
 ### Requirement: AF-FE-REQ-008 — Replaceable, bounded mock source
 
-A dedicated typed frontend data-access boundary SHALL expose the five auth operations with deterministic asynchronous mock outcomes and independent UI consumers. The standard frontend SHALL expose those operations by default and clearly identify them as a simulation. Scenario injection SHALL be restricted to test execution.
+A dedicated typed frontend data-access boundary SHALL expose the five auth operations with deterministic asynchronous mock outcomes and independent UI consumers. The standard frontend SHALL expose those operations by default with copy describing local-only behavior. Scenario injection SHALL be restricted to test execution.
 
 #### Scenario: AF-FE-AC-017 — Mock isolation and reproducibility
 
 - **WHEN** the standard frontend starts with ordinary build configuration, or the frontend runs in the test profile
-- **THEN** the five operations use a replaceable data source and reproducible synthetic outcomes without auth API or provider traffic. The standard build uses deterministic default outcomes and excludes the test driver. Only the test profile accepts injected outcomes, delays and failures.
+- **THEN** the five operations use a replaceable data source and reproducible synthetic outcomes without auth API or provider traffic. The standard build uses deterministic default outcomes and excludes the test driver. The dialog gives clear local-session context before submission. Registration copy explains that no online account is created, and the local Google profile action does not imply a Google connection. Account names, accessible labels, titles and state feedback describe the action or local identity without demo branding. Only the test profile accepts injected outcomes, delays and failures.
 
 #### Scenario: AF-FE-AC-018 — Sensitive input and authorization boundary
 
@@ -141,7 +141,7 @@ The change SHALL provide critical-browser-journey evidence and actual browser co
 #### Scenario: AF-FE-AC-019 — Critical browser journeys
 
 - **WHEN** the implementation is independently verified
-- **THEN** Playwright evidence covers the principal public, modal, email, registration, Google, session and sign-out journeys and their failure paths, including weather-context preservation. With no auth flag, the standard-build smoke covers both public routes, labeled account entry, email sign-in, immediate registration sign-in, simulated Google, session restoration on reload, sign-out, and exclusion of fixture overrides and auth/provider traffic. The flagless E2E profile covers controlled outcomes and regressions.
+- **THEN** Playwright evidence covers the principal public, modal, email, registration, Google, session and sign-out journeys and their failure paths, including weather-context preservation. With no auth flag, the standard-build smoke covers both public routes, local-session account entry and truthful dialog copy, email sign-in, immediate registration sign-in, simulated Google, session restoration on reload, sign-out, and exclusion of fixture overrides and auth/provider traffic. The flagless E2E profile covers controlled outcomes and regressions.
 
 #### Scenario: AF-FE-AC-020 — Visual evidence
 

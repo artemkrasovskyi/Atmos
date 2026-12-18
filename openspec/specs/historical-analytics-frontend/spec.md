@@ -1,7 +1,7 @@
 # historical-analytics-frontend Specification
 
 ## Purpose
-Let guests explore past-weather patterns for the shared Atmos location and compare measurements over preset intervals. The frontend stage uses visibly synthetic history while recorded historical data integration is pending.
+Let guests explore past-weather patterns for the shared Atmos location and compare measurements over preset intervals. The frontend stage uses synthetic history presented with a modeled context while recorded historical data integration is pending.
 
 ## Requirements
 
@@ -127,7 +127,7 @@ Historical Analytics SHALL distinguish initial loading, replacement loading, com
 - **THEN** the obsolete result cannot replace the current history, status, or retry target, or confirm an obsolete city. A newer failed intent keeps the applicable prior eligible result with a failure status for the newer intent, even if a superseded request succeeds later.
 
 ### Requirement: HAF-FE-REQ-008 — Isolate synthetic history
-Historical Analytics SHALL visibly identify its readings as synthetic. It SHALL run without Historical Analytics or Weather Caching & Reliability backend services and SHALL avoid direct browser Open-Meteo requests, a history endpoint, and mock server infrastructure.
+Historical Analytics SHALL identify displayed values as modeled history in the results context. It SHALL run without Historical Analytics or Weather Caching & Reliability backend services and SHALL avoid direct browser Open-Meteo requests, a history endpoint, and mock server infrastructure.
 
 #### Scenario: HAF-FE-AC-019 — Repeat a fixture and change its inputs
 - **WHEN** synthetic history is requested repeatedly for the same supported city identity, preset, and city-local reference date
@@ -136,7 +136,7 @@ Historical Analytics SHALL visibly identify its readings as synthetic. It SHALL 
 
 #### Scenario: HAF-FE-AC-020 — Keep synthetic history distinct from real Weather
 - **WHEN** a guest loads historical results using a known city without either deferred backend capability
-- **THEN** the results visibly identify their synthetic source, including when prior synthetic results are retained.
+- **THEN** the results identify the modeled context even when retained and make no claim of recorded weather. Loading and recovery messages use ordinary availability copy without demo branding.
 - **AND** no historical endpoint or browser Open-Meteo request occurs. Any real search or Weather confirmation uses the existing Atmos service and never consumes or presents synthetic history as a successful real Weather response.
 
 ### Requirement: HAF-FE-REQ-009 — Keep the history source replaceable

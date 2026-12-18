@@ -2,19 +2,19 @@
 
 ## Purpose
 
-Let guests explore a city's local solar day and lunar events across a seven-day window using clearly identified illustrative data.
+Let guests explore a city's local solar day and lunar events across a seven-day window using synthetic data presented with a modeled context.
 
 ## Requirements
 
 ### Requirement: SAA-REQ-001 — Present the public Solar workspace
 
-Solar & Astronomy SHALL be available in the standard guest shell with shared location search and a persistent illustrative-data label.
+Solar & Astronomy SHALL be available in the standard guest shell with shared location search.
 
 #### Scenario: SAA-AC-001 — Direct guest entry and truthful demo context
 
 - **WHEN** a guest opens the Solar route directly with a remembered city or without one, including when Weather is unavailable
 - **THEN** the Solar workspace can load its own demo dataset for the remembered city or default Kyiv (703448, Europe/Kyiv), respectively, without sign-in or a new astronomy service.
-- **AND** every state identifies the data as illustrative. Opening Solar with default Kyiv or receiving a Solar result alone does not save a city.
+- **AND** displayed values have a modeled solar and lunar context, including retained results. Text does not claim verified local event times, live weather or scientific validation. States without values use ordinary availability copy without demo branding. Opening Solar with default Kyiv or receiving a Solar result alone does not save a city.
 
 #### Scenario: SAA-AC-002 — Recognizable desktop composition
 
@@ -145,7 +145,7 @@ The workspace SHALL retain eligible successful context when a replacement is pen
 #### Scenario: SAA-AC-020 — Independently render partial, empty and retry
 
 - **WHEN** a fixture is partial, entirely empty or returns an error
-- **THEN** partial widgets retain independent available information and label unavailable values; the latest eligible empty response shows meaningful no-data content in place of any old snapshot; and an error identifies its context with a reachable Retry. Controls on a superseded retained snapshot cannot select dates from an outdated window.
+- **THEN** partial widgets retain independent available information and label unavailable values; the latest eligible empty response shows meaningful no-data content in place of any old snapshot; and an error identifies its context with a reachable Retry. The normal feedback region SHALL contain only snapshot context and ordinary page spacing. Notices MAY expand the region in normal flow, keeping all actions reachable without a nested scroll area and preserving the result grid. For a fixed viewport, context and notice set, initial loading and complete results SHALL keep the same top of the result grid. Controls on a superseded retained snapshot cannot select dates from an outdated window.
 
 ### Requirement: SAA-REQ-010 — Provide reproducible acceptance evidence
 
