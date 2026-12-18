@@ -118,6 +118,8 @@ All PNGs are exact viewport captures (`fullPage: false`) produced by the gated c
 
 No native Air Quality Figma node, state variant or approved exported PNG was available. The proposal records that both read-only Figma MCP attempts reached the file metadata step and hit the Starter tool-call limit; `docs/design-reference.md` points to existing Overview/Analytics/sidebar references only and does not identify an Air Quality frame. The captured renders were checked against the approved prose composition and Atmos styling primitives (dark palette tokens, `Panel`, `Button`, shared `LocationSearch`, existing sidebar/link classes, typography, spacing and radii) and automated layout/overflow assertions. **This is not an approved reference comparison; AQF-AC-020 remains open/pending until the owner supplies the approved Air Quality node or export.**
 
+> **Update at archive:** the owner later supplied the approved Figma section `3:271`. The independent reviewer then recorded AQF-AC-020 as **partially verified** on `a65bd255ac0d35e540887d6498bde52010eb4ad5`. See [`../archive-record.md`](../archive-record.md) and `review-ac020/`. The paragraph above records the implementer's status before that reference existed.
+
 ## V5 — Isolation and request policy
 
 - Import search over `apps/web/src/features/air-quality/**`: only `import type { Location } from "@atmos/contracts"` appears (in `types.ts`, `air-quality-query.ts`, `use-air-quality-view.ts`); no Axios, API client, `query/weather`, Weather response/`airQuality` field, or other contract imports. Presentation/query/view tests were kept outside the folder (`src/air-quality-view.test.tsx`) so even tests do not violate this boundary.
