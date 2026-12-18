@@ -341,8 +341,9 @@ describe("AirQualityPage with a substituted source (AQF-REQ-001/006/007/009)", (
       </QueryClientProvider>,
     );
     expect(await screen.findByRole("heading", { name: "Air Quality" })).toBeTruthy();
-    expect(screen.getByTestId("aq-synthetic-label").textContent).toBe("Synthetic demo data");
+    expect(screen.getByTestId("aq-modeled-context").textContent).toBe("Modeled AQ outlook");
     await waitFor(() => expect(screen.getByTestId("aq-current-value").textContent).toBe("42"));
+    expect(screen.getByRole("group", { name: /European AQI for .* at the reference hour/ })).toBeTruthy();
     expect(screen.getByTestId("aq-current-category").textContent).toBe("Moderate");
     expect(screen.getByTestId("aq-scale-marker").getAttribute("data-position")).toBeTruthy();
     expect(screen.getByTestId("aq-forecast").querySelectorAll("li")).toHaveLength(4);

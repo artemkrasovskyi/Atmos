@@ -4,8 +4,8 @@ import { WeatherWidgets } from "../../features/weather/current-weather-panel";
 import { DailyForecastSection } from "../../features/weather/daily-forecast-section";
 import { OverviewWeatherProvider } from "../../features/weather/overview-weather-context";
 import { MapPanel } from "../../features/map/map-panel";
-import { LocationSearch } from "../../features/location-search/location-search";
 import { ErrorState } from "../ui/states";
+import { PageHeader } from "./page-header";
 
 /**
  * Overview layout. Map and widgets start on one shared line below the header row; at lg the
@@ -16,15 +16,7 @@ export function OverviewPage() {
     <OverviewWeatherProvider>
       <div className="flex min-h-full flex-col gap-4 p-4 lg:grid lg:h-full lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_minmax(0,1fr)]">
         {/* Header spans the whole workspace: title block left, location context, search at the right edge. */}
-        <header className="relative z-20 flex min-w-0 flex-wrap items-start gap-x-4 gap-y-2 lg:col-span-2">
-          <div className="min-w-0 flex-none">
-            <h1 className="text-xl font-semibold">Overview</h1>
-            <p className="text-xs text-muted">Global weather at a glance</p>
-          </div>
-          <div className="w-full sm:w-72 ml-auto lg:w-[23rem]">
-            <LocationSearch />
-          </div>
-        </header>
+        <PageHeader className="lg:col-span-2" title="Overview" subtitle="Global weather at a glance" />
         {/* relative: scroll regions must be the containing block of their absolutely positioned (sr-only) descendants, otherwise those escape the clip and inflate the document scroll range */}
         <div className="relative flex min-w-0 flex-col gap-4 lg:col-start-1 lg:overflow-y-auto lg:overscroll-contain">
           <MapPanel />

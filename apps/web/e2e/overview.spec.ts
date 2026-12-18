@@ -292,6 +292,7 @@ test.describe("layout release checks (WOV-REQ-004, 007)", () => {
   test("widget order and independent desktop scrolling", async ({ page }) => {
     await mockApi(page);
     await page.goto("/");
+    await expect(page.getByRole("group", { name: "Current weather in Kyiv" })).toBeVisible();
     const names = await widgets(page)
       .getByRole("group")
       .evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));

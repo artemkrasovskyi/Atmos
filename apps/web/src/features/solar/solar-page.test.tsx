@@ -104,12 +104,12 @@ afterEach(() => {
 });
 
 describe("Solar page layout and synchronized controls (SAA-AC-001, 002, 006, 011â€“014)", () => {
-  it("renders title, illustrative label, controls, timeline beside Moon, seven forecast cards and three charts", async () => {
+  it("renders title, modeled context, controls, timeline beside Moon, seven forecast cards and three charts", async () => {
     mountPage();
     await waitResults();
     expect(screen.getByRole("heading", { level: 1, name: "Solar & Astronomy" })).toBeTruthy();
-    expect(screen.getByTestId("saa-synthetic-label").textContent).toContain("Illustrative synthetic data");
-    expect(screen.getByTestId("saa-footer-note").textContent).toContain("Illustrative synthetic demo values");
+    expect(screen.getByTestId("saa-modeled-context").textContent).toBe("Modeled solar and lunar values");
+    expect(screen.queryByTestId("saa-footer-note")).toBeNull();
     expect(weatherCalls).toHaveLength(0);
     expect(stored()).toBeNull();
 
@@ -121,6 +121,10 @@ describe("Solar page layout and synchronized controls (SAA-AC-001, 002, 006, 011
     expect(section.getAttribute("data-current")).toBe("true");
     expect(screen.getByTestId("saa-snapshot-heading").textContent).toContain("Kyiv, Ukraine");
     expect(screen.getByTestId("saa-snapshot-heading").textContent).toContain("Europe/Kyiv");
+    expect(screen.getByTestId("saa-snapshot-heading").textContent).toContain("Friday, 11 December 2026");
+    expect(screen.getByTestId("saa-snapshot-heading").textContent).toContain(
+      "Modeled solar and lunar values",
+    );
 
     expect(screen.getByTestId("saa-location-control").textContent).toContain("Kyiv, Ukraine");
     expect(screen.getByTestId("saa-date-value").textContent).toBe("Friday, 11 December 2026");
@@ -503,8 +507,8 @@ describe("Solar page regimes, availability, charts and states (SAA-AC-012, 015â€
     expect(screen.getByTestId("saa-skeleton-radiation")).toBeTruthy();
     expect(screen.getByTestId("saa-skeleton-uv")).toBeTruthy();
     expect(screen.getAllByTestId("saa-skeleton-card")[0]!.closest('[aria-hidden="true"]')).toBeTruthy();
-    expect(screen.getByTestId("saa-synthetic-label").textContent).toContain("Illustrative synthetic data");
-    expect(screen.getByTestId("saa-footer-note")).toBeTruthy();
+    expect(screen.getByTestId("saa-modeled-context").textContent).toBe("Modeled solar and lunar values");
+    expect(screen.getByTestId("saa-snapshot-heading").textContent).toBe("Modeled solar and lunar values");
     expect(screen.queryByTestId("saa-results")).toBeNull();
     expect((screen.getByTestId("saa-date-control") as HTMLButtonElement).disabled).toBe(false);
 
@@ -528,7 +532,7 @@ describe("Solar page regimes, availability, charts and states (SAA-AC-012, 015â€
     expect(error.textContent).toContain("Friday, 11 December 2026");
     expect(error.textContent).not.toContain("secret fixture failure");
     expect(error.textContent).not.toContain("Retry Weather");
-    expect(screen.getByTestId("saa-synthetic-label")).toBeTruthy();
+    expect(screen.getByTestId("saa-modeled-context").textContent).toBe("Modeled solar and lunar values");
     expect(screen.getByTestId("saa-timeline-panel")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Retry Solar" })).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "Retry Solar" }));
@@ -548,7 +552,7 @@ describe("Solar page regimes, availability, charts and states (SAA-AC-012, 015â€
     expect(screen.getByTestId("saa-date-value").textContent).toBe("Unavailable");
     expect((screen.getByTestId("saa-date-control") as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByTestId("saa-location-control").textContent).toContain("Zoneless");
-    expect(screen.getByTestId("saa-synthetic-label")).toBeTruthy();
+    expect(screen.getByTestId("saa-modeled-context").textContent).toBe("Modeled solar and lunar values");
     expect(screen.getByTestId("saa-timeline-panel")).toBeTruthy();
     expect(screen.getByTestId("saa-moon-panel")).toBeTruthy();
     expect(calls).toHaveLength(0);
@@ -563,7 +567,7 @@ describe("Solar page regimes, availability, charts and states (SAA-AC-012, 015â€
     mountPage();
     await waitResults();
     expect(results().getAttribute("data-state")).toBe("empty");
-    expect(screen.getByTestId("saa-empty").textContent).toContain("No illustrative Solar data for Alpha");
+    expect(screen.getByTestId("saa-empty").textContent).toContain("No Solar data for Alpha");
     expect(screen.getByTestId("saa-empty").textContent).toContain("Friday, 11 December 2026");
     expect(screen.getByTestId("saa-timeline-panel")).toBeTruthy();
     expect(screen.getByTestId("saa-moon-panel")).toBeTruthy();

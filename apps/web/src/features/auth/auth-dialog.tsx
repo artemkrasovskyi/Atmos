@@ -32,9 +32,14 @@ const MESSAGES: Partial<Record<AuthErrorCode, string>> = {
   "invalid-credentials": "We couldn't sign you in. Check your email and password and try again.",
   "duplicate-account": "We couldn't create that account. Try signing in instead, or use a different email.",
   "service-error": "Something went wrong on our side. Please try again.",
-  "storage-error": "This browser couldn't save the demo session. Check storage settings and try again.",
-  cancelled: "Google sign-in was cancelled. You're still signed out.",
-  "provider-failed": "Google sign-in didn't complete. Please try again.",
+  "storage-error": "This browser couldn't save the local session. Check storage settings and try again.",
+  cancelled: "Local profile sign-in was cancelled. You're still signed out.",
+  "provider-failed": "Local profile sign-in didn't complete. Please try again.",
+};
+
+const SESSION_CONTEXT: Record<DialogMode, string> = {
+  "sign-in": "Browser-local session only — no online account or verification.",
+  "sign-up": "Creates a browser-local profile, not an online account. No verification is performed.",
 };
 
 function PasswordField({
@@ -219,8 +224,11 @@ function AuthForm({ mode }: { mode: DialogMode }) {
             if (!busy) account.signInWithGoogle();
           }}
         >
-          {googleBusy ? "Connecting to Google…" : "Continue with Google"}
+          {googleBusy ? "Using local profile…" : "Use local Google profile"}
         </Button>
+        <p data-testid="auth-google-context" className="text-xs text-muted">
+          Local profile only — no Google connection.
+        </p>
         {message && failure?.kind === "google" && (
           <p
             role="alert"
@@ -305,8 +313,8 @@ export function AuthDialog() {
           <h2 id={titleId} className="text-xl font-semibold">
             {copy.title}
           </h2>
-          <p data-testid="auth-demo-label" className="mt-1 text-xs text-muted">
-            Demonstration only — no real accounts or verification.
+          <p data-testid="auth-local-context" className="mt-1 text-xs text-muted">
+            {SESSION_CONTEXT[mode]}
           </p>
         </div>
         <button

@@ -184,20 +184,6 @@ export function AccountArea({ collapsed }: { collapsed: boolean }) {
         </p>
       )}
 
-      <p
-        data-testid="account-demo-label"
-        title="Demonstration only — no real accounts"
-        className={cn("px-2 text-[11px] text-muted md:px-0 md:text-sidebar-muted", collapsed && "md:text-center")}
-      >
-        {collapsed ? (
-          <>
-            <span className="md:hidden">Demo mode</span>
-            <span className="hidden md:inline">Demo</span>
-          </>
-        ) : (
-          "Demo mode — not real sign-in"
-        )}
-      </p>
     </section>
   );
 }

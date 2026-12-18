@@ -7,7 +7,7 @@ import kyivCity from "./fixtures/city-kyiv.json" with { type: "json" };
 // Runs against the standard production build (`pnpm build`, no `--mode e2e`). Proves the routes
 // open and that test-only feature controls are not reachable there: control functions are
 // registered on the page, yet the app must never call them.
-test("standard build opens both routes with deterministic synthetic history and no fixture controls", async ({
+test("standard build opens all routes with deterministic modeled data and no fixture controls", async ({
   page,
 }) => {
   let controlCalls = 0;
@@ -46,7 +46,7 @@ test("standard build opens both routes with deterministic synthetic history and 
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
   await page.getByRole("link", { name: /Historical Analytics/ }).click();
   await expect(page.getByTestId("history-results")).toBeVisible();
-  await expect(page.getByTestId("synthetic-label")).toContainText("Synthetic");
+  await expect(page.getByTestId("history-modeled-context")).toHaveText("Modeled history");
   await expect(page.getByTestId("history-error")).toHaveCount(0);
   expect(controlCalls).toBe(0);
   const first = await page.getByTestId("kpi-temperature-value").textContent();
@@ -57,7 +57,7 @@ test("standard build opens both routes with deterministic synthetic history and 
   await page.getByRole("link", { name: "Air Quality" }).click();
   await expect(page.getByRole("heading", { name: "Air Quality" })).toBeVisible();
   await expect(page.getByTestId("aq-results")).toBeVisible();
-  await expect(page.getByTestId("aq-synthetic-label")).toContainText("Synthetic");
+  await expect(page.getByTestId("aq-modeled-context")).toHaveText("Modeled AQ outlook");
   await expect(page.getByTestId("aq-error")).toHaveCount(0);
   expect(aqControlCalls).toBe(0);
   const firstAqi = await page.getByTestId("aq-current-value").textContent();
@@ -68,7 +68,7 @@ test("standard build opens both routes with deterministic synthetic history and 
   await page.getByRole("link", { name: "Climate Analytics" }).click();
   await expect(page.getByRole("heading", { name: "Climate Analytics" })).toBeVisible();
   await expect(page.getByTestId("caf-results")).toBeVisible();
-  await expect(page.getByTestId("caf-synthetic-label")).toContainText("Illustrative synthetic data");
+  await expect(page.getByTestId("caf-modeled-context")).toHaveText("Modeled climate comparison");
   await expect(page.getByTestId("caf-error")).toHaveCount(0);
   expect(climateControlCalls).toBe(0);
   const firstClimate = await page.getByTestId("caf-season-winter-value").textContent();
@@ -79,7 +79,7 @@ test("standard build opens both routes with deterministic synthetic history and 
   await page.getByRole("link", { name: "Solar & Astronomy" }).click();
   await expect(page.getByRole("heading", { name: "Solar & Astronomy" })).toBeVisible();
   await expect(page.getByTestId("saa-results")).toBeVisible();
-  await expect(page.getByTestId("saa-synthetic-label")).toContainText("Illustrative synthetic data");
+  await expect(page.getByTestId("saa-modeled-context")).toHaveText("Modeled solar and lunar values");
   await expect(page.getByTestId("saa-error")).toHaveCount(0);
   expect(solarControlCalls).toBe(0);
   const firstSolar = await page.getByTestId("saa-summary-daylight").textContent();
@@ -143,13 +143,16 @@ test.describe("standard build: simulated authentication without any flag", () =>
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
     await expectGuest(page);
-    await expect(page.getByTestId("account-demo-label")).toBeVisible();
+    await expect(page.getByTestId("account-demo-label")).toHaveCount(0);
+    await expect(account(page)).not.toContainText(/demo/i);
     await page.getByRole("link", { name: /Historical Analytics/ }).click();
     await expect(page.getByTestId("history-results")).toBeVisible();
     await expectGuest(page);
 
     await openAs(page, "Sign in");
-    await expect(dialog(page).getByTestId("auth-demo-label")).toContainText("Demonstration only");
+    await expect(dialog(page).getByTestId("auth-local-context")).toContainText("Browser-local session only");
+    await expect(dialog(page).getByTestId("auth-google-context")).toContainText("no Google connection");
+    await expect(dialog(page).getByRole("button", { name: "Use local Google profile" })).toBeVisible();
     await forms(page);
     await dialog(page).getByRole("button", { name: "Sign in", exact: true }).first().click();
     await expectAuthenticated(page);
@@ -182,6 +185,7 @@ test.describe("standard build: simulated authentication without any flag", () =>
     await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
 
     await openAs(page, "Sign up");
+    await expect(dialog(page).getByTestId("auth-local-context")).toContainText("not an online account");
     await dialog(page).getByLabel("Name").fill("Ada");
     await forms(page);
     await dialog(page).getByRole("button", { name: "Sign up", exact: true }).first().click();
@@ -190,17 +194,17 @@ test.describe("standard build: simulated authentication without any flag", () =>
     await expectGuest(page);
 
     await openAs(page, "Sign in");
-    await dialog(page).getByRole("button", { name: "Continue with Google" }).click();
-    await expectAuthenticated(page, "Google Demo");
+    await dialog(page).getByRole("button", { name: "Use local Google profile" }).click();
+    await expectAuthenticated(page, "Local Profile");
     expect(JSON.parse((await marker(page))!)).toEqual({ v: 1, identityId: "demo-google" });
     await page.getByRole("button", { name: "Sign out" }).first().click();
     await expectGuest(page);
 
     await openAs(page, "Sign up");
-    await dialog(page).getByRole("button", { name: "Continue with Google" }).click();
-    await expectAuthenticated(page, "Google Demo");
+    await dialog(page).getByRole("button", { name: "Use local Google profile" }).click();
+    await expectAuthenticated(page, "Local Profile");
     await page.getByRole("link", { name: /Historical Analytics/ }).click();
-    await expectAuthenticated(page, "Google Demo");
+    await expectAuthenticated(page, "Local Profile");
     expect(calls.n).toBe(0);
     expect(traffic.unexpected()).toEqual([]);
     expect(traffic.external).toEqual([]);
@@ -212,9 +216,9 @@ test.describe("standard build: simulated authentication without any flag", () =>
     const calls = await installHostileCallback(page);
     const traffic = await watchTraffic(page);
     await page.goto("/");
-    await expectAuthenticated(page, "Google Demo");
+    await expectAuthenticated(page, "Local Profile");
     await page.getByRole("link", { name: /Historical Analytics/ }).click();
-    await expectAuthenticated(page, "Google Demo");
+    await expectAuthenticated(page, "Local Profile");
     await expect(page.getByTestId("history-results")).toBeVisible();
     expect(await marker(page)).toBe(seeded);
     expect(calls.n).toBe(0);

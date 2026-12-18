@@ -32,6 +32,7 @@ export default defineConfig({
           "air-quality.spec.ts",
           "climate-analytics.spec.ts",
           "solar-and-astronomy.spec.ts",
+          "layout-alignment.spec.ts",
         ],
   fullyParallel: false,
   workers: 1,

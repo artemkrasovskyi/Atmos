@@ -110,7 +110,7 @@ export const LocationSearch = forwardRef<LocationSearchHandle>(function Location
           aria-activedescendant={showPopup && highlight >= 0 ? optionId(highlight) : undefined}
           autoComplete="off"
           placeholder="Search city…"
-          className="pl-9 pr-10"
+          className="h-10 pl-9 pr-10"
           value={input}
           onChange={(e) => {
             setInput(e.target.value);
@@ -122,7 +122,7 @@ export const LocationSearch = forwardRef<LocationSearchHandle>(function Location
         {input && (
           <IconButton
             label="Clear search"
-            className="absolute right-0.5 top-0.5 size-8"
+            className="absolute right-1 top-1 size-8"
             onClick={() => {
               setInput("");
               setOpen(false);

@@ -1,11 +1,11 @@
 import { CalendarDays, MapPin, BarChart3 } from "lucide-react";
 import type { Location } from "@atmos/contracts";
 import { Button } from "../../components/ui/button";
+import { PageHeader } from "../../components/layout/page-header";
 import { Panel } from "../../components/ui/panel";
 import { EmptyState, ErrorState } from "../../components/ui/states";
 import { cn } from "../../lib/cn";
 import { useHistoryPresetStore } from "../../store/history-preset";
-import { LocationSearch } from "../location-search/location-search";
 import { baseLabel } from "../location-search/location-search-helpers";
 import { weatherErrorText } from "../weather/current-weather-panel";
 import { HistoryCharts } from "./history-charts";
@@ -35,7 +35,7 @@ function Skeletons() {
 const historyErrorText = (e: unknown) =>
   e instanceof HistoryError && e.kind === "invalid-time-zone"
     ? "This city's time zone could not be interpreted, so no history interval can be built."
-    : "Synthetic history could not be loaded.";
+    : "History data could not be loaded.";
 
 function FilterCard({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
   return (
@@ -63,17 +63,28 @@ export function HistoricalAnalyticsPage() {
 
   return (
     <div className="flex min-h-full flex-col gap-4 p-4 lg:h-full lg:overflow-y-auto">
-      <header className="relative z-20 flex min-w-0 flex-wrap items-start gap-x-4 gap-y-2">
-        <div className="min-w-0 flex-none">
-          <h1 className="text-xl font-semibold">Historical Analytics</h1>
-          <p className="text-xs text-muted">Explore weather patterns and climate data</p>
-        </div>
-        <div className="ml-auto w-full sm:w-72 lg:w-[23rem]">
-          <LocationSearch />
-        </div>
-      </header>
+      <PageHeader
+        title="Historical Analytics"
+        subtitle="Explore weather patterns and climate data"
+        context={
+          <>
+            <span data-testid="history-modeled-context" className="font-medium">
+              Modeled history
+            </span>
+            {shown && (
+              <span data-testid="history-result-context">
+                {baseLabel(shown.location)} · {datasetRange(shown)} ·{" "}
+                {shown.resolution === "daily" ? "Daily" : "Monthly"} values
+              </span>
+            )}
+          </>
+        }
+      />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,0.8fr)]">
+      <div
+        data-testid="history-controls"
+        className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,0.8fr)]"
+      >
         <FilterCard icon={<MapPin aria-hidden className="size-5" />} label="Location">
           <p className="break-words text-sm font-medium" data-testid="history-city">
             {city(v.intent)}
@@ -173,7 +184,7 @@ export function HistoricalAnalyticsPage() {
       {shown && state === "empty" && (
         <div data-testid="history-empty">
           <EmptyState
-            title={`No synthetic readings for ${baseLabel(shown.location)}`}
+            title={`No history data for ${baseLabel(shown.location)}`}
             description={`Nothing is available for ${datasetRange(shown)}.`}
           />
         </div>
@@ -187,7 +198,7 @@ export function HistoricalAnalyticsPage() {
               data-testid="partial-notice"
               className="rounded-panel border border-border bg-surface-2 p-3 text-sm text-muted"
             >
-              Some readings are missing for {baseLabel(shown.location)}. Affected indicators and charts show their
+              Some values are missing for {baseLabel(shown.location)}. Affected indicators and charts show their
               coverage and gaps.
             </p>
           )}
@@ -197,10 +208,6 @@ export function HistoricalAnalyticsPage() {
             data-city-id={shown.location.id}
             data-preset={shown.preset}
           >
-            <p className="mb-3 text-xs text-muted" data-testid="history-result-context">
-              {baseLabel(shown.location)} · {datasetRange(shown)} · {shown.resolution === "daily" ? "Daily" : "Monthly"}{" "}
-              values
-            </p>
             <div className="flex flex-col gap-4">
               <KpiCards dataset={shown} />
               <HistoryCharts dataset={shown} />
@@ -208,11 +215,6 @@ export function HistoricalAnalyticsPage() {
           </section>
         </>
       )}
-
-      <p className="text-xs text-muted" data-testid="synthetic-label">
-        Synthetic demo data, not recorded weather
-        {shown ? ` · ${shown.resolution === "daily" ? "Daily" : "Monthly"} aggregates · ${datasetRange(shown)}` : ""}
-      </p>
     </div>
   );
 }

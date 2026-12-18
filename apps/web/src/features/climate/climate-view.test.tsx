@@ -513,7 +513,7 @@ describe("Climate Analytics page presentation (CAF-AC-001–002, 005, 007–010)
     const app = makeApp();
     app.renderWith();
     expect(await screen.findByRole("heading", { name: "Climate Analytics" })).toBeTruthy();
-    expect(screen.getByTestId("caf-synthetic-label").textContent).toContain("Illustrative synthetic data");
+    expect(screen.getByTestId("caf-modeled-context").textContent).toBe("Modeled climate comparison");
     expect(screen.getByTestId("caf-baseline").textContent).toBe("1991–2020");
     expect(screen.getByTestId("caf-analysis-period").textContent).toBe("2016–2025");
     expect(screen.getByTestId("caf-city").textContent).toBe("Kyiv, Ukraine");
@@ -545,7 +545,7 @@ describe("Climate Analytics page presentation (CAF-AC-001–002, 005, 007–010)
     ]);
     expect(screen.getByTestId("caf-season-convention").textContent).toContain("DJF");
     expect(screen.getByTestId("caf-season-convention").textContent).toContain("excluded");
-    expect(screen.getByTestId("caf-footer-note").textContent).toContain("Synthetic demo values");
+    expect(screen.queryByTestId("caf-footer-note")).toBeNull();
 
     const heatmap = screen.getByTestId("caf-chart-heatmap");
     expect(within(heatmap).getByRole("table")).toBeTruthy();
@@ -567,6 +567,8 @@ describe("Climate Analytics page presentation (CAF-AC-001–002, 005, 007–010)
     const detail = screen.getByTestId("caf-heatmap-detail");
     expect(detail.textContent).toContain("January 2024");
     expect(detail.textContent).toMatch(/Anomaly: [+-]?\d/);
+    expect(detail.textContent).toContain("Analysis-period mean:");
+    expect(detail.textContent).not.toContain("Observed mean");
     expect(detail.textContent).toContain("Baseline Jan coverage: 30 of 30 years");
     const otherCell = screen
       .getAllByTestId("caf-heatmap-cell")
@@ -781,10 +783,10 @@ describe("Climate Analytics page presentation (CAF-AC-001–002, 005, 007–010)
     const app = makeApp();
     app.renderWith();
     await waitFor(() => expect(screen.getByTestId("caf-empty")).toBeTruthy());
-    expect(screen.getByTestId("caf-empty").textContent).toContain("No synthetic climate readings for Kyiv");
+    expect(screen.getByTestId("caf-empty").textContent).toContain("No climate data for Kyiv");
     expect(screen.getByTestId("caf-empty").textContent).toContain("2016–2025");
     expect(screen.queryByTestId("caf-results")).toBeNull();
-    expect(screen.getByTestId("caf-synthetic-label").textContent).toContain("Illustrative synthetic data");
+    expect(screen.getByTestId("caf-modeled-context").textContent).toBe("Modeled climate comparison");
 
     await userEvent.click(screen.getByRole("button", { name: "Last 5 years" }));
     await waitFor(() => expect(screen.getByTestId("caf-error")).toBeTruthy());

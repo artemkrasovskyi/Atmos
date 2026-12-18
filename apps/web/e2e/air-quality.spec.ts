@@ -157,7 +157,13 @@ test.describe("guest entry, shell and layout (AQF-REQ-001, FFE-SHELL-002, AC-001
     await expect(results(page)).toHaveAttribute("data-city-id", "703448");
     await expect(page.getByRole("link", { name: "Air Quality" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(page.getByTestId("aq-synthetic-label")).toHaveText("Synthetic demo data");
+    await expect(page.getByTestId("aq-modeled-context")).toHaveText("Modeled AQ outlook");
+    await expect(page.getByTestId("aq-current-card")).toHaveAttribute(
+      "aria-label",
+      "European AQI for Kyiv at the reference hour",
+    );
+    await expect(page.getByTestId("aq-current-card").getByRole("heading", { name: "European AQI" })).toBeVisible();
+    await expect(page.getByText("Current European AQI")).toHaveCount(0);
     await expect(page.getByTestId("aq-current-context")).toContainText("Kyiv");
     await expect(page.getByTestId("aq-current-context")).toContainText("default");
     await expect(page.getByTestId("aq-shown-context")).toContainText("Kyiv");
@@ -371,7 +377,7 @@ test.describe("shared weather-confirmed city (AQF-REQ-002, AC-003–006)", () =>
     await search(page, "Lviv");
     await pick(page, /Lviv/);
     await expect(page.getByTestId("aq-error")).toContainText("Air quality unavailable for Lviv");
-    await expect(page.getByTestId("aq-error")).toContainText("Synthetic air quality could not be loaded.");
+    await expect(page.getByTestId("aq-error")).toContainText("Air quality data could not be loaded.");
     await expect(page.getByTestId("aq-error")).not.toContainText(/fixture air quality failure|undefined|NaN/);
     await expect(page.getByTestId("aq-current-context")).toContainText("Lviv");
     await expect(page.getByTestId("aq-current-context")).not.toContainText("Kyiv");
@@ -398,13 +404,13 @@ test.describe("shared weather-confirmed city (AQF-REQ-002, AC-003–006)", () =>
     await expect(results(page)).toHaveAttribute("data-city-id", "703448");
     await search(page, "Lviv");
     await pick(page, /Lviv/);
-    await expect(page.getByTestId("aq-empty")).toContainText("No synthetic readings for Lviv");
+    await expect(page.getByTestId("aq-empty")).toContainText("No air quality data for Lviv");
     await expect(page.getByTestId("aq-empty")).not.toContainText("Kyiv");
     await expect(results(page)).toHaveCount(0);
     await expect(page.getByTestId("aq-current-context")).toContainText("Lviv");
     await expect(page.getByTestId("aq-shown-context")).toContainText("Lviv");
     await expect(page.getByTestId("aq-retained-notice")).toHaveCount(0);
-    await expect(page.getByTestId("aq-synthetic-label")).toBeVisible();
+    await expect(page.getByTestId("aq-modeled-context")).toBeVisible();
     expect(await stored(page)).toBe(702550);
   });
 
@@ -493,11 +499,11 @@ test.describe("states, recovery and obsolete results (AQF-REQ-008, AC-014–016)
     await expect(page.getByTestId("aq-skeleton")).toBeVisible();
     await expect(page.getByRole("status", { name: "Loading air quality" })).toBeVisible();
     await expect(results(page)).toHaveCount(0);
-    await expect(page.getByTestId("aq-synthetic-label")).toBeVisible();
+    await expect(page.getByTestId("aq-modeled-context")).toBeVisible();
     hold.release({ outcome: "ok" });
     await expect(results(page)).toBeVisible();
     await expect(page.getByTestId("aq-skeleton")).toHaveCount(0);
-    await expect(page.getByTestId("aq-synthetic-label")).toBeVisible();
+    await expect(page.getByTestId("aq-modeled-context")).toBeVisible();
     expect(reqs).toHaveLength(1);
   });
 
@@ -517,7 +523,7 @@ test.describe("states, recovery and obsolete results (AQF-REQ-008, AC-014–016)
     await expect(results(page)).toBeVisible();
     await expect(page.getByTestId("aq-partial-notice")).toBeVisible();
     await expect(page.getByTestId("aq-partial-notice")).toContainText(/missing/);
-    await expect(page.getByTestId("aq-synthetic-label")).toBeVisible();
+    await expect(page.getByTestId("aq-modeled-context")).toBeVisible();
     await expect(pollutantGroup(page, /Ozone \(O₃\)/)).toContainText("Unavailable");
     await expect(pollutantGroup(page, /Fine particulate matter \(PM2\.5\)/)).not.toContainText("Unavailable");
     const day0 = page.getByTestId("aq-forecast-item-0");
@@ -553,11 +559,11 @@ test.describe("states, recovery and obsolete results (AQF-REQ-008, AC-014–016)
     await mockApi(page);
     await controlAq(page, () => ({ outcome: "ok", empty: true }));
     await page.goto("/air-quality");
-    await expect(page.getByTestId("aq-empty")).toContainText("No synthetic readings for Kyiv");
+    await expect(page.getByTestId("aq-empty")).toContainText("No air quality data for Kyiv");
     await expect(results(page)).toHaveCount(0);
     await expect(page.getByTestId("aq-current-card")).toHaveCount(0);
     await expect(chart(page, "aq-chart-aqi")).toHaveCount(0);
-    await expect(page.getByTestId("aq-synthetic-label")).toBeVisible();
+    await expect(page.getByTestId("aq-modeled-context")).toBeVisible();
     await expect(page.getByTestId("aq-current-context")).toContainText("Kyiv");
   });
 
@@ -566,9 +572,9 @@ test.describe("states, recovery and obsolete results (AQF-REQ-008, AC-014–016)
     const reqs = await controlAq(page, (_r, n) => ({ outcome: n === 1 ? "error" : "ok" }));
     await page.goto("/air-quality");
     await expect(page.getByTestId("aq-error")).toContainText("Air quality unavailable for Kyiv");
-    await expect(page.getByTestId("aq-error")).toContainText("Synthetic air quality could not be loaded.");
+    await expect(page.getByTestId("aq-error")).toContainText("Air quality data could not be loaded.");
     await expect(page.locator("body")).not.toContainText(/fixture air quality failure|undefined|NaN/);
-    await expect(page.getByTestId("aq-synthetic-label")).toBeVisible();
+    await expect(page.getByTestId("aq-modeled-context")).toBeVisible();
     const retry = page.getByRole("button", { name: "Retry air quality" });
     await expect(retry).toBeVisible();
     await retry.focus();
@@ -576,7 +582,7 @@ test.describe("states, recovery and obsolete results (AQF-REQ-008, AC-014–016)
     await retry.click();
     await expect(results(page)).toHaveAttribute("data-city-id", "703448");
     await expect(page.getByTestId("aq-error")).toHaveCount(0);
-    await expect(page.getByTestId("aq-synthetic-label")).toBeVisible();
+    await expect(page.getByTestId("aq-modeled-context")).toBeVisible();
     expect(reqs).toHaveLength(2);
     expect(calls.weather).toEqual([]);
     expect(await stored(page)).toBeNull();
@@ -598,7 +604,7 @@ test.describe("states, recovery and obsolete results (AQF-REQ-008, AC-014–016)
     await expect(page.getByTestId("aq-retained-notice")).toContainText("Fri 11 Dec · 12:00");
     await expect(results(page)).toHaveAttribute("data-city-id", "703448");
     await expect(page.getByTestId("aq-current-context")).toContainText("Zoneless");
-    await expect(page.getByTestId("aq-synthetic-label")).toBeVisible();
+    await expect(page.getByTestId("aq-modeled-context")).toBeVisible();
     expect(reqs.some((r) => r.locationId === 5555)).toBe(false);
     await expect(page.getByRole("button", { name: "Retry air quality" })).toBeVisible();
     await page.getByRole("button", { name: "Retry air quality" }).click();
@@ -1025,7 +1031,7 @@ test.describe("values, charts, accessibility and layout (AQF-REQ-003–007/010, 
     await expect(page.getByRole("button", { name: /refresh/i })).toHaveCount(0);
     await expect(page.getByText(/freshness|cooldown|last updated|observed/i)).toHaveCount(0);
     expect(calls.other).toEqual([]);
-    await expect(page.getByTestId("aq-synthetic-label")).toBeVisible();
+    await expect(page.getByTestId("aq-modeled-context")).toBeVisible();
   });
 
   test("no horizontal overflow or clipping at 1440 (expanded/collapsed), 820 and 390; focus and names stay visible", async ({
@@ -1056,7 +1062,7 @@ test.describe("values, charts, accessibility and layout (AQF-REQ-003–007/010, 
         expect(b.x + b.width, `${id} right @${width}`).toBeLessThanOrEqual(width + 1);
       }
       await expect(page.getByRole("combobox", { name: "Search city" })).toBeVisible();
-      await expect(page.getByTestId("aq-synthetic-label")).toBeVisible();
+      await expect(page.getByTestId("aq-modeled-context")).toBeVisible();
     };
     await check(1440, 1000);
     await page.getByRole("button", { name: "Collapse sidebar" }).click();

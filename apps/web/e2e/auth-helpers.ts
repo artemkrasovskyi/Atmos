@@ -99,6 +99,6 @@ export const marker = (page: Page) => page.evaluate((k) => localStorage.getItem(
 export async function expectGuest(page: Page) {
   await expect(account(page).getByRole("button", { name: "Sign in" })).toBeVisible();
 }
-export async function expectAuthenticated(page: Page, name = "Demo User") {
+export async function expectAuthenticated(page: Page, name = "Local User") {
   await expect(page.getByTestId("account-name")).toHaveText(name);
 }

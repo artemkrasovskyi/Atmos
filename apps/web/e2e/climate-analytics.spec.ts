@@ -216,7 +216,7 @@ test.describe("route, shell, layout and period (CAF-AC-001, 002, 005, 017)", () 
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByText(/log in/i)).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Climate Analytics" })).toHaveAttribute("aria-current", "page");
-    await expect(page.getByTestId("caf-synthetic-label")).toContainText("Illustrative synthetic data");
+    await expect(page.getByTestId("caf-modeled-context")).toHaveText("Modeled climate comparison");
     await expect(page.getByTestId("caf-city")).toHaveText("Kyiv, Ukraine");
     await expect(page.getByTestId("caf-city-status")).toHaveText("Default location · Weather not confirmed");
     await expect(page.getByTestId("caf-analysis-period")).toHaveText("2016–2025");
@@ -264,8 +264,8 @@ test.describe("route, shell, layout and period (CAF-AC-001, 002, 005, 017)", () 
 
     await expect(page.getByTestId("caf-season-convention")).toContainText("DJF");
     await expect(page.getByTestId("caf-season-convention")).toContainText("excluded");
-    await expect(page.getByTestId("caf-footer-note")).toContainText("Synthetic demo values");
-    await expect(page.getByTestId("caf-footer-note")).toContainText("1991–2020");
+    await expect(page.getByTestId("caf-footer-note")).toHaveCount(0);
+    await expect(page.getByTestId("caf-baseline")).toContainText("1991–2020");
 
     const heatmap = page.getByTestId("caf-chart-heatmap");
     const heatmapTable = heatmap.getByRole("table", { name: "Monthly temperature anomalies by year and month" });
@@ -292,6 +292,8 @@ test.describe("route, shell, layout and period (CAF-AC-001, 002, 005, 017)", () 
     await expect(cell).toBeFocused();
     await expect(page.getByTestId("caf-heatmap-detail")).toContainText("January 2024");
     await expect(page.getByTestId("caf-heatmap-detail")).toContainText("Anomaly: ");
+    await expect(page.getByTestId("caf-heatmap-detail")).toContainText("Analysis-period mean:");
+    await expect(page.getByTestId("caf-heatmap-detail")).not.toContainText("Observed mean");
     await expect(page.getByTestId("caf-heatmap-detail")).toContainText("Baseline Jan coverage: 30 of 30 years");
     const otherCell = page.locator('[data-testid="caf-heatmap-cell"][data-year="2023"][data-month="12"]');
     await otherCell.hover();
@@ -758,7 +760,7 @@ test.describe("states, fixtures and races (CAF-AC-006, 011–016)", () => {
     await expect(page.getByTestId("caf-skeleton")).toBeVisible();
     await expect(page.getByTestId("caf-skeleton-cards").locator("li")).toHaveCount(4);
     await expect(page.locator('[data-testid^="caf-skeleton-"]')).toHaveCount(5);
-    await expect(page.getByTestId("caf-synthetic-label")).toContainText("Illustrative synthetic data");
+    await expect(page.getByTestId("caf-modeled-context")).toHaveText("Modeled climate comparison");
     await expect(results(page)).toHaveCount(0);
     firstGate.release({ outcome: "ok" });
     await expect(results(page)).toBeVisible();
@@ -771,7 +773,7 @@ test.describe("states, fixtures and races (CAF-AC-006, 011–016)", () => {
     await expect(page.getByTestId("caf-retained-notice")).toContainText("loading Kyiv, Ukraine");
     await expect(page.getByTestId("caf-analysis-period")).toHaveText("2006–2025");
     await expect(results(page)).toHaveAttribute("data-preset", "10y");
-    await expect(page.getByTestId("caf-synthetic-label")).toContainText("Illustrative synthetic data");
+    await expect(page.getByTestId("caf-modeled-context")).toHaveText("Modeled climate comparison");
     secondGate.release({ outcome: "error" });
     await expect(page.getByTestId("caf-error")).toContainText("2006–2025");
     await expect(page.getByTestId("caf-error")).toContainText("Last 20 years");
@@ -887,7 +889,7 @@ test.describe("states, fixtures and races (CAF-AC-006, 011–016)", () => {
     await expect(page.getByTestId("caf-error")).toContainText("Climate analytics unavailable for Kyiv, Ukraine");
     await expect(page.getByTestId("caf-error")).toContainText("2016–2025");
     await expect(page.getByTestId("caf-error")).not.toContainText("fixture climate failure");
-    await expect(page.getByTestId("caf-synthetic-label")).toContainText("Illustrative synthetic data");
+    await expect(page.getByTestId("caf-modeled-context")).toHaveText("Modeled climate comparison");
     await page.getByRole("button", { name: "Retry climate" }).click();
     await expect(results(page)).toBeVisible();
     expect(requests).toHaveLength(2);
@@ -909,7 +911,7 @@ test.describe("states, fixtures and races (CAF-AC-006, 011–016)", () => {
     await page.goto("/climate-analytics");
     await expect(results(page)).toHaveAttribute("data-state", "partial");
     await expect(page.getByTestId("caf-partial-notice")).toContainText(
-      "Some synthetic climate readings are missing for Kyiv, Ukraine",
+      "Some climate values are missing for Kyiv, Ukraine",
     );
     const summary = page.getByTestId("caf-coverage-summary");
     await expect(summary).toContainText(
@@ -1007,12 +1009,12 @@ test.describe("states, fixtures and races (CAF-AC-006, 011–016)", () => {
     await search(page, "Lviv");
     await pick(page, /Lviv/);
     await expect.poll(() => stored(page)).toBe(702550);
-    await expect(page.getByTestId("caf-empty")).toContainText("No synthetic climate readings for Lviv, Ukraine");
+    await expect(page.getByTestId("caf-empty")).toContainText("No climate data for Lviv, Ukraine");
     await expect(page.getByTestId("caf-empty")).toContainText("2016–2025");
     await expect(page.getByTestId("caf-empty")).toContainText("1991–2020");
     await expect(results(page)).toHaveCount(0);
     await expect(page.getByTestId("caf-retained-notice")).toHaveCount(0);
-    await expect(page.getByTestId("caf-synthetic-label")).toContainText("Illustrative synthetic data");
+    await expect(page.getByTestId("caf-modeled-context")).toHaveText("Modeled climate comparison");
     await page.getByRole("link", { name: "Climate Analytics" }).click();
     await expect(page.getByTestId("caf-empty")).toBeVisible();
     await page.reload();

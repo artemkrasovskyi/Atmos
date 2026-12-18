@@ -144,7 +144,7 @@ test.describe("route, shell and layout (REQ-001, FFE-SHELL-002)", () => {
     expect(await stored(page)).toBeNull();
     expect(reqs).toEqual([{ locationId: 703448, preset: "30d", referenceDate: "2026-12-11" }]);
     await expect(page.getByTestId("history-resolution")).toHaveText("Daily");
-    await expect(page.getByTestId("synthetic-label")).toContainText("Synthetic");
+    await expect(page.getByTestId("history-modeled-context")).toHaveText("Modeled history");
 
     const y = async (id: string) => (await page.getByTestId(id).boundingBox())!;
     const [city, period, kpi, chart1, chart2, chart3] = [
@@ -327,6 +327,10 @@ test.describe("search and shared location (REQ-002)", () => {
     await expect(results(page)).toHaveAttribute("data-city-id", "703448"); // A still shown
     await expect(page.getByTestId("retained-notice")).toContainText("Kyiv");
     await expect(page.getByTestId("retained-notice")).toContainText("11 Nov 2026 – 10 Dec 2026");
+    await expect(page.getByTestId("history-modeled-context")).toHaveText("Modeled history");
+    await expect(page.getByTestId("history-result-context")).toContainText("Kyiv, Ukraine");
+    await expect(page.getByTestId("history-result-context")).toContainText("11 Nov 2026 – 10 Dec 2026");
+    await expect(page.getByTestId("history-result-context")).toContainText("Daily values");
     expect(await stored(page)).toBe(703448);
     weatherGate.release();
     await expect(results(page)).toHaveAttribute("data-city-id", "702550");
@@ -580,7 +584,7 @@ test.describe("states, retention and recovery (REQ-007)", () => {
     await mockApi(page);
     await controlHistory(page, () => ({ outcome: "ok", empty: true }));
     await page.goto("/analytics");
-    await expect(page.getByTestId("history-empty")).toContainText("No synthetic readings for Kyiv");
+    await expect(page.getByTestId("history-empty")).toContainText("No history data for Kyiv");
     await expect(page.getByTestId("history-empty")).toContainText("11 Nov 2026 – 10 Dec 2026");
     await expect(page.getByTestId("kpi-temperature")).toHaveCount(0);
   });
@@ -684,7 +688,7 @@ test.describe("request policy and isolation (REQ-008, REQ-009)", () => {
     expect(calls.other).toEqual([]);
   });
 
-  test("synthetic history is repeatable per city and visibly synthetic; no history endpoint or provider call", async ({
+  test("modeled history is repeatable per city and identified as modeled; no history endpoint or provider call", async ({
     page,
   }) => {
     const calls = await mockApi(page);
@@ -699,7 +703,7 @@ test.describe("request policy and isolation (REQ-008, REQ-009)", () => {
     await search(page, "Lviv");
     await pick(page, /Lviv/);
     await expect(results(page)).toHaveAttribute("data-city-id", "702550");
-    await expect(page.getByTestId("synthetic-label")).toContainText("Synthetic demo data");
+    await expect(page.getByTestId("history-modeled-context")).toHaveText("Modeled history");
     expect(calls.other).toEqual([]);
     expect(calls.weather).toEqual(["702550"]);
   });

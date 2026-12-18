@@ -14,12 +14,12 @@ export function CurrentAqiCard({ dataset }: { dataset: AirQualityDataset }) {
     <Panel
       data-testid="aq-current-card"
       role="group"
-      aria-label={`Current European AQI in ${dataset.location.city}`}
+      aria-label={`European AQI for ${dataset.location.city} at the reference hour`}
       className="flex min-w-0 flex-col gap-4"
     >
       <div>
-        <h2 className="text-base font-semibold">Current European AQI</h2>
-        <p className="text-xs text-muted">Index with six European AQI bands</p>
+        <h2 className="text-base font-semibold">European AQI</h2>
+        <p className="text-xs text-muted">Index at the reference hour with six European AQI bands</p>
       </div>
 
       <div className="flex min-w-0 items-end justify-between gap-4">

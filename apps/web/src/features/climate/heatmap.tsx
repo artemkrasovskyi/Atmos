@@ -58,13 +58,13 @@ export function Heatmap({ model }: { model: ClimateViewModel }) {
     <Panel
       data-testid="caf-chart-heatmap"
       role="figure"
-      aria-label={`Monthly temperature anomalies, ${unitLabel}, difference from ${BASELINE_LABEL} baseline`}
+      aria-label={`Monthly temperature anomalies, analysis-period means minus ${BASELINE_LABEL} baseline, ${unitLabel}`}
       className="flex min-w-0 flex-col gap-3 p-4"
     >
       <div>
         <h2 className="text-base font-semibold">Monthly temperature anomalies</h2>
         <p className="text-xs text-muted">
-          Difference from the {BASELINE_LABEL} baseline · {unitLabel}
+          Analysis-period monthly means minus the {BASELINE_LABEL} baseline · {unitLabel}
         </p>
       </div>
 
@@ -81,7 +81,8 @@ export function Heatmap({ model }: { model: ClimateViewModel }) {
           aria-label="Monthly temperature anomalies by year and month"
         >
           <caption className="sr-only">
-            Monthly mean temperature difference from the {BASELINE_LABEL} baseline in {unitLabel}
+            Analysis-period monthly mean temperature difference from the {BASELINE_LABEL} baseline in{" "}
+            {unitLabel}
           </caption>
           <thead>
             <tr>
@@ -165,7 +166,7 @@ export function Heatmap({ model }: { model: ClimateViewModel }) {
               {inspectedCell.anomaly === null
                 ? `Anomaly: ${UNAVAILABLE} (${unavailableReasonText(inspectedCell)})`
                 : `Anomaly: ${formatTemperatureDelta(inspectedCell.anomaly, units)}`}{" "}
-              · Observed mean: {formatTemperature(inspectedCell.observedTemperatureC, units)} · Baseline{" "}
+              · Analysis-period mean: {formatTemperature(inspectedCell.observedTemperatureC, units)} · Baseline{" "}
               {MONTHS_FULL[inspectedCell.month - 1]} mean:{" "}
               {formatTemperature(inspectedCell.baselineMeanC, units)}
             </p>

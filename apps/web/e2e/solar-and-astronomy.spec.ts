@@ -244,7 +244,7 @@ const outlineOf = (locator: Locator) =>
   locator.evaluate((element) => getComputedStyle(element).outlineStyle);
 
 test.describe("route, shell, composition and rendered charts (SAA-AC-001, 002, 015â€“017, 021)", () => {
-  test("guest opens Solar directly with illustrative labels, no Weather calls, composition, and rendered charts", async ({
+  test("guest opens Solar directly with modeled context, no Weather calls, composition, and rendered charts", async ({
     page,
   }) => {
     const calls = await mockApi(page);
@@ -256,8 +256,8 @@ test.describe("route, shell, composition and rendered charts (SAA-AC-001, 002, 0
       "aria-current",
       "page",
     );
-    await expect(page.getByTestId("saa-synthetic-label")).toContainText("Illustrative synthetic data");
-    await expect(page.getByTestId("saa-footer-note")).toContainText("Illustrative synthetic demo values");
+    await expect(page.getByTestId("saa-modeled-context")).toHaveText("Modeled solar and lunar values");
+    await expect(page.getByTestId("saa-footer-note")).toHaveCount(0);
     await expect(results(page)).toBeVisible();
     await expect(results(page)).toHaveAttribute("data-city-id", "703448");
     await expect(results(page)).toHaveAttribute("data-date", "2026-12-11");
@@ -990,7 +990,7 @@ test.describe("layouts, states, fixtures and responsive reflow (SAA-AC-002, 019â
           .locator('xpath=ancestor::*[@aria-hidden="true"]')
           .count(),
       ).toBeGreaterThan(0);
-      await expect(casePage.getByTestId("saa-synthetic-label")).toContainText("Illustrative synthetic data");
+      await expect(casePage.getByTestId("saa-modeled-context")).toHaveText("Modeled solar and lunar values");
       await expect(casePage.getByTestId("saa-timeline-panel")).toHaveCount(0);
       await expectNoPageOverflow(casePage, `${size.label} loading`);
 
@@ -1143,7 +1143,7 @@ test.describe("layouts, states, fixtures and responsive reflow (SAA-AC-002, 019â
     await seed(emptyPage, kyiv);
     await emptyPage.goto("/solar-and-astronomy");
     await expect(results(emptyPage)).toHaveAttribute("data-state", "empty");
-    await expect(emptyPage.getByTestId("saa-empty")).toContainText("No illustrative Solar data for Kyiv, Ukraine");
+    await expect(emptyPage.getByTestId("saa-empty")).toContainText("No Solar data for Kyiv, Ukraine");
     await expect(emptyPage.getByTestId("saa-timeline-panel")).toBeVisible();
     await expect(emptyPage.getByTestId("saa-moon-panel")).toBeVisible();
     await expect(emptyPage.getByTestId("saa-forecast-card")).toHaveCount(7);
@@ -1170,7 +1170,7 @@ test.describe("layouts, states, fixtures and responsive reflow (SAA-AC-002, 019â
     await expect(errorPage.getByTestId("saa-error")).toBeVisible();
     await expect(errorPage.getByTestId("saa-error")).toContainText("Solar data unavailable for Kyiv, Ukraine");
     await expect(errorPage.getByTestId("saa-error")).not.toContainText("fixture solar failure");
-    await expect(errorPage.getByTestId("saa-synthetic-label")).toContainText("Illustrative synthetic data");
+    await expect(errorPage.getByTestId("saa-modeled-context")).toHaveText("Modeled solar and lunar values");
     await expect(errorPage.getByTestId("saa-timeline-panel")).toBeVisible();
     await expect(errorPage.getByRole("button", { name: "Retry Weather" })).toHaveCount(0);
     await errorPage.getByRole("button", { name: "Retry Solar" }).click();
@@ -1221,7 +1221,7 @@ test.describe("layouts, states, fixtures and responsive reflow (SAA-AC-002, 019â
     expect(requests).toHaveLength(1);
   });
 
-  test("reserved feedback geometry keeps panel bounds stable across success, partial, empty and error", async ({
+  test("normal-flow notices expand feedback without shifting result grid slots, and retry stays reachable", async ({
     context,
   }) => {
     const layouts = [
@@ -1268,10 +1268,7 @@ test.describe("layouts, states, fixtures and responsive reflow (SAA-AC-002, 019â
         },
       },
     ];
-    const regionIds = [
-      "saa-location-control",
-      "saa-date-control",
-      "saa-feedback",
+    const panelIds = [
       "saa-timeline-panel",
       "saa-moon-panel",
       "saa-forecast-panel",
@@ -1280,7 +1277,12 @@ test.describe("layouts, states, fixtures and responsive reflow (SAA-AC-002, 019â
       "saa-chart-uv",
     ];
     for (const layout of layouts) {
-      let baseline: Record<string, Box> | undefined;
+      let baseline:
+        | {
+            controls: Record<string, Box>;
+            panels: Record<string, { dy: number; width: number; height: number }>;
+          }
+        | undefined;
       for (const state of states) {
         const statePage = await context.newPage();
         await statePage.setViewportSize({ width: layout.width, height: layout.height });
@@ -1301,22 +1303,194 @@ test.describe("layouts, states, fixtures and responsive reflow (SAA-AC-002, 019â
         await statePage.goto("/solar-and-astronomy");
         await state.ready(statePage);
         await expectNoPageOverflow(statePage, `${layout.label} ${state.name}`);
-        const boxes: Record<string, Box> = {};
-        for (const id of regionIds) boxes[id] = await boxOf(statePage.getByTestId(id));
-        if (!baseline) {
-          baseline = boxes;
+        const feedback = statePage.getByTestId("saa-feedback");
+        const feedbackBox = await boxOf(feedback);
+        const feedbackStyle = await feedback.evaluate((el) => {
+          const s = getComputedStyle(el);
+          return {
+            overflowY: s.overflowY,
+            scrollHeight: el.scrollHeight,
+            clientHeight: el.clientHeight,
+          };
+        });
+        expect(feedbackStyle.overflowY, `${layout.label} ${state.name} no nested scroll`).toBe("visible");
+        expect(
+          feedbackStyle.scrollHeight,
+          `${layout.label} ${state.name} feedback height fits content`,
+        ).toBeLessThanOrEqual(feedbackStyle.clientHeight + 1);
+        const notices = statePage.getByTestId("saa-feedback-notices");
+        if (state.name === "success") {
+          await expect(notices).toHaveCount(0);
+          expect(feedbackBox.height, `${layout.label} compact success feedback`).toBeLessThanOrEqual(19);
         } else {
-          for (const id of regionIds) {
-            expectBoxNear(baseline[id]!, boxes[id]!, `${layout.label} ${state.name} ${id}`);
+          await expect(notices).toBeVisible();
+          expect(feedbackBox.height, `${layout.label} ${state.name} notice expands feedback`).toBeGreaterThan(19);
+        }
+        // The compact snapshot/modeled context line is always the first line of feedback.
+        const headingBox = await boxOf(statePage.getByTestId("saa-snapshot-heading"));
+        expect(headingBox.height).toBeLessThanOrEqual(19);
+        await expect(statePage.getByTestId("saa-modeled-context")).toHaveText("Modeled solar and lunar values");
+        if (state.name === "partial") {
+          await expect(statePage.getByTestId("saa-partial-notice")).toBeVisible();
+        }
+        if (state.name === "empty") {
+          await expect(statePage.getByTestId("saa-empty")).toBeVisible();
+        }
+        if (state.name === "error") {
+          await expect(statePage.getByTestId("saa-error")).toBeVisible();
+          const retry = statePage.getByRole("button", { name: "Retry Solar" });
+          await expect(retry).toBeVisible();
+          const retryBox = await boxOf(retry);
+          expect(retryBox.width).toBeGreaterThan(0);
+          expect(retryBox.height).toBeGreaterThan(0);
+        }
+        if (state.name === "error") {
+          await expect(statePage.getByTestId("saa-forecast-panel")).toContainText("Unavailable");
+        } else {
+          await expect(statePage.getByTestId("saa-forecast-card")).toHaveCount(7);
+        }
+        const controls: Record<string, Box> = {
+          location: await boxOf(statePage.getByTestId("saa-location-control")),
+          date: await boxOf(statePage.getByTestId("saa-date-control")),
+        };
+        const timelineBox = await boxOf(statePage.getByTestId("saa-timeline-panel"));
+        const panels: Record<string, { dy: number; width: number; height: number }> = {};
+        for (const id of panelIds) {
+          const b = await boxOf(statePage.getByTestId(id));
+          panels[id] = {
+            dy: +(b.y - timelineBox.y).toFixed(2),
+            width: b.width,
+            height: b.height,
+          };
+        }
+        if (!baseline) {
+          baseline = { controls, panels };
+        } else {
+          expectBoxNear(baseline.controls.location!, controls.location!, `${layout.label} ${state.name} location control`);
+          expectBoxNear(baseline.controls.date!, controls.date!, `${layout.label} ${state.name} date control`);
+          for (const id of panelIds) {
+            const actual = panels[id]!;
+            const expected = baseline.panels[id]!;
+            expect(Math.abs(actual.dy - expected.dy), `${layout.label} ${state.name} ${id} relative y`).toBeLessThanOrEqual(2);
+            expect(Math.abs(actual.width - expected.width), `${layout.label} ${state.name} ${id} width`).toBeLessThanOrEqual(2);
+            expect(Math.abs(actual.height - expected.height), `${layout.label} ${state.name} ${id} height`).toBeLessThanOrEqual(2);
           }
         }
         if (state.name === "error") {
           await statePage.getByRole("button", { name: "Retry Solar" }).click();
           await expect(results(statePage)).toBeVisible();
           await expect(statePage.getByTestId("saa-error")).toHaveCount(0);
+          await expect(statePage.getByTestId("saa-feedback-notices")).toHaveCount(0);
         }
         await statePage.close();
       }
+    }
+  });
+
+  test("pending and retained notices expand in normal flow at desktop sidebar states and phones", async ({
+    context,
+  }) => {
+    const layouts = [
+      { label: "1440 expanded", width: 1440, height: 1000, collapse: false },
+      { label: "1440 collapsed", width: 1440, height: 1000, collapse: true },
+      { label: "390", width: 390, height: 844, collapse: false },
+      { label: "320", width: 320, height: 640, collapse: false },
+    ];
+    const feedbackState = (page: Page) =>
+      page.getByTestId("saa-feedback").evaluate((element) => {
+        const style = getComputedStyle(element);
+        return {
+          overflowY: style.overflowY,
+          height: element.getBoundingClientRect().height,
+          scrollHeight: element.scrollHeight,
+          clientHeight: element.clientHeight,
+        };
+      });
+    for (const layout of layouts) {
+      // Retained result while the confirmed replacement's Solar dataset is loading.
+      const retainedPage = await context.newPage();
+      await retainedPage.setViewportSize({ width: layout.width, height: layout.height });
+      await mockApi(retainedPage);
+      const lvivGate = gate<SolarInstr>();
+      await controlSolar(retainedPage, (request) =>
+        request.locationId === 702550 ? lvivGate.promise : { outcome: "ok" },
+      );
+      await forceSeed(retainedPage, kyiv);
+      await retainedPage.addInitScript((collapsed) => {
+        localStorage.setItem("atmos.sidebar", JSON.stringify({ v: 1, collapsed }));
+      }, layout.collapse);
+      await retainedPage.goto("/solar-and-astronomy");
+      await expect(results(retainedPage)).toHaveAttribute("data-city-id", "703448");
+      await search(retainedPage, "Lviv");
+      await pick(retainedPage, /Lviv/);
+      await expect(retainedPage.getByTestId("saa-retained-notice")).toBeVisible();
+      await expect(retainedPage.getByTestId("saa-location-control")).toContainText("Lviv, Ukraine");
+      await expect(retainedPage.getByTestId("saa-snapshot-heading")).toContainText("Kyiv, Ukraine");
+      await expect(retainedPage.getByTestId("saa-snapshot-heading")).toContainText("previous result");
+      await expect(retainedPage.getByTestId("saa-modeled-context")).toHaveText(
+        "Modeled solar and lunar values",
+      );
+      await expect(dateControl(retainedPage)).toBeDisabled();
+      await expect(retainedPage.getByTestId("saa-forecast-card").first()).toBeDisabled();
+      const retainedFeedback = await feedbackState(retainedPage);
+      expect(retainedFeedback.overflowY, `${layout.label} retained no nested scroll`).toBe("visible");
+      expect(retainedFeedback.height, `${layout.label} retained expands feedback`).toBeGreaterThan(19);
+      expect(retainedFeedback.scrollHeight, `${layout.label} retained fits content`).toBeLessThanOrEqual(
+        retainedFeedback.clientHeight + 1,
+      );
+      await expectNoPageOverflow(retainedPage, `${layout.label} retained`);
+      lvivGate.release({ outcome: "ok" });
+      await expect(results(retainedPage)).toHaveAttribute("data-city-id", "702550");
+      await expect(retainedPage.getByTestId("saa-retained-notice")).toHaveCount(0);
+      await expect(dateControl(retainedPage)).toBeEnabled();
+      expect((await feedbackState(retainedPage)).height).toBeLessThanOrEqual(19);
+      await retainedPage.close();
+
+      // Pending Weather confirmation keeps the active result current and offers retry on failure.
+      const pendingPage = await context.newPage();
+      await pendingPage.setViewportSize({ width: layout.width, height: layout.height });
+      const weatherGate = gate<"ok" | "error">();
+      await mockApi(pendingPage, {
+        weather: async (id, route) => {
+          if (id === "702550") {
+            const outcome = await weatherGate.promise;
+            if (outcome === "error") return route.fulfill({ status: 503, json: {} });
+          }
+          return route.fulfill({ json: weatherFor(id) });
+        },
+      });
+      await controlSolar(pendingPage);
+      await forceSeed(pendingPage, kyiv);
+      await pendingPage.addInitScript((collapsed) => {
+        localStorage.setItem("atmos.sidebar", JSON.stringify({ v: 1, collapsed }));
+      }, layout.collapse);
+      await pendingPage.goto("/solar-and-astronomy");
+      await expect(results(pendingPage)).toHaveAttribute("data-city-id", "703448");
+      await search(pendingPage, "Lviv");
+      await pick(pendingPage, /Lviv/);
+      const pendingNotice = pendingPage.getByTestId("saa-weather-notice");
+      await expect(pendingNotice).toContainText("Confirming Weather for Lviv");
+      await expect(pendingPage.getByTestId("saa-location-control")).toContainText("Lviv, Ukraine");
+      await expect(results(pendingPage)).toHaveAttribute("data-city-id", "703448");
+      await expect(results(pendingPage)).toHaveAttribute("data-current", "true");
+      const pendingFeedback = await feedbackState(pendingPage);
+      expect(pendingFeedback.overflowY, `${layout.label} pending no nested scroll`).toBe("visible");
+      expect(pendingFeedback.height, `${layout.label} pending expands feedback`).toBeGreaterThan(19);
+      await expectNoPageOverflow(pendingPage, `${layout.label} pending`);
+      weatherGate.release("error");
+      await expect(pendingNotice).toContainText("could not be confirmed");
+      const retryWeather = pendingPage.getByRole("button", { name: "Retry Weather" });
+      await expect(retryWeather).toBeVisible();
+      const retryBox = await boxOf(retryWeather);
+      expect(retryBox.width, `${layout.label} retry reachable`).toBeGreaterThan(0);
+      expect(retryBox.height, `${layout.label} retry reachable`).toBeGreaterThan(0);
+      const failedFeedback = await feedbackState(pendingPage);
+      expect(failedFeedback.overflowY, `${layout.label} failed weather no nested scroll`).toBe("visible");
+      expect(failedFeedback.scrollHeight, `${layout.label} failed weather fits content`).toBeLessThanOrEqual(
+        failedFeedback.clientHeight + 1,
+      );
+      await expectNoPageOverflow(pendingPage, `${layout.label} failed weather`);
+      await pendingPage.close();
     }
   });
 });

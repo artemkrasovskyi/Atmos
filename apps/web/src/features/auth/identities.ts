@@ -4,16 +4,16 @@ import type { AuthUser } from "./types";
 export const IDENTITIES = {
   "demo-email": {
     id: "demo-email",
-    name: "Demo User",
-    email: "demo.user@atmos.example",
-    initials: "DU",
+    name: "Local User",
+    email: "local.user@atmos.example",
+    initials: "LU",
     provider: "email",
   },
   "demo-google": {
     id: "demo-google",
-    name: "Google Demo",
-    email: "google.demo@atmos.example",
-    initials: "GD",
+    name: "Local Profile",
+    email: "local.google@atmos.example",
+    initials: "LP",
     provider: "google",
   },
 } as const satisfies Record<string, AuthUser>;

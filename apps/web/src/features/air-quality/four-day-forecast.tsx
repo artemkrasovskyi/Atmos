@@ -17,7 +17,7 @@ export function FourDayForecast({ dataset }: { dataset: AirQualityDataset }) {
         <h2 className="text-base font-semibold">4-day forecast</h2>
         <p className="text-xs text-muted">Daily maximum European AQI</p>
       </div>
-      <ol className="m-0 grid min-w-0 list-none grid-cols-2 gap-2 p-0 xl:grid-cols-4">
+      <ol className="m-0 grid min-w-0 list-none grid-cols-2 gap-3 p-0 xl:grid-cols-4">
         {days.map((day, index) => (
           <li
             key={day.date}

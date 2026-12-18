@@ -1,7 +1,6 @@
 import { Panel } from "../../components/ui/panel";
 import { cn } from "../../lib/cn";
 import { MONTHS_SHORT, rangeLabel } from "./format";
-import { SeasonConvention } from "./season-cards";
 import {
   CLIMATE_BASELINE,
   presetInfo,
@@ -137,8 +136,6 @@ export function ClimateSkeletons({
         ))}
       </ul>
 
-      <SeasonConvention />
-
       <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel
           data-testid="caf-skeleton-heatmap"
@@ -146,7 +143,7 @@ export function ClimateSkeletons({
         >
           <SkeletonPanelHeader
             title="Monthly temperature anomalies"
-            subtitle={`Difference from the ${baselineLabel} baseline · ${temperatureUnit}`}
+            subtitle={`Analysis-period monthly means minus the ${baselineLabel} baseline · ${temperatureUnit}`}
           />
           <div className="relative overflow-x-auto rounded-control" aria-hidden="true">
             <table className="w-full min-w-[21rem] border-separate border-spacing-0.5 text-xs">
@@ -218,7 +215,7 @@ export function ClimateSkeletons({
         <SkeletonChartPanel
           testId="caf-skeleton-seasonal-temperature"
           title="Seasonal temperature"
-          subtitle={`Average by season · ${temperatureUnit}`}
+          subtitle={`Baseline vs analysis-period seasonal means · ${temperatureUnit}`}
           baselineLabel={baselineLabel}
           analysisLabel={analysisLabel}
           unit={temperatureUnit}
@@ -228,7 +225,7 @@ export function ClimateSkeletons({
         <SkeletonChartPanel
           testId="caf-skeleton-monthly-temperature"
           title="Average monthly temperature"
-          subtitle={`Mean temperatures · ${temperatureUnit}`}
+          subtitle={`Baseline and analysis-period monthly means · ${temperatureUnit}`}
           baselineLabel={baselineLabel}
           analysisLabel={analysisLabel}
           unit={temperatureUnit}
@@ -238,7 +235,7 @@ export function ClimateSkeletons({
         <SkeletonChartPanel
           testId="caf-skeleton-monthly-precipitation"
           title="Average monthly precipitation"
-          subtitle={`Mean monthly total per calendar month · ${precipitationUnit}`}
+          subtitle={`Baseline and analysis-period mean monthly totals · ${precipitationUnit}`}
           baselineLabel={baselineLabel}
           analysisLabel={analysisLabel}
           unit={precipitationUnit}

@@ -583,7 +583,7 @@ export function SolarCharts({ day, zone }: { day: SolarDayModel | undefined; zon
     radiation?.energyMJ === null || radiation?.energyMJ === undefined;
   const uvMaxUnavailable = uv?.max === null || uv?.max === undefined;
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+    <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
       <ElevationPanel day={day} zone={zone} />
       <div className="flex min-w-0 flex-col gap-4">
         <HourlyBarPanel
@@ -663,7 +663,7 @@ export function SolarCharts({ day, zone }: { day: SolarDayModel | undefined; zon
 
 export function SolarChartsSkeleton({ zone }: { zone: string }) {
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+    <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
       <Panel data-testid="saa-skeleton-elevation" className="flex min-w-0 flex-col gap-3 p-4">
         <div>
           <h2 className="text-base font-semibold">Solar elevation</h2>

@@ -30,7 +30,7 @@ const openSignUp = async (page: Page) => {
   await account(page).getByRole("button", { name: "Sign up" }).click();
   await expect(dialog(page).getByRole("heading", { name: "Create account" })).toBeVisible();
 };
-const fillSignIn = async (page: Page, email = "demo@example.com", password = SENTINEL) => {
+const fillSignIn = async (page: Page, email = "local@example.com", password = SENTINEL) => {
   await dialog(page).getByLabel("Email").fill(email);
   await dialog(page).locator('input[name="password"]').fill(password);
 };
@@ -65,14 +65,14 @@ test.describe("public access and session lifecycle (AF-FE-AC-001, 002, 012–016
     await expect(page.getByText(/Account & Preferences/)).toHaveCount(0);
   });
 
-  test("restores a demo session across reload and routes; expiry returns to guest", async ({ page }) => {
+  test("restores a local session across reload and routes; expiry returns to guest", async ({ page }) => {
     await mockApp(page);
     await page.goto("/");
     await openSignIn(page);
     await fillSignIn(page);
     await submit(page, "Sign in").click();
     await expectAuthenticated(page);
-    await expect(page.getByTestId("account-initials")).toHaveText("DU");
+    await expect(page.getByTestId("account-initials")).toHaveText("LU");
     expect(JSON.parse((await marker(page))!)).toEqual({ v: 1, identityId: "demo-email" });
 
     await page.reload();
@@ -205,7 +205,8 @@ test.describe("dialogs and email forms (AF-FE-AC-003–009)", () => {
     for (const text of [/forgot/i, /remember me/i, /terms|privacy/i, /favorites|sync/i]) {
       await expect(dialog(page).getByText(text)).toHaveCount(0);
     }
-    await expect(dialog(page).getByTestId("auth-demo-label")).toBeVisible();
+    await expect(dialog(page).getByTestId("auth-local-context")).toContainText("Browser-local session only");
+    await expect(dialog(page).getByTestId("auth-google-context")).toContainText("no Google connection");
     // Focus stays inside the modal while tabbing around.
     for (let i = 0; i < 12; i++) {
       await page.keyboard.press("Tab");
@@ -218,6 +219,10 @@ test.describe("dialogs and email forms (AF-FE-AC-003–009)", () => {
     await dialog(page).getByRole("button", { name: "Sign up" }).click();
     await expect(dialog(page).getByRole("heading", { name: "Create account" })).toBeVisible();
     await expect(dialog(page).getByLabel("Name")).toBeFocused();
+    await expect(dialog(page).getByTestId("auth-local-context")).toContainText(
+      "not an online account",
+    );
+    await expect(dialog(page).getByTestId("auth-google-context")).toContainText("no Google connection");
     await expect(dialog(page).getByLabel(/confirm/i)).toHaveCount(0);
     await dialog(page).getByRole("button", { name: "Sign in" }).click();
     await page.keyboard.press("Escape");
@@ -256,7 +261,7 @@ test.describe("dialogs and email forms (AF-FE-AC-003–009)", () => {
     await submit(page, "Sign in").click();
     await expect(dialog(page).getByRole("button", { name: "Signing in…" })).toBeVisible();
     await dialog(page).getByRole("button", { name: "Signing in…" }).click({ force: true });
-    await dialog(page).getByRole("button", { name: "Continue with Google" }).click({ force: true });
+    await dialog(page).getByRole("button", { name: "Use local Google profile" }).click({ force: true });
     await page.keyboard.press("Enter");
     expect(await callCounts(page)).toMatchObject({ signIn: 1 });
     expect((await callCounts(page)).signInWithGoogle ?? 0).toBe(0);
@@ -283,6 +288,20 @@ test.describe("dialogs and email forms (AF-FE-AC-003–009)", () => {
     await expect(
       page.getByRole("group", { name: "Period" }).getByRole("button", { name: "Last 90 days" }),
     ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("storage failure feedback describes a local session without demo branding", async ({ page }) => {
+    await mockApp(page);
+    await page.goto("/");
+    await openSignIn(page);
+    await fillSignIn(page);
+    await queue(page, "signIn", { outcome: "storage-error" });
+    await submit(page, "Sign in").click();
+    const alert = dialog(page).getByRole("alert");
+    await expect(alert).toContainText("This browser couldn't save the local session.");
+    await expect(alert).not.toContainText(/demo/i);
+    await expectGuest(page);
+    expect(await marker(page)).toBeNull();
   });
 
   test("sign-up validation, duplicate, failure, retry and immediate sign-in", async ({ page }) => {
@@ -355,22 +374,22 @@ test.describe("simulated Google authentication (AF-FE-AC-010, 011)", () => {
       await open(page);
       await dialog(page).getByLabel("Email").fill("kept@example.com");
       await queue(page, "signInWithGoogle", { outcome: "cancelled" }, { outcome: "provider-failed" }, { hold: true });
-      await dialog(page).getByRole("button", { name: "Continue with Google" }).click();
+      await dialog(page).getByRole("button", { name: "Use local Google profile" }).click();
       await expect(dialog(page).getByRole("alert")).toContainText("cancelled");
       await expect(dialog(page).getByLabel("Email")).toHaveValue("kept@example.com");
       await expectGuest(page);
-      await dialog(page).getByRole("button", { name: "Continue with Google" }).click();
+      await dialog(page).getByRole("button", { name: "Use local Google profile" }).click();
       await expect(dialog(page).getByRole("alert")).toContainText("didn't complete");
-      await dialog(page).getByRole("button", { name: "Continue with Google" }).click();
-      await expect(dialog(page).getByRole("button", { name: "Connecting to Google…" })).toBeVisible();
+      await dialog(page).getByRole("button", { name: "Use local Google profile" }).click();
+      await expect(dialog(page).getByRole("button", { name: "Using local profile…" })).toBeVisible();
       await submit(page, mode === "sign-in" ? "Sign in" : "Sign up").click({ force: true });
-      await dialog(page).getByRole("button", { name: "Connecting to Google…" }).click({ force: true });
+      await dialog(page).getByRole("button", { name: "Using local profile…" }).click({ force: true });
       expect(await callCounts(page)).toMatchObject({ signInWithGoogle: 3 });
       expect((await callCounts(page)).signIn ?? 0).toBe(0);
       expect((await callCounts(page)).signUp ?? 0).toBe(0);
       await release(page, "signInWithGoogle");
-      await expectAuthenticated(page, "Google Demo");
-      await expect(page.getByTestId("account-initials")).toHaveText("GD");
+      await expectAuthenticated(page, "Local Profile");
+      await expect(page.getByTestId("account-initials")).toHaveText("LP");
       expect(JSON.parse((await marker(page))!).identityId).toBe("demo-google");
       expect(seen.popups).toBe(0);
       expect(seen.external).toEqual([]);
@@ -390,8 +409,8 @@ test.describe("layouts and sensitive data (AF-FE-AC-003, 004, 018)", () => {
     await page.setViewportSize({ width: 390, height: 420 });
     await expectGuest(page);
     await openSignUp(page);
-    await dialog(page).getByRole("button", { name: "Continue with Google" }).scrollIntoViewIfNeeded();
-    await expect(dialog(page).getByRole("button", { name: "Continue with Google" })).toBeVisible();
+    await dialog(page).getByRole("button", { name: "Use local Google profile" }).scrollIntoViewIfNeeded();
+    await expect(dialog(page).getByRole("button", { name: "Use local Google profile" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     expect(await dialog(page).evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true);
   });
@@ -649,7 +668,7 @@ test.describe("visual captures (AF-FE-AC-020 evidence)", () => {
     await dialog(page).locator('input[name="password"]').fill("x");
     await submit(page, "Sign in").click();
     await shot("desktop-1440x1000-sign-in-invalid-email");
-    await dialog(page).getByLabel("Email").fill("demo@example.com");
+    await dialog(page).getByLabel("Email").fill("local@example.com");
     await queue(page, "signIn", { outcome: "invalid-credentials" });
     await submit(page, "Sign in").click();
     await expect(dialog(page).getByRole("alert")).toBeVisible();
@@ -661,7 +680,7 @@ test.describe("visual captures (AF-FE-AC-020 evidence)", () => {
     await shot("desktop-1440x1000-shell-guest-collapsed");
     await page.getByRole("button", { name: "Expand sidebar" }).click();
     await openSignIn(page);
-    await dialog(page).getByLabel("Email").fill("demo@example.com");
+    await dialog(page).getByLabel("Email").fill("local@example.com");
     await dialog(page).locator('input[name="password"]').fill("password1");
     await submit(page, "Sign in").click();
     await expectAuthenticated(page);
@@ -679,7 +698,7 @@ test.describe("visual captures (AF-FE-AC-020 evidence)", () => {
       await dialog(page).getByRole("button", { name: "Close" }).click();
       await openSignIn(page);
       await shot(`${w}x${h}-sign-in`);
-      await dialog(page).getByLabel("Email").fill("demo@example.com");
+      await dialog(page).getByLabel("Email").fill("local@example.com");
       await dialog(page).locator('input[name="password"]').fill("password1");
       await submit(page, "Sign in").click();
       await expectAuthenticated(page);

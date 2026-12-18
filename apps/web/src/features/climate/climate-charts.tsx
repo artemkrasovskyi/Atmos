@@ -408,12 +408,14 @@ export function ClimateCharts({ dataset, model }: { dataset: ClimateDataset; mod
         data-domain-min={String(seasonalDomain[0])}
         data-domain-max={String(seasonalDomain[1])}
         role="figure"
-        aria-label={`Seasonal temperature comparison, ${temperatureUnit}`}
+        aria-label={`Seasonal temperature comparison, baseline ${baselineLabel} and analysis ${analysisLabel}, ${temperatureUnit}`}
         className="flex min-w-0 flex-col gap-3 p-4"
       >
         <div>
           <h2 className="text-base font-semibold">Seasonal temperature</h2>
-          <p className="text-xs text-muted">Average by season · {temperatureUnit}</p>
+          <p className="text-xs text-muted">
+            Baseline vs analysis-period seasonal means · {temperatureUnit}
+          </p>
         </div>
         {seasonalHasData ? (
           <div className="h-56" aria-hidden>
@@ -489,12 +491,14 @@ export function ClimateCharts({ dataset, model }: { dataset: ClimateDataset; mod
         data-domain-min={String(monthlyTemperatureDomain[0])}
         data-domain-max={String(monthlyTemperatureDomain[1])}
         role="figure"
-        aria-label={`Average monthly temperature, ${temperatureUnit}`}
+        aria-label={`Average monthly temperature, baseline ${baselineLabel} and analysis ${analysisLabel}, ${temperatureUnit}`}
         className="flex min-w-0 flex-col gap-3 p-4"
       >
         <div>
           <h2 className="text-base font-semibold">Average monthly temperature</h2>
-          <p className="text-xs text-muted">Mean temperatures · {temperatureUnit}</p>
+          <p className="text-xs text-muted">
+            Baseline and analysis-period monthly means · {temperatureUnit}
+          </p>
         </div>
         {monthlyTemperatureHasData ? (
           <div className="h-56" aria-hidden>
@@ -578,13 +582,13 @@ export function ClimateCharts({ dataset, model }: { dataset: ClimateDataset; mod
         data-domain-min={String(monthlyPrecipitationDomain[0])}
         data-domain-max={String(monthlyPrecipitationDomain[1])}
         role="figure"
-        aria-label={`Average monthly precipitation, ${precipitationUnit}`}
+        aria-label={`Average monthly precipitation, baseline ${baselineLabel} and analysis ${analysisLabel}, ${precipitationUnit}`}
         className="flex min-w-0 flex-col gap-3 p-4"
       >
         <div>
           <h2 className="text-base font-semibold">Average monthly precipitation</h2>
           <p className="text-xs text-muted">
-            Mean monthly total per calendar month · {precipitationUnit}
+            Baseline and analysis-period mean monthly totals · {precipitationUnit}
           </p>
         </div>
         {monthlyPrecipitationHasData ? (

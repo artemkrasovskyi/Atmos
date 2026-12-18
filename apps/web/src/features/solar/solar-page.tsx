@@ -1,8 +1,9 @@
 import { useRef } from "react";
-import { AlertTriangle, FlaskConical } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { Button } from "../../components/ui/button";
+import { PageHeader } from "../../components/layout/page-header";
 import { cn } from "../../lib/cn";
-import { LocationSearch, type LocationSearchHandle } from "../location-search/location-search";
+import type { LocationSearchHandle } from "../location-search/location-search";
 import { baseLabel } from "../location-search/location-search-helpers";
 import { weatherErrorText } from "../weather/current-weather-panel";
 import { ForecastPanel, ForecastSkeletonPanel } from "./forecast-panel";
@@ -101,84 +102,53 @@ export function SolarAstronomyPage() {
 
   return (
     <div className="flex min-h-full min-w-0 flex-col gap-4 p-4 lg:h-full lg:overflow-y-auto">
-      <header className="relative z-20 flex min-w-0 flex-col gap-2">
-        <div className="flex min-w-0 flex-wrap items-start gap-x-4 gap-y-2">
-          <div className="w-full min-w-0 sm:w-auto sm:flex-1">
-            <h1 className="text-xl font-semibold">Solar &amp; Astronomy</h1>
-            <p className="text-xs text-muted">
-              Explore daylight, solar radiation and astronomical events
-            </p>
-          </div>
-          <div className="ml-auto w-full sm:w-72 lg:w-[23rem]">
-            <LocationSearch ref={searchRef} />
-          </div>
-        </div>
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-          <span
-            data-testid="saa-synthetic-label"
-            className="inline-flex items-center gap-1.5 rounded-control border border-border bg-surface-2 px-2 py-1 text-[11px] font-medium text-fg"
-          >
-            <FlaskConical aria-hidden className="size-3.5 text-accent" />
-            Illustrative synthetic data
-          </span>
-          <div
-            data-testid="saa-context"
-            className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted"
-          >
-            <span data-testid="saa-current-context">
-              Active city: <strong className="font-medium text-fg">{errorCity}</strong>
-              {v.isDefault ? " (default)" : ""}
-            </span>
-            {awaiting && v.pending && (
-              <span data-testid="saa-pending-context">
-                Pending city: <strong className="font-medium text-fg">{baseLabel(v.pending)}</strong> ·{" "}
-                {v.weatherError ? "Weather confirmation failed" : "Confirming Weather…"}
-              </span>
-            )}
-          </div>
-        </div>
-      </header>
-
-      <SolarControls
-        displayed={v.displayed}
-        isDefault={v.isDefault}
-        pending={v.pending}
-        dateControlDisabled={v.dateControlDisabled}
-        controlDate={v.controlDate}
-        windowDates={v.window?.dates}
-        today={v.window?.today}
-        selectedDate={v.selectedDate}
-        onSelectDate={v.selectDate}
-        onFocusSearch={() => searchRef.current?.focus()}
+      <PageHeader
+        title="Solar & Astronomy"
+        subtitle="Explore daylight, solar radiation and astronomical events"
+        searchRef={searchRef}
       />
 
-      {/* Reserved feedback geometry: same outer height in loading/success/partial/empty/error. */}
-      <div
-        data-testid="saa-feedback"
-        className="flex h-[112px] min-w-0 shrink-0 flex-col gap-1 overflow-y-auto lg:h-[72px]"
-      >
-        {shown ? (
+      <div className="flex min-w-0 flex-col gap-1">
+        <SolarControls
+          displayed={v.displayed}
+          isDefault={v.isDefault}
+          pending={v.pending}
+          dateControlDisabled={v.dateControlDisabled}
+          controlDate={v.controlDate}
+          windowDates={v.window?.dates}
+          today={v.window?.today}
+          selectedDate={v.selectedDate}
+          onSelectDate={v.selectDate}
+          onFocusSearch={() => searchRef.current?.focus()}
+        />
+
+        {/* Compact snapshot context; exceptional notices expand below it in normal flow. */}
+        <div data-testid="saa-feedback" className="flex min-w-0 flex-col gap-2">
           <p
             data-testid="saa-snapshot-heading"
-            title={snapshotLabel(
-              baseLabel(shown.dataset.location),
-              shown.selectedDate,
-              shown.dataset.location.timeZone,
-            )}
+            title={
+              shown
+                ? snapshotLabel(
+                    baseLabel(shown.dataset.location),
+                    shown.selectedDate,
+                    shown.dataset.location.timeZone,
+                  )
+                : undefined
+            }
             className="h-[18px] shrink-0 truncate text-xs leading-[18px] text-muted"
           >
-            Showing {baseLabel(shown.dataset.location)} · {displayDateLabel} ·{" "}
-            {shown.dataset.location.timeZone}
-            {!v.isCurrent ? " · previous result" : ""}
+            <span data-testid="saa-modeled-context">Modeled solar and lunar values</span>
+            {shown
+              ? ` · Showing ${baseLabel(shown.dataset.location)} · ${displayDateLabel} · ${
+                  shown.dataset.location.timeZone
+                }${!v.isCurrent ? " · previous result" : ""}`
+              : ""}
           </p>
-        ) : hasNotices ? null : (
-          <div aria-hidden="true" className="h-[18px] shrink-0" />
-        )}
-        {hasNotices && (
-          <div
-            data-testid="saa-feedback-notices"
-            className="flex min-w-0 shrink-0 flex-col gap-2 lg:flex-row lg:items-start"
-          >
+          {hasNotices && (
+            <div
+              data-testid="saa-feedback-notices"
+              className="flex min-w-0 flex-col gap-2 lg:flex-row lg:items-start"
+            >
             {awaiting && v.pending && (
               <div
                 role={v.weatherError ? "alert" : "status"}
@@ -228,7 +198,7 @@ export function SolarAstronomyPage() {
                       ? "This city's time zone could not be interpreted; no other zone is substituted."
                       : `${
                           errorDate ? `${civilDateLabel(errorDate, "weekday-long")} · ` : ""
-                        }${v.displayed.timeZone}. Illustrative data failed to load.`}
+                        }${v.displayed.timeZone}. Solar data could not be loaded.`}
                   </p>
                 </div>
                 <Button variant="secondary" className={COMPACT_BUTTON} onClick={v.retrySolar}>
@@ -265,19 +235,18 @@ export function SolarAstronomyPage() {
             {shown && state === "empty" && (
               <div role="status" data-testid="saa-empty" className={cn(NOTICE_CLASS, "bg-surface")}>
                 <p className="break-words font-medium text-fg">
-                  No illustrative Solar data for {baseLabel(shown.dataset.location)} ·{" "}
+                  No Solar data for {baseLabel(shown.dataset.location)} ·{" "}
                   {civilDateLabel(shown.selectedDate, "weekday-long")}
                 </p>
                 <p className="break-words">
-                  Nothing is available for {shown.dataset.location.timeZone}; no times or zero-valued charts
-                  were invented.
+                  No times or chart values are available for {shown.dataset.location.timeZone}.
                 </p>
               </div>
             )}
 
             {shown && state === "partial" && (
               <p role="status" data-testid="saa-partial-notice" className={NOTICE_CLASS}>
-                Some illustrative Solar values are unavailable for{" "}
+                Some Solar values are unavailable for{" "}
                 {snapshotLabel(
                   baseLabel(shown.dataset.location),
                   shown.selectedDate,
@@ -286,8 +255,9 @@ export function SolarAstronomyPage() {
                 . Available panels remain visible; missing events and chart gaps are marked.
               </p>
             )}
-          </div>
-        )}
+            </div>
+          )}
+        </div>
       </div>
 
       {!shown && !v.error && (
@@ -333,10 +303,6 @@ export function SolarAstronomyPage() {
         </section>
       )}
 
-      <p className="text-xs text-muted" data-testid="saa-footer-note">
-        Illustrative synthetic demo values only — not live weather, real sunrise times or scientifically
-        accurate astronomical calculations.
-      </p>
     </div>
   );
 }
