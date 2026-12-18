@@ -38,7 +38,7 @@ export function CurrentAqiCard({ dataset }: { dataset: AirQualityDataset }) {
         </p>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-2">
+      <div className="@container flex min-w-0 flex-col gap-2">
         <div className="relative" data-testid="aq-scale">
           <div className="flex h-3 overflow-hidden rounded-full" aria-hidden>
             {AQI_BANDS.map((band) => (
@@ -65,7 +65,7 @@ export function CurrentAqiCard({ dataset }: { dataset: AirQualityDataset }) {
         </div>
         <ul
           aria-label="European AQI bands"
-          className="m-0 grid list-none grid-cols-3 gap-x-2 gap-y-1 p-0 text-[11px] leading-tight text-muted sm:grid-cols-6"
+          className="m-0 grid list-none grid-cols-3 gap-x-2 gap-y-1 p-0 text-[11px] leading-tight text-muted @md:grid-cols-6"
         >
           {AQI_BANDS.map((band) => (
             <li key={band.id} data-testid={`aq-band-${band.id}`} className="flex min-w-0 items-start gap-1.5">

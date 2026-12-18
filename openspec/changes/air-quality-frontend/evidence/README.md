@@ -30,6 +30,17 @@ AQF-AC-020 remains OPEN/PENDING; no Figma comparison fabricated.
 
 AQF-AC-020 remains OPEN/PENDING.
 
+## Independent review round 4 — fix (AQF-AC-002 current AQI legend)
+
+- **Defect:** at 1024 px with the expanded sidebar the current AQI card is ~338 px wide, but the band legend switched to six columns on the viewport `sm` breakpoint, so `Moderate` ran into the `Poor` dot and `Extremely poor` crossed the card's right edge.
+- **Fix (`current-aqi-card.tsx`):** the scale/legend wrapper is now a Tailwind `@container`, and the legend uses three columns (two rows) by default and six columns only at a container width of at least `@md` (28rem / 448 px). Labels (`Good`, `Fair`, `Moderate`, `Poor`, `Very poor`, `Extremely poor`), ranges (`0–20` … `101+`), colors, semantics (`ul` "European AQI bands") and the six-segment scale/marker are unchanged.
+- **Measured legend layout in Chromium** (card width / legend width / columns): 390 → 358/316/3; 768 expanded → 512/470/6; 768 collapsed → 656/614/6; 1024 expanded → 338/296/3; 1024 collapsed → 403/361/3; 1100 expanded → 373/331/3; 1280 expanded → 454/412/3; 1280 collapsed → 518/476/6; 1366 expanded → 492/450/6; 1440 expanded → 526/484/6; 1440 collapsed → 590/548/6.
+- **Regression:** new Playwright test "current AQI band legend keeps full labels and ranges inside the card without overlap across widths and sidebar states" covers 390; 768, 1024, 1280 and 1440 in both sidebar states; and 1100, 1180 and 1366 expanded. It asserts the full label/range text, that no page overflows horizontally, that every dot and the label and range glyph extents (measured via DOM `Range`) stay inside the card, and that no two of them overlap. It **fails on the previous build** (`1024px expanded aq-band-extremely-poor:label right`) and passes with the fix. jsdom has no layout, so no Vitest case can cover this geometry.
+- **Captures:** `legend-390-expanded.png`, `legend-768-expanded.png`, `legend-768-collapsed.png`, `legend-1024-expanded.png`, `legend-1024-collapsed.png`, `legend-1440-expanded.png`, `legend-1440-collapsed.png` (current AQI card, forced AQI 52).
+- **Gates:** `turbo run build typecheck lint test --force` 12/12 tasks, 0 cached, 25 web test files and 288 tests pass. Fixture e2e: 96 passed, 11 skipped (gated captures) and 2 failed. The 2 failures are `authentication.spec.ts` "simulated Google authentication" (sign-in/sign-up). They are caused by the environment: `e2e/auth-helpers.ts` hardcodes origin `http://localhost:4174`, which was held by the reviewer's preview server, so this run used port 4184. Both tests pass when run against the 4174 origin, and this change does not touch authentication. Standard build smoke 8/8 passed. `openspec validate air-quality-frontend --strict` reports the change as valid.
+
+AQF-AC-020 remains OPEN/PENDING.
+
 ## Tool versions
 
 - Node v24.15.0, pnpm 12.14.0, Turborepo 2.11.9, Git 2.50.1

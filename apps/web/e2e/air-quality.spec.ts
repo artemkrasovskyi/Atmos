@@ -1161,6 +1161,87 @@ test.describe("values, charts, accessibility and layout (AQF-REQ-003–007/010, 
       }
     }
   });
+
+  test("current AQI band legend keeps full labels and ranges inside the card without overlap across widths and sidebar states", async ({
+    page,
+  }) => {
+    await mockApi(page);
+    await controlAq(page, () => ({ outcome: "ok", omit: { "current.europeanAqi": "all" } }));
+    await seed(page, kyiv);
+    const expected = [
+      ["Good", "0–20"],
+      ["Fair", "21–40"],
+      ["Moderate", "41–60"],
+      ["Poor", "61–80"],
+      ["Very poor", "81–100"],
+      ["Extremely poor", "101+"],
+    ];
+    const cases: [number, number, boolean][] = [
+      [390, 844, false],
+      [768, 1180, false],
+      [768, 1180, true],
+      [1024, 900, false],
+      [1024, 900, true],
+      [1100, 900, false],
+      [1180, 900, false],
+      [1280, 900, false],
+      [1280, 900, true],
+      [1366, 900, false],
+      [1440, 1000, false],
+      [1440, 1000, true],
+    ];
+    for (const [width, height, collapse] of cases) {
+      const id = `${width}px ${collapse ? "collapsed" : "expanded"}`;
+      await page.setViewportSize({ width, height });
+      await page.goto("/air-quality");
+      await expect(results(page)).toBeVisible();
+      // The collapse flag persists, so set the wanted state explicitly (it applies from md up).
+      if (width >= 768) {
+        const want = collapse ? "Expand sidebar" : "Collapse sidebar";
+        const toggle = page.getByRole("button", { name: collapse ? "Collapse sidebar" : "Expand sidebar" });
+        if (await toggle.isVisible()) await toggle.click();
+        await expect(page.getByRole("button", { name: want })).toBeVisible();
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${id} overflow`).toBe(true);
+      const g = await page.getByTestId("aq-current-card").evaluate((card) => {
+        const box = (r: DOMRect) => ({ x: r.x, y: r.y, right: r.right, bottom: r.bottom });
+        const textBox = (el: Element) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return box(range.getBoundingClientRect());
+        };
+        return {
+          card: box(card.getBoundingClientRect()),
+          items: [...card.querySelectorAll('[data-testid^="aq-band-"]')].map((li) => {
+            const [label, range] = [...li.querySelectorAll("span.block")];
+            return {
+              id: li.getAttribute("data-testid") ?? "",
+              texts: [label.textContent, range.textContent],
+              boxes: [box(li.querySelector("span[aria-hidden]")!.getBoundingClientRect()), textBox(label), textBox(range)],
+            };
+          }),
+        };
+      });
+      expect(g.items.map((item) => item.texts)).toEqual(expected);
+      const all = g.items.flatMap((item) =>
+        item.boxes.map((b, k) => ({ name: `${item.id}:${["dot", "label", "range"][k]}`, b })),
+      );
+      for (const { name, b } of all) {
+        expect(b.x, `${id} ${name} left`).toBeGreaterThanOrEqual(g.card.x - 0.5);
+        expect(b.right, `${id} ${name} right`).toBeLessThanOrEqual(g.card.right + 0.5);
+        expect(b.bottom, `${id} ${name} bottom`).toBeLessThanOrEqual(g.card.bottom + 0.5);
+      }
+      for (let i = 0; i < all.length; i++) {
+        for (let j = i + 1; j < all.length; j++) {
+          const a = all[i].b;
+          const b = all[j].b;
+          const overlapX = Math.min(a.right, b.right) - Math.max(a.x, b.x);
+          const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.y, b.y);
+          expect(overlapX > 0.5 && overlapY > 0.5, `${id} overlap: ${all[i].name} <> ${all[j].name}`).toBe(false);
+        }
+      }
+    }
+  });
 });
 
 // Evidence capture (V4): only when E2E_AQ_EVIDENCE_DIR is set. No assertions beyond rendering.
