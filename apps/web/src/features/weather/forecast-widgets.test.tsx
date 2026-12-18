@@ -221,6 +221,28 @@ describe("DailyForecast cards", () => {
     expect(first.textContent).toContain("Chance: Unavailable");
   });
 
+  it("renders filled artwork for clear, partly cloudy, overcast, fog, drizzle, rain and fallback", () => {
+    const codes = [0, 2, 3, 45, 51, 61, null];
+    const labels = ["Clear sky", "Partly cloudy", "Overcast", "Fog", "Drizzle", "Rain", "Conditions unavailable"];
+    const arts = ["sun", "partly", "cloud", "fog", "drizzle", "rain", "unknown"];
+    const daily = base.daily.map((d, i) => ({ ...d, weatherCode: codes[i] }));
+    render7({ ...base, daily });
+    const items = screen.getAllByRole("listitem");
+    items.forEach((item, i) => {
+      const button = within(item).getByRole("button");
+      const description = document.getElementById(button.getAttribute("aria-describedby")!)!;
+      expect(description.textContent).toContain(labels[i]);
+      const illustration = item.querySelector("svg[data-art]");
+      expect(illustration, `daily artwork ${i}`).toBeTruthy();
+      expect(illustration!.getAttribute("data-art")).toBe(arts[i]);
+      expect(illustration!.getAttribute("aria-hidden")).toBe("true");
+      expect(illustration!.getAttribute("class")).toContain("size-16");
+    });
+    expect(items[1].innerHTML).toContain("#FAFCFF");
+    expect(items[6].innerHTML).toContain("#9DB1C8");
+    expect(screen.queryByRole("img")).toBeNull();
+  });
+
   it("marks past dates unavailable and does not select them", async () => {
     const onSelect = vi.fn();
     render7(base, "2026-12-10", onSelect, Date.parse("2026-12-09T22:30:00Z")); // 00:30 on the 10th in Kyiv

@@ -330,6 +330,33 @@ describe("forecast widgets", () => {
     expect(calls).toHaveLength(1);
   });
 
+  it("keeps daily artwork palette and updates labels when selecting by pointer and keyboard", async () => {
+    await showA();
+    const daily = screen.getByRole("group", { name: "7-day forecast" });
+    const friday = within(daily).getByRole("button", { name: "Select Fri 11 Dec" });
+    const fridayArt = friday.querySelector("svg[data-art]")!;
+    const fridayMarkup = fridayArt.innerHTML;
+    const fridayClass = fridayArt.getAttribute("class");
+    await userEvent.click(friday);
+    expect(friday.getAttribute("aria-pressed")).toBe("true");
+    expect(within(friday).getByText("Selected")).toBeTruthy();
+    expect(fridayArt.innerHTML).toBe(fridayMarkup);
+    expect(fridayArt.getAttribute("class")).toBe(fridayClass);
+    expect(screen.getByRole("group", { name: "Hourly forecast" }).textContent).toContain("Fri 11 Dec");
+
+    const saturday = within(daily).getByRole("button", { name: "Select Sat 12 Dec" });
+    const saturdayArt = saturday.querySelector("svg[data-art]")!;
+    const saturdayMarkup = saturdayArt.innerHTML;
+    saturday.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(saturday.getAttribute("aria-pressed")).toBe("true");
+    expect(friday.getAttribute("aria-pressed")).toBe("false");
+    expect(saturdayArt.innerHTML).toBe(saturdayMarkup);
+    expect(screen.getByRole("group", { name: "Hourly forecast" }).textContent).toContain("Sat 12 Dec");
+    expect(screen.getByRole("group", { name: "Current weather in Alpha" }).textContent).toContain("3°C");
+    expect(calls).toHaveLength(1);
+  });
+
   it("shows a refresh in both columns without extra requests", async () => {
     await showA();
     const high = () =>

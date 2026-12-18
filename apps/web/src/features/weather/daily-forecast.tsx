@@ -7,6 +7,7 @@ import { EmptyState } from "../../components/ui/states";
 import { describeCondition } from "./condition";
 import { cityDate, formatDayParts, hasUsableDaily, sortedDaily } from "./forecast";
 import { UNAVAILABLE, formatPrecipitation, formatProbability, formatTemperature } from "./format";
+import { WeatherIllustration } from "./weather-illustration";
 
 export function DailyForecast({
   weather,
@@ -33,7 +34,7 @@ export function DailyForecast({
       {days.length > 0 && (
         <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 @[28rem]:grid-cols-4 @[44rem]:grid-cols-7">
           {days.map((d) => {
-            const { label, Icon } = describeCondition(d.weatherCode);
+            const { label, art } = describeCondition(d.weatherCode);
             const { weekday, date } = formatDayParts(d.date);
             const past = today !== undefined && d.date < today;
             const isToday = d.date === today;
@@ -83,10 +84,7 @@ export function DailyForecast({
                         </span>
                       )}
                     </span>
-                    <Icon
-                      strokeWidth={1.5}
-                      className={cn("my-1 size-9", selected ? "text-accent-fg" : "text-accent")}
-                    />
+                    <WeatherIllustration art={art} className="my-1 size-16 shrink-0" />
                     <span className={cn("font-semibold leading-none", high === UNAVAILABLE ? "text-xs" : "text-2xl")}>
                       {high === UNAVAILABLE ? "High unavailable" : high}
                     </span>

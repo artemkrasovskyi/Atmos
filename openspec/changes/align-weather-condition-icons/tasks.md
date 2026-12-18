@@ -9,7 +9,7 @@ Begin after owner approval of the proposal, including the proposed artwork for c
 ## 2. Overview widgets
 
 - [x] 2.1 **AI** Use the updated filled artwork at the Current Weather size, retaining the label and current observation. Keep the compact Hourly glyph mapping, row labels and paging behavior. Run the Current Weather and forecast component tests with at least partly cloudy, overcast and unavailable payloads. Covers WCI-FE-AC-001 and WCI-FE-AC-003.
-- [ ] 2.2 **AI** Replace the Daily tile outlines with the filled variant, preserving accessible condition descriptions, selection, forecast values and disabled-date treatment. Add a focused fixture check for every pictured motif, fog, drizzle, and fallback. Select a new date by keyboard and pointer and verify the art keeps its palette and the labels update correctly. Covers WCI-FE-AC-002 through WCI-FE-AC-004.
+- [x] 2.2 **AI** Replace the Daily tile outlines with the filled variant, preserving accessible condition descriptions, selection, forecast values and disabled-date treatment. Add a focused fixture check for every pictured motif, fog, drizzle, and fallback. Select a new date by keyboard and pointer and verify the art keeps its palette and the labels update correctly. Covers WCI-FE-AC-002 through WCI-FE-AC-004.
 
 ## 3. Integration verification
 
