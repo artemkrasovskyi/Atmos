@@ -1319,16 +1319,46 @@ test.describe("layouts, states, fixtures and responsive reflow (SAA-AC-002, 019â
           `${layout.label} ${state.name} feedback height fits content`,
         ).toBeLessThanOrEqual(feedbackStyle.clientHeight + 1);
         const notices = statePage.getByTestId("saa-feedback-notices");
+        const heading = statePage.getByTestId("saa-snapshot-heading");
+        const headingBox = await boxOf(heading);
+        const headingMetrics = await heading.evaluate((element) => {
+          const style = getComputedStyle(element);
+          return {
+            overflowY: style.overflowY,
+            textOverflow: style.textOverflow,
+            scrollWidth: element.scrollWidth,
+            clientWidth: element.clientWidth,
+            scrollHeight: element.scrollHeight,
+            clientHeight: element.clientHeight,
+          };
+        });
+        expect(headingMetrics.scrollWidth, `${layout.label} ${state.name} heading width fits`).toBeLessThanOrEqual(
+          headingMetrics.clientWidth + 1,
+        );
+        expect(headingMetrics.scrollHeight, `${layout.label} ${state.name} heading height fits`).toBeLessThanOrEqual(
+          headingMetrics.clientHeight + 1,
+        );
+        expect(headingMetrics.overflowY, `${layout.label} ${state.name} heading not clipped`).toBe("visible");
+        expect(headingMetrics.textOverflow, `${layout.label} ${state.name} heading no ellipsis`).not.toBe(
+          "ellipsis",
+        );
         if (state.name === "success") {
           await expect(notices).toHaveCount(0);
-          expect(feedbackBox.height, `${layout.label} compact success feedback`).toBeLessThanOrEqual(19);
+          expect(
+            Math.abs(feedbackBox.height - headingBox.height),
+            `${layout.label} success feedback holds only the context line`,
+          ).toBeLessThanOrEqual(1);
+          if (layout.width >= 1024) {
+            expect(feedbackBox.height, `${layout.label} compact desktop success feedback`).toBeLessThanOrEqual(19);
+          }
         } else {
           await expect(notices).toBeVisible();
           expect(feedbackBox.height, `${layout.label} ${state.name} notice expands feedback`).toBeGreaterThan(19);
         }
-        // The compact snapshot/modeled context line is always the first line of feedback.
-        const headingBox = await boxOf(statePage.getByTestId("saa-snapshot-heading"));
-        expect(headingBox.height).toBeLessThanOrEqual(19);
+        expect(headingBox.height, `${layout.label} ${state.name} heading height`).toBeGreaterThanOrEqual(18);
+        if (layout.width >= 1024) {
+          expect(headingBox.height, `${layout.label} ${state.name} desktop single-line heading`).toBeLessThanOrEqual(19);
+        }
         await expect(statePage.getByTestId("saa-modeled-context")).toHaveText("Modeled solar and lunar values");
         if (state.name === "partial") {
           await expect(statePage.getByTestId("saa-partial-notice")).toBeVisible();
@@ -1421,12 +1451,32 @@ test.describe("layouts, states, fixtures and responsive reflow (SAA-AC-002, 019â
       }, layout.collapse);
       await retainedPage.goto("/solar-and-astronomy");
       await expect(results(retainedPage)).toHaveAttribute("data-city-id", "703448");
+      const initialSuccessFeedback = await feedbackState(retainedPage);
+      const initialHeadingBox = await boxOf(retainedPage.getByTestId("saa-snapshot-heading"));
       await search(retainedPage, "Lviv");
       await pick(retainedPage, /Lviv/);
       await expect(retainedPage.getByTestId("saa-retained-notice")).toBeVisible();
       await expect(retainedPage.getByTestId("saa-location-control")).toContainText("Lviv, Ukraine");
       await expect(retainedPage.getByTestId("saa-snapshot-heading")).toContainText("Kyiv, Ukraine");
       await expect(retainedPage.getByTestId("saa-snapshot-heading")).toContainText("previous result");
+      const retainedHeading = await retainedPage.getByTestId("saa-snapshot-heading").evaluate((element) => {
+        const style = getComputedStyle(element);
+        return {
+          overflowY: style.overflowY,
+          textOverflow: style.textOverflow,
+          scrollWidth: element.scrollWidth,
+          clientWidth: element.clientWidth,
+          height: element.getBoundingClientRect().height,
+        };
+      });
+      expect(retainedHeading.scrollWidth, `${layout.label} retained heading width fits`).toBeLessThanOrEqual(
+        retainedHeading.clientWidth + 1,
+      );
+      expect(retainedHeading.overflowY, `${layout.label} retained heading not clipped`).toBe("visible");
+      expect(retainedHeading.textOverflow, `${layout.label} retained heading no ellipsis`).not.toBe("ellipsis");
+      expect(retainedHeading.height, `${layout.label} retained context readable`).toBeGreaterThanOrEqual(
+        initialHeadingBox.height - 1,
+      );
       await expect(retainedPage.getByTestId("saa-modeled-context")).toHaveText(
         "Modeled solar and lunar values",
       );
@@ -1443,7 +1493,10 @@ test.describe("layouts, states, fixtures and responsive reflow (SAA-AC-002, 019â
       await expect(results(retainedPage)).toHaveAttribute("data-city-id", "702550");
       await expect(retainedPage.getByTestId("saa-retained-notice")).toHaveCount(0);
       await expect(dateControl(retainedPage)).toBeEnabled();
-      expect((await feedbackState(retainedPage)).height).toBeLessThanOrEqual(19);
+      expect(
+        Math.abs((await feedbackState(retainedPage)).height - initialSuccessFeedback.height),
+        `${layout.label} ready feedback returns to compact context height`,
+      ).toBeLessThanOrEqual(1);
       await retainedPage.close();
 
       // Pending Weather confirmation keeps the active result current and offers retry on failure.
@@ -1491,6 +1544,125 @@ test.describe("layouts, states, fixtures and responsive reflow (SAA-AC-002, 019â
       );
       await expectNoPageOverflow(pendingPage, `${layout.label} failed weather`);
       await pendingPage.close();
+    }
+  });
+
+  test("narrow phone context wraps fully without clipping across loading, success and retained states", async ({
+    context,
+  }) => {
+    const layouts = [
+      { label: "390", width: 390, height: 844 },
+      { label: "320", width: 320, height: 640 },
+    ];
+    for (const layout of layouts) {
+      const casePage = await context.newPage();
+      await casePage.setViewportSize({ width: layout.width, height: layout.height });
+      await mockApi(casePage);
+      const initialGate = gate<SolarInstr>();
+      const lvivGate = gate<SolarInstr>();
+      await controlSolar(casePage, (request) =>
+        request.locationId === 702550 ? lvivGate.promise : initialGate.promise,
+      );
+      await forceSeed(casePage, kyiv);
+      await casePage.goto("/solar-and-astronomy");
+
+      const contextMetrics = () =>
+        casePage.getByTestId("saa-snapshot-heading").evaluate((element) => {
+          const style = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return {
+            text: element.textContent ?? "",
+            left: rect.left,
+            right: rect.right,
+            height: rect.height,
+            overflowY: style.overflowY,
+            textOverflow: style.textOverflow,
+            whiteSpace: style.whiteSpace,
+            scrollWidth: element.scrollWidth,
+            clientWidth: element.clientWidth,
+            scrollHeight: element.scrollHeight,
+            clientHeight: element.clientHeight,
+          };
+        });
+      const expectReadable = async (label: string, expected: string[]) => {
+        const metrics = await contextMetrics();
+        for (const part of expected) expect(metrics.text, `${label} text`).toContain(part);
+        expect(metrics.left, `${label} left edge`).toBeGreaterThanOrEqual(0);
+        expect(metrics.right, `${label} right edge`).toBeLessThanOrEqual(layout.width + 0.5);
+        expect(metrics.overflowY, `${label} not clipped`).toBe("visible");
+        expect(metrics.textOverflow, `${label} no ellipsis`).not.toBe("ellipsis");
+        expect(metrics.whiteSpace, `${label} wrapping enabled`).not.toBe("nowrap");
+        expect(metrics.scrollWidth, `${label} no horizontal text overflow`).toBeLessThanOrEqual(
+          metrics.clientWidth + 1,
+        );
+        expect(metrics.scrollHeight, `${label} full wrapped height`).toBeLessThanOrEqual(
+          metrics.clientHeight + 1,
+        );
+        expect(metrics.height, `${label} wraps across lines`).toBeGreaterThanOrEqual(36);
+        await expectNoPageOverflow(casePage, label);
+        return metrics;
+      };
+
+      await expect(casePage.getByTestId("saa-skeleton")).toBeVisible();
+      const loadingMetrics = await expectReadable(`${layout.label} loading`, [
+        "Modeled solar and lunar values",
+        "Loading Kyiv, Ukraine",
+        "Friday, 11 December 2026",
+        "Europe/Kyiv",
+      ]);
+      const skeletonTimeline = await boxOf(casePage.getByTestId("saa-skeleton-timeline"));
+
+      initialGate.release({ outcome: "ok" });
+      await expect(results(casePage)).toBeVisible();
+      const successMetrics = await expectReadable(`${layout.label} success`, [
+        "Modeled solar and lunar values",
+        "Showing Kyiv, Ukraine",
+        "Friday, 11 December 2026",
+        "Europe/Kyiv",
+      ]);
+      expect(
+        Math.abs(successMetrics.height - loadingMetrics.height),
+        `${layout.label} loading/success context height`,
+      ).toBeLessThanOrEqual(1);
+      const readyTimeline = await boxOf(casePage.getByTestId("saa-timeline-panel"));
+      expectBoxNear(skeletonTimeline, readyTimeline, `${layout.label} loading/success result top`, 1);
+
+      await search(casePage, "Lviv");
+      await pick(casePage, /Lviv/);
+      await expect(casePage.getByTestId("saa-retained-notice")).toBeVisible();
+      const retainedMetrics = await expectReadable(`${layout.label} retained`, [
+        "Modeled solar and lunar values",
+        "Showing Kyiv, Ukraine",
+        "Friday, 11 December 2026",
+        "Europe/Kyiv",
+        "previous result",
+      ]);
+      expect(retainedMetrics.height, `${layout.label} retained context readable`).toBeGreaterThanOrEqual(
+        successMetrics.height - 1,
+      );
+      await expect(dateControl(casePage)).toBeDisabled();
+      const retainedTimeline = await boxOf(casePage.getByTestId("saa-timeline-panel"));
+      expect(Math.abs(retainedTimeline.x - readyTimeline.x), `${layout.label} retained grid x`).toBeLessThanOrEqual(
+        1,
+      );
+      expect(
+        Math.abs(retainedTimeline.width - readyTimeline.width),
+        `${layout.label} retained grid width`,
+      ).toBeLessThanOrEqual(1);
+
+      lvivGate.release({ outcome: "ok" });
+      await expect(results(casePage)).toHaveAttribute("data-city-id", "702550");
+      await expect(casePage.getByTestId("saa-retained-notice")).toHaveCount(0);
+      const lvivMetrics = await expectReadable(`${layout.label} replacement success`, [
+        "Modeled solar and lunar values",
+        "Showing Lviv, Ukraine",
+        "Friday, 11 December 2026",
+        "Europe/Kyiv",
+      ]);
+      expect(lvivMetrics.text, `${layout.label} replacement clears retained marker`).not.toContain(
+        "previous result",
+      );
+      await casePage.close();
     }
   });
 });

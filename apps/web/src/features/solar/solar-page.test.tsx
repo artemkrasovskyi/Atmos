@@ -508,7 +508,11 @@ describe("Solar page regimes, availability, charts and states (SAA-AC-012, 015â€
     expect(screen.getByTestId("saa-skeleton-uv")).toBeTruthy();
     expect(screen.getAllByTestId("saa-skeleton-card")[0]!.closest('[aria-hidden="true"]')).toBeTruthy();
     expect(screen.getByTestId("saa-modeled-context").textContent).toBe("Modeled solar and lunar values");
-    expect(screen.getByTestId("saa-snapshot-heading").textContent).toBe("Modeled solar and lunar values");
+    expect(screen.getByTestId("saa-snapshot-heading").textContent).toContain("Loading Kyiv, Ukraine");
+    expect(screen.getByTestId("saa-snapshot-heading").textContent).toContain(
+      "Friday, 11 December 2026",
+    );
+    expect(screen.getByTestId("saa-snapshot-heading").textContent).toContain("Europe/Kyiv");
     expect(screen.queryByTestId("saa-results")).toBeNull();
     expect((screen.getByTestId("saa-date-control") as HTMLButtonElement).disabled).toBe(false);
 

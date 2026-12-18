@@ -135,14 +135,16 @@ export function SolarAstronomyPage() {
                   )
                 : undefined
             }
-            className="h-[18px] shrink-0 truncate text-xs leading-[18px] text-muted"
+            className="min-w-0 break-words text-xs leading-[18px] text-muted"
           >
             <span data-testid="saa-modeled-context">Modeled solar and lunar values</span>
             {shown
               ? ` · Showing ${baseLabel(shown.dataset.location)} · ${displayDateLabel} · ${
                   shown.dataset.location.timeZone
                 }${!v.isCurrent ? " · previous result" : ""}`
-              : ""}
+              : v.error
+                ? ""
+                : ` · Loading ${baseLabel(v.displayed)} · ${loadingDateLabel} · ${v.displayed.timeZone}`}
           </p>
           {hasNotices && (
             <div
