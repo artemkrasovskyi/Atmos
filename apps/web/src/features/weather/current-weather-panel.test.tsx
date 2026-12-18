@@ -119,6 +119,31 @@ describe("current conditions", () => {
     expect(screen.getByText("Sea-level pressure").nextElementSibling?.textContent).toBe("Unavailable");
     expect(screen.getByText("Conditions unavailable")).toBeTruthy();
   });
+
+  it.each([
+    [2, "Partly cloudy", "partly"],
+    [3, "Overcast", "cloud"],
+    [45, "Fog", "fog"],
+    [61, "Rain", "rain"],
+    [null, "Conditions unavailable", "unknown"],
+    [999, "Conditions unavailable", "unknown"],
+  ] as const)("shows current code %s as %s with the large filled artwork", async (code, label, art) => {
+    useLocationStore.setState({ activeLocation: A });
+    mount();
+    await panel();
+    await act(async () => calls[0].resolve(mkWeather(A, { weatherCode: code })));
+    const card = await screen.findByRole("group", { name: "Current weather in Alpha" });
+    const t = within(card);
+    expect(t.getByText(label)).toBeTruthy();
+    expect(t.getByText("3°C")).toBeTruthy();
+    expect(t.getByText(/9 Dec, 12:00/)).toBeTruthy();
+    const illustration = card.querySelector("svg[data-art]");
+    expect(illustration, "current illustration").toBeTruthy();
+    expect(illustration!.getAttribute("data-art")).toBe(art);
+    expect(illustration!.getAttribute("aria-hidden")).toBe("true");
+    expect(illustration!.getAttribute("class")).toContain("size-[104px]");
+    expect(t.queryByRole("img")).toBeNull();
+  });
 });
 
 describe("route scoping", () => {

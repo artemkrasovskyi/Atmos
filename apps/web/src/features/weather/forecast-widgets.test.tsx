@@ -108,6 +108,25 @@ describe("HourlyForecast", () => {
     expect(items[0].getAttribute("aria-current")).toBe("time");
     expect(items.filter((i) => i.getAttribute("aria-current")).length).toBe(1);
   });
+
+  it("keeps compact outline glyphs, labels and text meaning for each hourly condition", () => {
+    const codes = [2, 3, 61, null, 999, 45] as const;
+    const hourly = mkHourly("2026-12-10T00:00:00Z", 6).map((h, i) => ({ ...h, weatherCode: codes[i] }));
+    render(<HourlyForecast weather={mkWeather(kyiv, {}, { hourly })} date="2026-12-10" now={now} />);
+    const items = within(screen.getByRole("list", { name: "Hourly values" })).getAllByRole("listitem");
+    const labels = ["Partly cloudy", "Overcast", "Rain", "Conditions unavailable", "Conditions unavailable", "Fog"];
+    items.forEach((item, i) => {
+      expect(item.textContent).toContain(labels[i]);
+      const glyph = item.querySelector("svg");
+      expect(glyph, `hourly glyph ${i}`).toBeTruthy();
+      expect(glyph!.getAttribute("data-art")).toBeNull();
+      expect(glyph!.getAttribute("aria-hidden")).toBe("true");
+      expect(glyph!.getAttribute("class")).toContain("size-5");
+      expect(glyph!.getAttribute("class")).toContain("text-accent");
+      expect(glyph!.getAttribute("stroke-width")).toBe("1.5");
+      expect(glyph!.getAttribute("fill")).toBe("none");
+    });
+  });
 });
 
 describe("DailyForecast cards", () => {
