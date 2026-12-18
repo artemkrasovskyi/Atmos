@@ -62,6 +62,11 @@ export function LocationSearch({
     onSelected?.(location);
   };
 
+  const retrySearch = () => {
+    retry();
+    inputRef.current?.focus();
+  };
+
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Escape") {
       if (open) {
@@ -166,7 +171,7 @@ export function LocationSearch({
                   : "We couldn't search cities right now."
               }
               action={
-                <Button variant="secondary" onClick={retry}>
+                <Button variant="secondary" onClick={retrySearch}>
                   Retry
                 </Button>
               }

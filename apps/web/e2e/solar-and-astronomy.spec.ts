@@ -585,12 +585,25 @@ test.describe("anchored Location chooser (SAA-REQ-011, SAA-AC-022, SAA-AC-023)",
     await expect(chooserInput(page)).toHaveValue("");
     await chooserSearch(page, "Try");
     await expect(locationChooser(page).getByRole("alert")).toContainText("Search unavailable");
-    await locationChooser(page).getByRole("button", { name: "Retry" }).click();
+    // Keyboard Retry keeps focus inside the chooser, so Escape still closes it and returns to Location.
+    await page.keyboard.press("Tab");
+    await expect(locationChooser(page).getByRole("button", { name: "Clear search" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    const keyboardRetry = locationChooser(page).getByRole("button", { name: "Retry" });
+    await expect(keyboardRetry).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(chooserInput(page)).toBeFocused();
     const regionOption = locationChooser(page).getByRole("option", {
       name: /Lviv, Lviv Oblast, Ukraine/,
     });
     await expect(regionOption).toHaveCount(1);
     await expect(regionOption).toContainText("Europe/Kyiv");
+    await page.keyboard.press("Escape");
+    await expect(locationChooser(page)).toHaveCount(0);
+    await expect(location).toBeFocused();
+    await openChooser(page);
+    await chooserSearch(page, "Try");
+    await expect(regionOption).toHaveCount(1);
     await regionOption.click();
     await expect(locationChooser(page)).toHaveCount(0);
     await expect(location).toBeFocused();
@@ -1412,6 +1425,14 @@ test.describe("shared Weather-confirmed city across all five routes (SAA-AC-003â
     await expect(forecastCard(page, "2026-12-15")).toHaveAttribute("aria-pressed", "true");
     await expect(forecastCard(page, "2026-12-15")).toBeDisabled();
     await expect(page.getByTestId("saa-forecast-card").first()).toBeDisabled();
+    expect(
+      await dateControl(page).evaluate((el) => getComputedStyle(el).cursor),
+      "disabled Date control cursor",
+    ).toBe("not-allowed");
+    expect(
+      await forecastCard(page, "2026-12-15").evaluate((el) => getComputedStyle(el).cursor),
+      "disabled forecast card cursor",
+    ).toBe("not-allowed");
     expect(calls.weather.filter((id) => id === "2110")).toHaveLength(2);
 
     // New result keeps the eligible date and timezone; both date controls stay synchronized afterwards.

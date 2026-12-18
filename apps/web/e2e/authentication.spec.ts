@@ -37,6 +37,7 @@ const fillSignIn = async (page: Page, email = "local@example.com", password = SE
 const submit = (page: Page, name: "Sign in" | "Sign up") =>
   dialog(page).getByRole("button", { name, exact: true }).first();
 const forecast = (page: Page) => page.getByRole("group", { name: "7-day forecast" });
+const cursorOf = (locator: Locator) => locator.evaluate((el) => getComputedStyle(el).cursor);
 
 test.describe("public access and session lifecycle (AF-FE-AC-001, 002, 012–016)", () => {
   test("checking state keeps weather usable; guest then both routes work; no polling", async ({ page }) => {
@@ -259,7 +260,13 @@ test.describe("dialogs and email forms (AF-FE-AC-003–009)", () => {
     await fillSignIn(page, "keep@example.com");
     await queue(page, "signIn", { hold: true });
     await submit(page, "Sign in").click();
-    await expect(dialog(page).getByRole("button", { name: "Signing in…" })).toBeVisible();
+    const busySubmit = dialog(page).getByRole("button", { name: "Signing in…" });
+    await expect(busySubmit).toBeVisible();
+    await expect(busySubmit).toHaveAttribute("aria-disabled", "true");
+    expect(await cursorOf(busySubmit), "busy auth submit cursor").toBe("not-allowed");
+    const busyGoogle = dialog(page).getByRole("button", { name: "Use local Google profile" });
+    await expect(busyGoogle).toHaveAttribute("aria-disabled", "true");
+    expect(await cursorOf(busyGoogle), "busy Google button cursor").toBe("not-allowed");
     await dialog(page).getByRole("button", { name: "Signing in…" }).click({ force: true });
     await dialog(page).getByRole("button", { name: "Use local Google profile" }).click({ force: true });
     await page.keyboard.press("Enter");
@@ -381,7 +388,13 @@ test.describe("simulated Google authentication (AF-FE-AC-010, 011)", () => {
       await dialog(page).getByRole("button", { name: "Use local Google profile" }).click();
       await expect(dialog(page).getByRole("alert")).toContainText("didn't complete");
       await dialog(page).getByRole("button", { name: "Use local Google profile" }).click();
-      await expect(dialog(page).getByRole("button", { name: "Using local profile…" })).toBeVisible();
+      const busyGoogle = dialog(page).getByRole("button", { name: "Using local profile…" });
+      await expect(busyGoogle).toBeVisible();
+      await expect(busyGoogle).toHaveAttribute("aria-disabled", "true");
+      expect(await cursorOf(busyGoogle), "busy Google profile cursor").toBe("not-allowed");
+      const busySubmit = submit(page, mode === "sign-in" ? "Sign in" : "Sign up");
+      await expect(busySubmit).toHaveAttribute("aria-disabled", "true");
+      expect(await cursorOf(busySubmit), "busy Google submit cursor").toBe("not-allowed");
       await submit(page, mode === "sign-in" ? "Sign in" : "Sign up").click({ force: true });
       await dialog(page).getByRole("button", { name: "Using local profile…" }).click({ force: true });
       expect(await callCounts(page)).toMatchObject({ signInWithGoogle: 3 });
@@ -596,6 +609,11 @@ test.describe("sidebar Figma alignment (FFE-SHELL-008, 009)", () => {
     await expect(pending).toBeVisible();
     await expect(pending).toHaveAttribute("aria-disabled", "true");
     await expect(pending).toHaveAttribute("aria-busy", "true");
+    expect(await cursorOf(pending), "collapsed pending sign-out cursor").toBe("not-allowed");
+    expect(
+      await pending.locator("svg").evaluate((el) => getComputedStyle(el).cursor),
+      "collapsed pending sign-out icon cursor",
+    ).toBe("not-allowed");
     await page.mouse.move(900, 900);
     await expect.poll(() => pending.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(174, 213, 239)");
     const waiting = await describeSignOut(pending);
@@ -629,6 +647,30 @@ test.describe("sidebar Figma alignment (FFE-SHELL-008, 009)", () => {
     await retry.click();
     await expectGuest(page);
     expect((await callCounts(page)).signOut).toBe(3);
+  });
+
+  test("expanded rail pending sign-out shows a non-pointer cursor and keeps guarded behavior", async ({ page }) => {
+    await mockApp(page);
+    await page.goto("/");
+    await openSignIn(page);
+    await fillSignIn(page);
+    await submit(page, "Sign in").click();
+    await expectAuthenticated(page);
+    await queue(page, "signOut", { hold: true });
+    await account(page).getByRole("button", { name: "Sign out" }).click();
+    const pending = account(page).getByRole("button", { name: "Signing out…" });
+    await expect(pending).toBeVisible();
+    await expect(pending).toHaveAttribute("aria-disabled", "true");
+    expect(await cursorOf(pending), "expanded pending sign-out cursor").toBe("not-allowed");
+    expect(
+      await pending.locator("svg").evaluate((el) => getComputedStyle(el).cursor),
+      "expanded pending sign-out icon cursor",
+    ).toBe("not-allowed");
+    await pending.click({ force: true });
+    await page.waitForTimeout(100);
+    expect((await callCounts(page)).signOut).toBe(1);
+    await release(page, "signOut");
+    await expectGuest(page);
   });
 
   test("tablet and mobile layouts keep the sidebar within the viewport without overflow", async ({ page }) => {
