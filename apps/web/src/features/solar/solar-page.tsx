@@ -138,13 +138,28 @@ export function SolarAstronomyPage() {
             className="min-w-0 break-words text-xs leading-[18px] text-muted"
           >
             <span data-testid="saa-modeled-context">Modeled solar and lunar values</span>
-            {shown
-              ? ` · Showing ${baseLabel(shown.dataset.location)} · ${displayDateLabel} · ${
+            {shown ? (
+              <>
+                {" · "}
+                {/* Reserved width: "Loading" and "Showing" must not change the line breaks of the context. */}
+                <span data-testid="saa-status-verb" className="inline-block min-w-[4em] whitespace-nowrap">
+                  Showing
+                </span>
+                {` ${baseLabel(shown.dataset.location)} · ${displayDateLabel} · ${
                   shown.dataset.location.timeZone
-                }${!v.isCurrent ? " · previous result" : ""}`
-              : v.error
-                ? ""
-                : ` · Loading ${baseLabel(v.displayed)} · ${loadingDateLabel} · ${v.displayed.timeZone}`}
+                }${!v.isCurrent ? " · previous result" : ""}`}
+              </>
+            ) : v.error ? (
+              ""
+            ) : (
+              <>
+                {" · "}
+                <span data-testid="saa-status-verb" className="inline-block min-w-[4em] whitespace-nowrap">
+                  Loading
+                </span>
+                {` ${baseLabel(v.displayed)} · ${loadingDateLabel} · ${v.displayed.timeZone}`}
+              </>
+            )}
           </p>
           {hasNotices && (
             <div

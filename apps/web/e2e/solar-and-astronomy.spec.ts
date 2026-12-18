@@ -26,6 +26,10 @@ const losAngeles = mk(5368361, "Los Angeles", "America/Los_Angeles", {
   country: "United States",
   countryCode: "US",
 });
+const sanFrancisco = mk(5391959, "San Francisco", "America/Los_Angeles", {
+  country: "United States",
+  countryCode: "US",
+});
 const lordHowe = mk(2170950, "Lord Howe", "Australia/Lord_Howe", {
   country: "Australia",
   countryCode: "AU",
@@ -49,6 +53,7 @@ const known = [
   odesa,
   kiritimati,
   losAngeles,
+  sanFrancisco,
   lordHowe,
   apia,
   springfieldA,
@@ -1662,6 +1667,91 @@ test.describe("layouts, states, fixtures and responsive reflow (SAA-AC-002, 019â
       expect(lvivMetrics.text, `${layout.label} replacement clears retained marker`).not.toContain(
         "previous result",
       );
+      await casePage.close();
+    }
+  });
+
+  test("San Francisco context keeps one wrap from loading through ready and retained", async ({ context }) => {
+    // Regression for SAA-AC-019/020: the Loading and Showing verbs must not change the line breaks
+    // of the same context, so the timeline below stays put (tolerance 1 px) on phones and desktop.
+    const layouts = [
+      { label: "320", width: 320, height: 640 },
+      { label: "360", width: 360, height: 780 },
+      { label: "390", width: 390, height: 844 },
+      { label: "1440", width: 1440, height: 1000 },
+    ];
+    for (const layout of layouts) {
+      const casePage = await context.newPage();
+      await casePage.setViewportSize({ width: layout.width, height: layout.height });
+      await mockApi(casePage, { now: new Date("2026-12-18T10:00:00Z") });
+      const initialGate = gate<SolarInstr>();
+      const lvivGate = gate<SolarInstr>();
+      await controlSolar(casePage, (request) =>
+        request.locationId === 702550 ? lvivGate.promise : initialGate.promise,
+      );
+      await forceSeed(casePage, sanFrancisco);
+      await casePage.goto("/solar-and-astronomy");
+
+      const readContext = () =>
+        casePage.getByTestId("saa-snapshot-heading").evaluate((element) => {
+          const style = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return {
+            text: element.textContent ?? "",
+            right: rect.right,
+            height: rect.height,
+            overflowY: style.overflowY,
+            textOverflow: style.textOverflow,
+            scrollHeight: element.scrollHeight,
+            clientHeight: element.clientHeight,
+          };
+        });
+      const expectVisible = async (label: string, expected: string[]) => {
+        const metrics = await readContext();
+        for (const part of expected) expect(metrics.text, `${label} text`).toContain(part);
+        expect(metrics.right, `${label} right edge`).toBeLessThanOrEqual(layout.width + 0.5);
+        expect(metrics.overflowY, `${label} not clipped`).toBe("visible");
+        expect(metrics.textOverflow, `${label} no ellipsis`).not.toBe("ellipsis");
+        expect(metrics.scrollHeight, `${label} full height visible`).toBeLessThanOrEqual(metrics.clientHeight + 1);
+        await expectNoPageOverflow(casePage, label);
+        return metrics;
+      };
+
+      await expect(casePage.getByTestId("saa-skeleton")).toBeVisible();
+      const loading = await expectVisible(`${layout.label} loading`, [
+        "Modeled solar and lunar values",
+        "Loading San Francisco, United States",
+        "Friday, 18 December 2026",
+        "America/Los_Angeles",
+      ]);
+      const skeletonTimeline = await boxOf(casePage.getByTestId("saa-skeleton-timeline"));
+
+      initialGate.release({ outcome: "ok" });
+      await expect(results(casePage)).toBeVisible();
+      const ready = await expectVisible(`${layout.label} ready`, [
+        "Modeled solar and lunar values",
+        "Showing San Francisco, United States",
+        "Friday, 18 December 2026",
+        "America/Los_Angeles",
+      ]);
+      expect(
+        Math.abs(ready.height - loading.height),
+        `${layout.label} loading/ready context height`,
+      ).toBeLessThanOrEqual(1);
+      const readyTimeline = await boxOf(casePage.getByTestId("saa-timeline-panel"));
+      expectBoxNear(skeletonTimeline, readyTimeline, `${layout.label} loading/ready timeline top`, 1);
+
+      await search(casePage, "Lviv");
+      await pick(casePage, /Lviv/);
+      await expect(casePage.getByTestId("saa-retained-notice")).toBeVisible();
+      const retained = await expectVisible(`${layout.label} retained`, [
+        "Modeled solar and lunar values",
+        "Showing San Francisco, United States",
+        "Friday, 18 December 2026",
+        "America/Los_Angeles",
+        "previous result",
+      ]);
+      expect(retained.height, `${layout.label} retained context readable`).toBeGreaterThanOrEqual(ready.height - 1);
       await casePage.close();
     }
   });
