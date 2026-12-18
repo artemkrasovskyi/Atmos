@@ -119,6 +119,31 @@ describe("current conditions", () => {
     expect(screen.getByText("Sea-level pressure").nextElementSibling?.textContent).toBe("Unavailable");
     expect(screen.getByText("Conditions unavailable")).toBeTruthy();
   });
+
+  it.each([
+    [2, "Partly cloudy", "partly"],
+    [3, "Overcast", "cloud"],
+    [45, "Fog", "fog"],
+    [61, "Rain", "rain"],
+    [null, "Conditions unavailable", "unknown"],
+    [999, "Conditions unavailable", "unknown"],
+  ] as const)("shows current code %s as %s with the large filled artwork", async (code, label, art) => {
+    useLocationStore.setState({ activeLocation: A });
+    mount();
+    await panel();
+    await act(async () => calls[0].resolve(mkWeather(A, { weatherCode: code })));
+    const card = await screen.findByRole("group", { name: "Current weather in Alpha" });
+    const t = within(card);
+    expect(t.getByText(label)).toBeTruthy();
+    expect(t.getByText("3°C")).toBeTruthy();
+    expect(t.getByText(/9 Dec, 12:00/)).toBeTruthy();
+    const illustration = card.querySelector("svg[data-art]");
+    expect(illustration, "current illustration").toBeTruthy();
+    expect(illustration!.getAttribute("data-art")).toBe(art);
+    expect(illustration!.getAttribute("aria-hidden")).toBe("true");
+    expect(illustration!.getAttribute("class")).toContain("size-[104px]");
+    expect(t.queryByRole("img")).toBeNull();
+  });
 });
 
 describe("route scoping", () => {
@@ -300,6 +325,33 @@ describe("forecast widgets", () => {
     card.focus();
     await userEvent.keyboard("{Enter}");
     expect(card.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("group", { name: "Hourly forecast" }).textContent).toContain("Sat 12 Dec");
+    expect(screen.getByRole("group", { name: "Current weather in Alpha" }).textContent).toContain("3°C");
+    expect(calls).toHaveLength(1);
+  });
+
+  it("keeps daily artwork palette and updates labels when selecting by pointer and keyboard", async () => {
+    await showA();
+    const daily = screen.getByRole("group", { name: "7-day forecast" });
+    const friday = within(daily).getByRole("button", { name: "Select Fri 11 Dec" });
+    const fridayArt = friday.querySelector("svg[data-art]")!;
+    const fridayMarkup = fridayArt.innerHTML;
+    const fridayClass = fridayArt.getAttribute("class");
+    await userEvent.click(friday);
+    expect(friday.getAttribute("aria-pressed")).toBe("true");
+    expect(within(friday).getByText("Selected")).toBeTruthy();
+    expect(fridayArt.innerHTML).toBe(fridayMarkup);
+    expect(fridayArt.getAttribute("class")).toBe(fridayClass);
+    expect(screen.getByRole("group", { name: "Hourly forecast" }).textContent).toContain("Fri 11 Dec");
+
+    const saturday = within(daily).getByRole("button", { name: "Select Sat 12 Dec" });
+    const saturdayArt = saturday.querySelector("svg[data-art]")!;
+    const saturdayMarkup = saturdayArt.innerHTML;
+    saturday.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(saturday.getAttribute("aria-pressed")).toBe("true");
+    expect(friday.getAttribute("aria-pressed")).toBe("false");
+    expect(saturdayArt.innerHTML).toBe(saturdayMarkup);
     expect(screen.getByRole("group", { name: "Hourly forecast" }).textContent).toContain("Sat 12 Dec");
     expect(screen.getByRole("group", { name: "Current weather in Alpha" }).textContent).toContain("3°C");
     expect(calls).toHaveLength(1);

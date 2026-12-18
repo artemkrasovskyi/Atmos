@@ -33,6 +33,7 @@ export default defineConfig({
           "climate-analytics.spec.ts",
           "solar-and-astronomy.spec.ts",
           "layout-alignment.spec.ts",
+          "weather-icons.spec.ts",
         ],
   fullyParallel: false,
   workers: 1,

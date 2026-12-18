@@ -69,7 +69,7 @@ function WeatherCard({ weather, query }: { weather: WeatherResponse; query: UseQ
           </p>
           <p className="mt-2 text-sm text-fg">{label}</p>
         </div>
-        <WeatherIllustration art={art} className="size-24 shrink-0" />
+        <WeatherIllustration art={art} className="size-[104px] shrink-0" />
       </div>
 
       <p className="text-xs text-muted">
