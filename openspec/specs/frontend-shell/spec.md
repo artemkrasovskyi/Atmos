@@ -13,7 +13,7 @@ The application SHALL display its Overview shell without authentication or weath
 - **THEN** all three regions render, and neither a login gate nor fictitious weather values appear.
 
 ### Requirement: FFE-SHELL-002 — Route-aware navigation
-The left navigation SHALL identify Atmos, expose Overview, Historical Analytics and Air Quality as available guest routes, and visibly distinguish the active available route. Available navigation SHALL preserve the SPA session. Historical Analytics and Air Quality SHALL use the existing guest shell.
+The left navigation SHALL identify Atmos, expose Overview, Historical Analytics, Air Quality and Climate Analytics as available guest routes, and visibly distinguish the active available route. Available navigation SHALL preserve the SPA session. Historical Analytics, Air Quality and Climate Analytics SHALL use the existing guest shell.
 
 #### Scenario: Navigate to Overview
 
@@ -33,7 +33,12 @@ Acceptance criterion: HAF-FE-AC-026. The existing scenario name identifies the f
 #### Scenario: AQF-AC-021 — Navigate to Air Quality as a guest
 - **WHEN** a guest activates Air Quality by pointer or keyboard with expanded or collapsed navigation
 - **THEN** the workspace opens in the same SPA session without requesting sign-in and the link is identifiable as the current page.
-- **AND** navigating between the three guest destinations retains existing shared city and sidebar behavior.
+- **AND** navigating between the available guest destinations retains existing shared city and sidebar behavior.
+
+#### Scenario: CAF-AC-017 — Navigate to Climate Analytics as a guest
+- **WHEN** a guest activates Climate Analytics by pointer or keyboard with expanded or collapsed navigation
+- **THEN** Climate Analytics opens within the same SPA session with no sign-in gate, and the link is identifiable as the current page.
+- **AND** navigating across Overview, Historical Analytics, Air Quality and Climate Analytics preserves shared location and sidebar state, including Overview's existing recenter behavior.
 
 ### Requirement: FFE-SHELL-003 — Collapsible navigation
 The sidebar SHALL support expanded and collapsed states. Its navigation and toggle SHALL remain understandable and keyboard accessible in both states; changing state SHALL preserve the current route and usable layout.

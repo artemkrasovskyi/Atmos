@@ -2,15 +2,25 @@
 
 - **Change:** `climate-analytics-frontend`
 - **Approved planning commit / exact base SHA:** `3c1510dc79dbedbf1722b3a1b4765a9ce67f5f3c`
-- **Tasks:** 1.1–3.4 implemented and verified by the implementer; independent review remains outstanding.
-- **Status:** implementation checks PASS; native Figma verification unavailable (CAF-DEC-005); no archive, push, PR or merge performed.
+- **Tasks:** 1.1–3.4 implemented and verified; all 10 tasks checked.
+- **Independent review:** reviewer `atmos-30` (GPT-6.2 Sol) reported **PASS 17/17 in approved scope** on exact verified revision `ba379f0744bd282bca46dcc8ea8d0e8694079586` (iteration 1).
+- **Status:** implementation checks PASS; independent review PASS 17/17 in approved scope on the exact verified SHA; native Figma frame verification remains unavailable/unverified under the approved raster fallback (CAF-DEC-005); archived locally without push, PR or merge.
+
+## Independent review outcome (post-implementation)
+
+- **Reviewer:** `atmos-30` (GPT-6.2 Sol).
+- **Initial finding:** 16/17 pass, CAF-AC-013 incomplete (skeleton geometry shift of 125 px at 1440 for the lower chart row and 225 px at 390 for the precipitation panel).
+- **Iteration 1:** fixed in `ba379f0744bd282bca46dcc8ea8d0e8694079586` (on top of `40dac2b3f57f739f1baaf00a13969c2b8702d623`): geometry-matching skeleton plus focused Chromium assertions across 5/10/20-year periods and 1440/390/1024/820/320 widths; tokenless fixture Mapbox placeholder setup documented and isolated to the fixture build.
+- **Final reviewer result:** **PASS 17/17 in approved scope** on exact `ba379f0744bd282bca46dcc8ea8d0e8694079586`.
+- **Design limit retained:** native Figma frame `3:271` metadata/geometry/tokens were never available (Starter-plan limit); verification PASS relies on the approved raster fallback and existing Atmos reference/tokens. Native Figma verification remains unverified under that approved raster fallback and is not claimed.
+- **Evidence:** [evidence/README.md](evidence/README.md) and 12 recaptured captures in `evidence/`.
 
 ## Fix iteration 1 (independent review `atmos-30`: 16/17 pass, CAF-AC-013 incomplete)
 
 - **Previous commit:** `40dac2b3f57f739f1baaf00a13969c2b8702d623`
 - **CAF-AC-013 geometry fix:** `climate-skeleton.tsx` now mirrors the ready card grid, convention block, selected-period heatmap table (5/10/20 rows, caption/border-spacing), inspection/legend wrapping and the three chart panels/legends. Playwright test "loading skeleton matches ready geometry at 1440 and 390 across supported periods and widths" asserts skeleton vs ready card/panel rectangles within 1 px at 1440 expanded/collapsed and 390 for all three presets, plus 1024/820/320 adjacent widths for the default period; it also asserts the lower-row (1440) and precipitation-panel (390) shifts are ≤1 px. Recovery, retention, state and race journeys remain passing.
 - **Tokenless Mapbox fixture recenter:** fixture-mode `playwright.config.ts` now supplies fixture-only public placeholder `pk.fixture-placeholder` to `vite build --mode e2e` when `VITE_MAPBOX_ACCESS_TOKEN` is unset/blank. Tokenless `pnpm --filter @atmos/web e2e` now passes all Overview/Analytics/Climate marker and recenter assertions; production and standard-build behavior are unchanged and no secret is committed.
-- **This iteration commit:** exact SHA reported in the completion handoff / `git log`; evidence screenshots regenerated.
+- **This iteration commit:** `ba379f0744bd282bca46dcc8ea8d0e8694079586`; evidence screenshots regenerated.
 
 ## Acceptance criteria coverage (implementer evidence, not independent review)
 
@@ -58,5 +68,5 @@ Run on the implementation content; final commit SHA is reported in the handoff.
 - **Design access limitation:** native Figma frame metadata/geometry/tokens were unavailable (Starter-plan limit); visual evidence is a raster comparison against the temporary fallback and cannot establish native-frame verification.
 - **Units limitation:** no app-wide temperature/precipitation preference UI is wired in this base. Canonical °C/mm are used; °F/in behavior is proven in model and controlled view tests. No preference UI/persistence or new query was added.
 - **Backend gap:** Climate data is frontend-local synthetic only. No Climate Analytics endpoint, Open-Meteo request, production aggregation method, caching, shared climate schema or backend task exists or was claimed implemented/verified.
-- **Independent review:** not performed in this session. Do not treat these implementer results as reviewer approval or as authorization to archive/merge.
-- **Iteration verification:** independent re-review of iteration 1 remains with the reviewer; this document records the implementer's retest results.
+- **Independent review:** reviewer `atmos-30` (GPT-6.2 Sol) reported PASS 17/17 in approved scope on exact verified SHA `ba379f0744bd282bca46dcc8ea8d0e8694079586`; archiving was explicitly requested by the orchestrator on that verified revision.
+- **Iteration verification:** iteration 1 re-review completed PASS 17/17; native Figma frame verification remains unverified under the approved raster fallback.
