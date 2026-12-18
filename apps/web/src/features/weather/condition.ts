@@ -14,7 +14,22 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type ConditionArt = "sun" | "partly" | "cloud" | "fog" | "rain" | "snow" | "storm" | "hail" | "unknown";
+export type ConditionArt =
+  | "sun"
+  | "partly"
+  | "cloud"
+  | "fog"
+  | "drizzle"
+  | "freezing-drizzle"
+  | "rain"
+  | "freezing-rain"
+  | "snow"
+  | "snow-grains"
+  | "rain-showers"
+  | "snow-showers"
+  | "storm"
+  | "hail"
+  | "unknown";
 
 export interface Condition {
   label: string;
@@ -30,14 +45,14 @@ const TABLE: Array<[codes: number[], Condition]> = [
   [[2], { label: "Partly cloudy", Icon: CloudSun, art: "partly" }],
   [[3], { label: "Overcast", Icon: Cloud, art: "cloud" }],
   [[45, 48], { label: "Fog", Icon: CloudFog, art: "fog" }],
-  [[51, 53, 55], { label: "Drizzle", Icon: CloudDrizzle, art: "rain" }],
-  [[56, 57], { label: "Freezing drizzle", Icon: CloudDrizzle, art: "rain" }],
+  [[51, 53, 55], { label: "Drizzle", Icon: CloudDrizzle, art: "drizzle" }],
+  [[56, 57], { label: "Freezing drizzle", Icon: CloudDrizzle, art: "freezing-drizzle" }],
   [[61, 63, 65], { label: "Rain", Icon: CloudRain, art: "rain" }],
-  [[66, 67], { label: "Freezing rain", Icon: CloudRain, art: "rain" }],
+  [[66, 67], { label: "Freezing rain", Icon: CloudRain, art: "freezing-rain" }],
   [[71, 73, 75], { label: "Snow", Icon: CloudSnow, art: "snow" }],
-  [[77], { label: "Snow grains", Icon: Snowflake, art: "snow" }],
-  [[80, 81, 82], { label: "Rain showers", Icon: CloudRainWind, art: "rain" }],
-  [[85, 86], { label: "Snow showers", Icon: CloudSnow, art: "snow" }],
+  [[77], { label: "Snow grains", Icon: Snowflake, art: "snow-grains" }],
+  [[80, 81, 82], { label: "Rain showers", Icon: CloudRainWind, art: "rain-showers" }],
+  [[85, 86], { label: "Snow showers", Icon: CloudSnow, art: "snow-showers" }],
   [[95, 97], { label: "Thunderstorm", Icon: CloudLightning, art: "storm" }],
   [[96, 99], { label: "Thunderstorm with hail", Icon: CloudHail, art: "hail" }],
 ];

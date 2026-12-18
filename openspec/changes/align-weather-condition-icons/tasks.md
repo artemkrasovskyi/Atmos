@@ -4,7 +4,7 @@ Begin after owner approval of the proposal, including the proposed artwork for c
 
 ## 1. Condition mapping and artwork
 
-- [ ] 1.1 **AI** Extend the existing weather-code mapping and local SVG artwork according to WCI-TDEC-001 and WCI-TDEC-002. Verify every listed code, null and an unsupported code against the mapping with focused tests. Verify that multiple SVG instances have independent gradient IDs and decorative accessibility. Covers WCI-FE-AC-003.
+- [x] 1.1 **AI** Extend the existing weather-code mapping and local SVG artwork according to WCI-TDEC-001 and WCI-TDEC-002. Verify every listed code, null and an unsupported code against the mapping with focused tests. Verify that multiple SVG instances have independent gradient IDs and decorative accessibility. Covers WCI-FE-AC-003.
 
 ## 2. Overview widgets
 
