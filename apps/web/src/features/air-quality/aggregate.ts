@@ -1,5 +1,5 @@
 import { aqiCategory, isValidAqi, type AqiCategory } from "./aqi";
-import { localDate, localDaySpans } from "./time";
+import { hourlyInstants, localDate, localDaySpans } from "./time";
 import {
   POLLUTANT_IDS,
   type AirQualityDataset,
@@ -49,9 +49,29 @@ export function dailyMaximums(dataset: AirQualityDataset): DailyMaximum[] {
   });
 }
 
-/** The first 24 hourly forecast samples: the shared window for both charts. */
+/**
+ * The shared 24-hour window starting at the reference hour, with one slot per expected hourly
+ * instant. A missing hourly record leaves an unavailable slot instead of collapsing the gap and
+ * shifting the remaining hours.
+ */
 export function chartWindow(dataset: AirQualityDataset): HourlyAirSample[] {
-  return dataset.hourly.slice(0, 24);
+  const slots = hourlyInstants(dataset.referenceHour, dataset.location.timeZone).slice(0, 24);
+  const byInstant = new Map<number, HourlyAirSample>();
+  for (const sample of dataset.hourly) {
+    const ms = Date.parse(sample.time);
+    if (Number.isFinite(ms)) byInstant.set(ms, sample);
+  }
+  return slots.map((instant) => {
+    const sample = byInstant.get(Date.parse(instant));
+    return (
+      sample ?? {
+        time: instant,
+        europeanAqi: null,
+        pm2_5: null,
+        pm10: null,
+      }
+    );
+  });
 }
 
 /** The hourly sample at the dataset's reference hour, when present. */

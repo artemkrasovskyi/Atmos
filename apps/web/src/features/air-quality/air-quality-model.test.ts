@@ -4,10 +4,10 @@ import { mkLocation } from "../../test-utils/weather";
 import { aqiCategory } from "./aqi";
 import { chartWindow, dailyMaximums, datasetState, referenceHourSample } from "./aggregate";
 import { airQualityKey, airQualityQueryOptions } from "./air-quality-query";
-import { chartAxisTicks, chartRows } from "./chart-model";
+import { chartAxisTicks, chartDateRange, chartRows } from "./chart-model";
 import { fixtureAirQualitySource, type AirQualityFixtureInstruction } from "./fixture-source";
 import { syntheticAirQualityDataset, syntheticAirQualitySource } from "./synthetic-source";
-import { hourlyInstants, localDate, referenceHourFor, type ReferenceHour } from "./time";
+import { hourlyInstants, localDate, localHourLabel, referenceHourFor, type ReferenceHour } from "./time";
 import {
   AirQualityError,
   POLLUTANT_IDS,
@@ -247,6 +247,68 @@ describe("daily maximums, chart window and dataset state (AQF-REQ-005/007, AC-01
     const ticks = chartAxisTicks(rows);
     expect(ticks).toEqual([rows[0].axisLabel, midnight.axisLabel, rows[rows.length - 1].axisLabel]);
     expect(ticks.some((tick) => tick.includes("12 Dec") && tick.includes("00:00"))).toBe(true);
+  });
+
+  it("keeps missing hourly record slots so remaining hours keep positions and coverage stays unavailable", () => {
+    const dataset = syntheticAirQualityDataset(KYIV, hour); // 2026-12-11 12:00 Kyiv
+    const removed = dataset.hourly[3];
+    const withMissing = { ...dataset, hourly: dataset.hourly.filter((_, index) => index !== 3) };
+    const window = chartWindow(withMissing);
+    expect(window).toHaveLength(24);
+    expect(window[3]).toEqual({ time: removed.time, europeanAqi: null, pm2_5: null, pm10: null });
+    expect(window[4]).toBe(dataset.hourly[4]);
+    expect(window[23]).toBe(dataset.hourly[23]);
+    expect(Date.parse(window[23].time) - Date.parse(dataset.referenceHour)).toBe(23 * 3_600_000);
+    const rows = chartRows(withMissing);
+    expect(rows).toHaveLength(24);
+    expect(rows[3].time).toBe(removed.time);
+    expect(rows[3].hourLabel).toBe(localHourLabel(removed.time, "Europe/Kyiv"));
+    expect(rows[3].europeanAqi).toBeNull();
+    expect(rows[4].time).toBe(dataset.hourly[4].time);
+    expect(rows[4].europeanAqi).toBe(dataset.hourly[4].europeanAqi);
+    expect(rows[23].time).toBe(dataset.hourly[23].time);
+    expect(datasetState(withMissing)).toBe("partial");
+    const day0 = dailyMaximums(withMissing)[0];
+    expect(day0).toMatchObject({ expected: 12, usable: 11, partial: true, available: true });
+    // A missing tail record keeps its slot too: no shifting or short window.
+    const truncated = { ...dataset, hourly: dataset.hourly.slice(0, 23) };
+    const truncatedRows = chartRows(truncated);
+    expect(truncatedRows).toHaveLength(24);
+    expect(truncatedRows[23].time).toBe(dataset.hourly[23].time);
+    expect(truncatedRows[23].europeanAqi).toBeNull();
+  });
+
+  it("suppresses a colliding edge tick while keeping both date markers readable for Kathmandu 23:00", () => {
+    const kathmandu = mkLocation(1283240, "Kathmandu", {
+      country: "Nepal",
+      countryCode: "NP",
+      timeZone: "Asia/Kathmandu",
+    });
+    const kathmanduReference = refHour("Asia/Kathmandu", Date.parse("2026-12-11T17:30:00Z")); // 23:15 local
+    const kathmanduHour = "hour" in kathmanduReference ? kathmanduReference.hour : "";
+    const dataset = syntheticAirQualityDataset(kathmandu, kathmanduHour);
+    const rows = chartRows(dataset);
+    expect(rows[0].hourLabel).toBe("23:00");
+    expect(rows[1].hourLabel).toBe("00:00");
+    expect(rows[1].date).not.toBe(rows[0].date);
+    const ticks = chartAxisTicks(rows);
+    expect(ticks).not.toContain(rows[0].axisLabel); // colliding 23:00 date tick suppressed
+    expect(ticks).toContain(rows[1].axisLabel); // midnight date marker kept
+    expect(ticks).toContain(rows[rows.length - 1].axisLabel);
+    expect(ticks).toHaveLength(2);
+    const range = chartDateRange(rows);
+    expect(range).toContain(rows[0].dayLabel);
+    expect(range).toContain(rows[1].dayLabel);
+    expect(range).toContain("23:00");
+    expect(range).toContain("22:00");
+    // A window ending next to midnight suppresses the colliding final hour tick instead.
+    const lateReference = refHour("Asia/Kathmandu", Date.parse("2026-12-11T20:15:00Z")); // 02:00 local
+    const lateHour = "hour" in lateReference ? lateReference.hour : "";
+    const lateRows = chartRows(syntheticAirQualityDataset(kathmandu, lateHour));
+    const lateTicks = chartAxisTicks(lateRows);
+    expect(lateTicks).not.toContain(lateRows[lateRows.length - 1].axisLabel);
+    expect(lateTicks).toContain(lateRows[lateRows.length - 2].axisLabel); // midnight at index 22
+    expect(chartDateRange(lateRows)).toContain(lateRows[lateRows.length - 1].dayLabel);
   });
 
   it("classifies complete, partial and empty datasets", () => {

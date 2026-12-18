@@ -386,4 +386,30 @@ describe("AirQualityPage with a substituted source (AQF-REQ-001/006/007/009)", (
     expect([...rows].every((row) => row.querySelector("td")?.textContent !== "Unavailable")).toBe(true);
     expect(weatherCalls).toHaveLength(0);
   });
+
+  it("renders a missing hourly record as an unavailable slot without shifting the 24-hour window", async () => {
+    sourceMock.load = async (request) => {
+      const base = syntheticAirQualityDataset(request.location, request.referenceHour);
+      return { ...base, hourly: base.hourly.filter((_, index) => index !== 3) };
+    };
+    saved(mkLocation(703448, "Kyiv"));
+    const router = createAppRouter(createMemoryHistory({ initialEntries: ["/air-quality"] }));
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByRole("heading", { name: "Air Quality" })).toBeTruthy();
+    await waitFor(() => expect(screen.getByTestId("aq-results").getAttribute("data-state")).toBe("partial"));
+    expect(screen.getByTestId("aq-partial-notice")).toBeTruthy();
+    const rows = [...screen
+      .getByRole("table", { name: "European AQI hourly data", hidden: true })
+      .querySelectorAll("tbody tr")];
+    expect(rows).toHaveLength(24);
+    expect(rows[3].querySelector("td")?.textContent).toBe("Unavailable");
+    expect(rows[4].querySelector("td")?.textContent).not.toBe("Unavailable");
+    expect(rows[4].querySelector("th")?.textContent).toContain("16:00");
+    expect(rows[23].querySelector("th")?.textContent).toContain("11:00");
+    expect(screen.getByTestId("aq-forecast-note-0").textContent).toContain("11 of 12 hours");
+  });
 });

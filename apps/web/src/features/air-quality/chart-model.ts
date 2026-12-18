@@ -39,15 +39,34 @@ export function chartRows(dataset: AirQualityDataset): AirQualityChartRow[] {
   });
 }
 
+/** Minimum slot distance between a date-marked tick and any other tick to avoid label collisions. */
+export const MIN_DATE_AXIS_TICK_GAP = 8;
+
 /**
- * Axis ticks for the 24-hour chart window: first/last hours plus every local date change, so a
- * midnight date marker is never dropped by automatic tick thinning.
+ * Axis ticks for the 24-hour chart window: every local date change (including midnight) is always
+ * kept; the first/last ticks are added only when they are far enough from date markers. When the
+ * window starts or ends right beside midnight, the colliding edge tick is suppressed and its date
+ * is still readable in the chart range line (see `chartDateRange`).
  */
 export function chartAxisTicks(rows: AirQualityChartRow[]): string[] {
   if (rows.length === 0) return [];
-  const indices = new Set<number>([0, rows.length - 1]);
+  const dateChanges: number[] = [];
   rows.forEach((row, index) => {
-    if (index > 0 && row.date !== rows[index - 1].date) indices.add(index);
+    if (index > 0 && row.date !== rows[index - 1].date) dateChanges.push(index);
   });
-  return [...indices].sort((a, b) => a - b).map((index) => rows[index].axisLabel);
+  const kept = new Set<number>(dateChanges);
+  const farEnough = (index: number) =>
+    [...kept].every((other) => Math.abs(other - index) >= MIN_DATE_AXIS_TICK_GAP);
+  for (const edge of [0, rows.length - 1]) {
+    if (!kept.has(edge) && farEnough(edge)) kept.add(edge);
+  }
+  return [...kept].sort((a, b) => a - b).map((index) => rows[index].axisLabel);
+}
+
+/** Local start/end date-time range shown in the chart header so relocated date markers stay readable. */
+export function chartDateRange(rows: AirQualityChartRow[]): string {
+  if (rows.length === 0) return "";
+  const first = rows[0];
+  const last = rows[rows.length - 1];
+  return `${first.dayLabel} ${first.hourLabel} – ${last.dayLabel} ${last.hourLabel}`;
 }

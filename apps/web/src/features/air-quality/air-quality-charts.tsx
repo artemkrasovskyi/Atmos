@@ -1,7 +1,7 @@
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Panel } from "../../components/ui/panel";
 import { aqiCategory } from "./aqi";
-import { chartAxisTicks, chartRows, type AirQualityChartRow } from "./chart-model";
+import { chartAxisTicks, chartDateRange, chartRows, type AirQualityChartRow } from "./chart-model";
 import { formatAqiValue, formatConcentration } from "./format";
 import type { AirQualityDataset } from "./types";
 
@@ -97,6 +97,44 @@ function PmDataTable({ rows }: { rows: AirQualityChartRow[] }) {
 
 const cursor = { stroke: "#6aa5ff", strokeOpacity: 0.4, fill: "#6aa5ff", fillOpacity: 0.12 };
 
+interface ChartAxisTickProps {
+  x?: number;
+  y?: number;
+  payload?: { value?: string | number };
+  className?: string;
+}
+
+/** Two-line date/hour tick so date markers are compact; the tick className is on the text node. */
+function ChartAxisTick({ x, y, payload, className }: ChartAxisTickProps) {
+  const value = String(payload?.value ?? "");
+  const [dayOrHour, hour] = value.split(" · ");
+  if (x === undefined || y === undefined) return null;
+  if (hour !== undefined) {
+    return (
+      <text
+        className={className}
+        x={x}
+        y={y}
+        textAnchor="middle"
+        fill={TICK.fill}
+        fontSize={TICK.fontSize}
+      >
+        <tspan x={x} dy="0">
+          {dayOrHour}
+        </tspan>
+        <tspan x={x} dy="12">
+          {hour}
+        </tspan>
+      </text>
+    );
+  }
+  return (
+    <text className={className} x={x} y={y} textAnchor="middle" fill={TICK.fill} fontSize={TICK.fontSize}>
+      {value}
+    </text>
+  );
+}
+
 /** Dot for each valid point: a missing sample renders no dot, keeping the gap visible. */
 function dotRenderer(rows: AirQualityChartRow[], key: "europeanAqi" | "pm2_5" | "pm10", color: string) {
   return function Dot(props: { cx?: number; cy?: number; index?: number }) {
@@ -123,6 +161,7 @@ function dotRenderer(rows: AirQualityChartRow[], key: "europeanAqi" | "pm2_5" | 
 export function AirQualityCharts({ dataset }: { dataset: AirQualityDataset }) {
   const rows = chartRows(dataset);
   const axisTicks = chartAxisTicks(rows);
+  const dateRange = chartDateRange(rows);
   const aqiHasData = rows.some((row) => row.europeanAqi !== null);
   const pmHasData = rows.some((row) => row.pm2_5 !== null || row.pm10 !== null);
   const maxValidAqi = rows.reduce((max, row) => (row.europeanAqi === null ? max : Math.max(max, row.europeanAqi)), 0);
@@ -134,11 +173,11 @@ export function AirQualityCharts({ dataset }: { dataset: AirQualityDataset }) {
         dataKey="axisLabel"
         ticks={axisTicks}
         interval={0}
-        tick={TICK}
+        tick={(props) => <ChartAxisTick {...(props as ChartAxisTickProps)} />}
         tickLine={false}
         axisLine={{ stroke: GRID }}
         tickMargin={6}
-        padding={{ left: 28, right: 16 }}
+        padding={{ left: 28, right: 28 }}
       />
     </>
   );
@@ -154,7 +193,9 @@ export function AirQualityCharts({ dataset }: { dataset: AirQualityDataset }) {
       >
         <div>
           <h2 className="text-base font-semibold">European AQI</h2>
-          <p className="text-xs text-muted">Next 24 hours · index (unitless)</p>
+          <p className="text-xs text-muted" data-testid="aq-chart-aqi-range">
+            Next 24 hours · {dateRange} · index (unitless)
+          </p>
         </div>
         {aqiHasData ? (
           <div className="h-72" aria-hidden>
@@ -205,7 +246,9 @@ export function AirQualityCharts({ dataset }: { dataset: AirQualityDataset }) {
       >
         <div>
           <h2 className="text-base font-semibold">PM2.5 &amp; PM10</h2>
-          <p className="text-xs text-muted">Next 24 hours · µg/m³</p>
+          <p className="text-xs text-muted" data-testid="aq-chart-pm-range">
+            Next 24 hours · {dateRange} · µg/m³
+          </p>
         </div>
         {pmHasData ? (
           <div className="h-72" aria-hidden>

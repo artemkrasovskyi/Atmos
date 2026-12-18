@@ -848,6 +848,82 @@ test.describe("values, charts, accessibility and layout (AQF-REQ-003–007/010, 
     expect(await stored(page)).toBe(5600);
   });
 
+  test("Kathmandu 23:00 reference keeps midnight date labels readable without overlap at 1440 and 390", async ({
+    page,
+  }) => {
+    const kathmandu = {
+      id: 1283240,
+      city: "Kathmandu",
+      country: "Nepal",
+      countryCode: "NP",
+      timeZone: "Asia/Kathmandu",
+    };
+    await mockApi(page, { now: new Date("2026-12-11T17:30:00Z") }); // 23:15 local -> 23:00 reference
+    const reqs = await controlAq(page);
+    await seed(page, kathmandu);
+    for (const [width, height] of [
+      [1440, 1000],
+      [390, 844],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/air-quality");
+      await expect(results(page)).toHaveAttribute("data-state", "complete");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      for (const id of ["aq-chart-aqi", "aq-chart-pm"] as const) {
+        const panel = chart(page, id);
+        await panel.scrollIntoViewIfNeeded();
+        await expect(panel).toBeVisible();
+        await expect(panel).toContainText("Fri 11 Dec");
+        await expect(panel).toContainText("Sat 12 Dec");
+        const ticks = await panel
+          .locator("svg .recharts-cartesian-axis-tick-value")
+          .evaluateAll((elements) =>
+            elements
+              .map((element) => {
+                const rect = element.getBoundingClientRect();
+                return {
+                  text: element.textContent ?? "",
+                  x: rect.x,
+                  y: rect.y,
+                  width: rect.width,
+                  height: rect.height,
+                };
+              })
+              .filter((tick) => /Dec|:/.test(tick.text)),
+          );
+        expect(ticks.length, `${id} @${width}px tick count`).toBeGreaterThanOrEqual(2);
+        expect(
+          ticks.some((tick) => /Sat 12 Dec/.test(tick.text) && /00:00/.test(tick.text)),
+          `${id} @${width}px midnight marker: ${ticks.map((tick) => tick.text).join(" | ")}`,
+        ).toBe(true);
+        for (let i = 0; i < ticks.length; i++) {
+          for (let j = i + 1; j < ticks.length; j++) {
+            const a = ticks[i];
+            const b = ticks[j];
+            const overlapX = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+            const overlapY = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+            expect(
+              overlapX > 0.5 && overlapY > 0.5,
+              `${id} @${width}px overlap: ${a.text} <> ${b.text} (${overlapX.toFixed(1)}px)`,
+            ).toBe(false);
+          }
+        }
+        const svgBox = (await panel.locator("svg").first().boundingBox())!;
+        for (const tick of ticks) {
+          expect(tick.x, `${id} @${width}px left clip ${tick.text}`).toBeGreaterThanOrEqual(svgBox.x - 0.5);
+          expect(tick.x + tick.width, `${id} @${width}px right clip ${tick.text}`).toBeLessThanOrEqual(
+            svgBox.x + svgBox.width + 0.5,
+          );
+        }
+      }
+    }
+    expect(reqs[0]).toEqual({
+      locationId: 1283240,
+      timeZone: "Asia/Kathmandu",
+      referenceHour: "2026-12-11T17:15:00.000Z",
+    });
+  });
+
   test("a missing pollutant is Unavailable while an observed zero remains a measurement", async ({ page }) => {
     await mockApi(page);
     await controlAq(page, () => ({ outcome: "ok", current: { ozone: 0, pm2_5: null } }));
